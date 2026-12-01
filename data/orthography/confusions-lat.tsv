@@ -1,0 +1,35 @@
+# Edit costs for suggestions in Latin script (lat95 and lat26), brief §6.5. Default edit cost: 1.0.
+# Rows: op	a	b	cost
+#   sub a b   substituting a (typed) by b (dictionary) — symmetric unless noted
+#   ins a     a is missing in the typed word (dictionary has it)
+#   del a     a is extra in the typed word
+#   dbl       doubling / undoubling a consonant (aval ↔ avval)
+#   case      upper/lower case difference
+#   key       adjacent keys on the keyboard (layout below)
+sub	x	h	0.3
+sub	q	k	0.3
+sub	i	u	0.5
+sub	a	o	0.5
+sub	o	u	0.5
+sub	e	i	0.7
+sub	s	z	0.7
+sub	ö	o	0.3
+sub	ö	u	0.5
+sub	ğ	g	0.3
+sub	ş	s	0.4
+sub	ç	c	0.3
+sub	ç	s	0.7
+ins	ʻ	0.3
+del	ʻ	0.3
+ins	ʼ	0.3
+del	ʼ	0.3
+ins	y	0.6
+del	y	0.6
+ins	h	0.6
+del	h	0.6
+dbl		0.4
+case		0.1
+key		0.6
+layout	qwertyuiop
+layout	asdfghjkl
+layout	zxcvbnm

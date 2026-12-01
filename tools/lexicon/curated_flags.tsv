@@ -1,0 +1,34 @@
+# Curated stem flags (input of build_lexicon.py; original work). lemma	flags	note
+# Vowel drop before possessives (1995 rules, rule 35.1) — native words; verified against the corpus by the builder.
+bagʻir	drop	bagʻri
+burun	drop	burni
+boʻyin	drop	boʻyni
+koʻngil	drop	koʻngli
+oʻgʻil	drop	oʻgʻli
+oʻrin	drop	oʻrni
+ogʻiz	drop	ogʻzi
+qorin	drop	qorni
+singil	drop	singlisi
+shahar	drop	shahri
+yarim	drop	yarmi
+qoʻyin	drop	qoʻyni
+yonbagʻir	drop	yonbagʻri
+qayin	drop	qaynisi
+zahar	drop	zahri
+sahar	drop	sahri
+koʻngil	drop	koʻngli
+# Verbs with vowel drop before the passive -il (rule 35.1)
+qayir	drop	qayril
+ayir	drop	ayril
+# Monosyllabic words that alternate k → g / q → gʻ (rule 34): bek → begi, yoʻq → yoʻgʻi
+bek	kq	begi
+yoʻq	kq	yoʻgʻi
+# Loanwords that keep k / q (rule 34): ishtirok → ishtiroki, huquq → huquqim
+ishtirok	-kq	ishtiroki
+ocherk	-kq	ocherki
+huquq	-kq	huquqi
+ravnaq	-kq	ravnaqi
+idrok	-kq	idroki
+ittifoq	-kq	ittifoqi
+axloq	-kq	axloqi
+istiqlol	-kq

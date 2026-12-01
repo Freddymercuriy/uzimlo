@@ -32,6 +32,11 @@ public static class Phonology
             case 'z': ctx |= PhonContext.Z; break;
         }
 
+        if (lat95.EndsWith("iy", StringComparison.Ordinal))
+        {
+            ctx |= PhonContext.IY;
+        }
+
         if (!vowel && IsVoicedFinal(lat95) && SyllableCount(lat95) == 1)
         {
             ctx |= PhonContext.VM;

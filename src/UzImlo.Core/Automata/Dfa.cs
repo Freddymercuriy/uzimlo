@@ -60,6 +60,9 @@ public sealed class Dfa
     /// <summary>Free-form metadata stored with the automaton (JSON by convention).</summary>
     public string Metadata { get; }
 
+    /// <summary>The same automaton with different metadata (arrays are shared).</summary>
+    public Dfa WithMetadata(string metadata) => new(_alphabet, _offsets, _symbols, _targets, _final, metadata);
+
     /// <summary>Approximate memory footprint in bytes.</summary>
     public long SizeInBytes =>
         (_offsets.Length * 4L) + _symbols.Length + (_targets.Length * 4L) + (_final.Length * 8L) + _symbolOf.Length + (_alphabet.Length * 2L);

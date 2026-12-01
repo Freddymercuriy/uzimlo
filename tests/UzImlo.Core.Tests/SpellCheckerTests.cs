@@ -182,3 +182,21 @@ public class UserDictionaryTests
         Assert.Equal(2, fired);
     }
 }
+
+public class TypoVersusForeignTests
+{
+    [Fact]
+    public void Typos_with_c_are_flagged_but_foreign_words_are_skipped()
+    {
+        var checker = TestData.NewChecker();
+        Assert.Contains("kitcob", checker.Check("kitcob").Select(i => i.Word));       // c inserted into kitob
+        Assert.Empty(checker.Check("Microsoft Word"));                                 // clearly foreign
+    }
+
+    [Fact]
+    public void Lower_case_word_with_inner_capital_is_checked()
+    {
+        var checker = TestData.NewChecker();
+        Assert.Contains("kItob", checker.Check("kItob").Select(i => i.Word));
+    }
+}

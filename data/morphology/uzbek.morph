@@ -9,7 +9,7 @@
 #   ALLOMORPHS: "text" or "CTX:text|CTX:text|…" — the first alternative whose context matches the
 #   end of the preceding segment is used. Contexts:
 #     V vowel-final · C consonant-final · K ends in k · Q ends in q · A ends in a · I ends in i
-#     L ends in l · Z ends in z · VM one syllable ending in a voiced consonant (quv, kul, yon) · * anything
+#     L ends in l · Z ends in z · IY ends in iy (dohiy → dohiysi) · VM one syllable ending in a voiced consonant (quv, kul, yon) · * anything
 #   Markers on a suffix text:
 #     !text   the preceding segment takes its alternate form here (k→g, q→gʻ: tilak → tilagi;
 #             vowel drop: burun → burni; stem flags kq / drop; suffixes marked ~kq)
@@ -45,7 +45,7 @@ class N.AfterPl final
 class N.Poss
   P1SG V:m|C:!im > N.AfterPoss
   P2SG V:ng|C:!ing > N.AfterPoss
-  P3SG V:si|C:!i > N.AfterPoss
+  P3SG IY:si|V:si|C:!i > N.AfterPoss
   P1PL V:miz|C:!imiz > N.AfterPoss
   P2PL V:ngiz|C:!ingiz > N.AfterPoss
 
@@ -112,12 +112,16 @@ class N.Pred
   PR2SG san > N.Prt
   PR1PL miz > N.Prt
   PR2PL siz > N.Prt
-  PR3 dir > N.End
+  PR3 dir > N.AfterDir
+
+class N.AfterDir final
+  3PL lar > N.End
 
 # attached particles (1995 rules, rule 55): -mi, -gina/-kina/-qina, -oq/-yoq
 class N.Prt final
   Q mi > N.End
   Q mikan > N.End
+  CONJ ki > N.End
   LIMP K:kina|Q:qina|*:gina > N.AfterGina
   EMPH V:yoq|C:oq > N.End
 
@@ -134,9 +138,16 @@ class N.Deriv
   AGNT chi > N.Infl
   ABST chilik~kq > N.Infl
   DIM cha > N.Infl
+  APPR lab > N.Prt
+# -lash/-lashtir verbs are not derived productively (overgeneration, brief §6.4): the lexicon
+# lists them (avtomatlashtir, tozala …).
+
+# nouns in -iya (Russian -ия loans) derive verbs productively: konsolidatsiyalash, kompyuterlashtir
+class NL final
+  > N.Deriv
+  > N.Infl
   VERB lash > V.Lash
   VERB lashtir > V.Lash
-  APPR lab > N.Prt
 
 # ─────────────────────────── Proper nouns ───────────────────────────
 # Toshkent, Toshkentda, Toshkentning; demonym toshkentlik is written in lower case (see NPL).
@@ -159,7 +170,6 @@ class A.Infl final
 
 class A.Deriv
   ABST lik~kq > N.Infl
-  VERB lash > V.Lash
 
 # ─────────────────────────── Adverbs, function words ───────────────────────────
 
@@ -258,7 +268,7 @@ class V.Fin
   IMP1SG V:y|C:ay > V.Prt
   IMP1PL V:ylik|C:aylik > V.Prt
   IMP2SG K:kin|Q:qin|*:gin > V.Prt
-  IMP2PL V:ng|C:ing > V.Prt
+  IMP2PL V:ng|C:ing > V.Imp2Pl
   IMP2PL V:ngiz|C:ingiz > V.Prt
   IMP3 sin > V.Imp3
   DESID K:ki|Q:qi|*:gi > V.Desid
@@ -316,6 +326,10 @@ class V.CondPers final
   3PL lar > V.Prt
   > V.Prt
 
+class V.Imp2Pl final
+  3PL lar > V.Prt
+  > V.Prt
+
 class V.Imp3 final
   3PL lar > V.Prt
   > V.Prt
@@ -331,6 +345,7 @@ class V.Prt final
   Q mi > V.End
   Q mikan > V.End
   PR3 dir > V.End
+  CONJ ki > V.End
 
 class V.End final
 
@@ -355,21 +370,30 @@ class V.NonFinCore
   CONV V:y|C:a > V.Prt
   CONV K:kach|Q:qach|*:gach > V.Prt
   CONV K:kuncha|Q:quncha|*:guncha > V.Prt
+  CONV K:kunga|Q:qunga|*:gunga > V.Prt
+  CONV K:kuniga|Q:quniga|*:guniga > V.Prt
   CONV K:kani|Q:qani|*:gani > V.Prt
   CONV K:kudek|Q:qudek|*:gudek > V.Prt
 
 class V.Ptcp final
   > N.Infl
+  ABST lik~kq > N.Infl
   CONV cha > V.Prt
+  PLUP di > V.PstPers
 
 class V.PtcpAr final
   > N.Pred
   > V.Prt
+  PSTHAB di > V.PstPers
+  3PL lar > V.Prt
+
+# kelgandi (kelgan edi), yozardi (yozar edi): contracted with a sound change, written together
 
 class V.PtcpMas final
   > N.Pred
   ABST lik~kq > N.Infl
   CONV dan > V.Prt
+  PSTHAB di > V.PstPers
   > V.Prt
 
 class V.CvIb final

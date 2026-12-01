@@ -1,0 +1,69 @@
+# Manual review of discovered common-word candidates (tools/lexicon/review/candidates-common.tsv).
+# word	decision (+ accept, - reject)	note. Reviewed 2026-12-01, batch 1 (top 400 by frequency).
+# Rejected: foreign words, abbreviations, fragments, colloquial contractions, non-standard spellings
+# (obʼyekt, subʼyekt, byudjet-, sentyabr-, oktyabr-, premyer, folʼklor, kristal, mutloq, tadbiq, kulgu,
+# qorongʻu), and forms now covered by grammar fixes (attached -ki particle, -iy + -si, -masdi).
+koronavirus	+
+sollallohu	+	religious formula
+sallallohu	+	variant of the formula
+sallollohu	+	variant of the formula
+roziyallohu	+	religious formula
+rahimahulloh	+	religious formula
+anhu	+	in "roziyallohu anhu"
+telegram	+
+instagram	+
+youtube	+
+google	+
+feysbuk	+
+tvitter	+
+veb	+
+nuqta	+
+hisobvaraq	+	legal term (bank account)
+hisobraqam	+
+kabi	+	kabilar, kabilarni (shu kabilar)
+manbai	+	izofa-type possessive in official texts
+majmui	+	chora-tadbirlar majmui
+vitse	+	vitse-prezident
+premer	+	Premer-liga
+kungi	+	bir kungi
+rajab	+	month of the Islamic calendar
+mavqe	+
+valuta	+
+nuqtayi	+	nuqtayi nazar (rule 65)
+toʻpurar	+
+rejissor	+
+singlisi	+
+tekkan	+	participle of tegmoq
+audio	+
+mavzu	+
+qoʻyilma	+	investitsiyaviy qoʻyilmalar
+qip	+	qip-qizil (rule 52)
+immun	+
+assist	+
+tarjima	+
+futzal	+
+kripto	+	kripto-aktivlar
+yarimfinal	+
+videomurojaat	+
+mahallabay	+
+omikron	+
+malakaviy	+
+mintaqalararo	+
+mikro	+
+ustma	+	ustma-ust
+korrupsion	+
+toksik	+
+videokonferensaloqa	+
+obʼyekt	-	non-standard: obyekt
+subʼyekt	-	non-standard: subyekt
+obʼyektiv	-	non-standard
+subʼyektiv	-	non-standard
+folʼklor	-	non-standard: folklor
+byudjeti	-	non-standard: budjet
+premyer	-	non-standard: premer
+kristal	-	standard: kristall
+mutloq	-	standard: mutlaq
+tadbiq	-	standard: tatbiq
+kulgu	-	standard: kulgi
+qorongʻu	-	standard: qorongʻi
+shoʻʼba	-	standard: shoʻba

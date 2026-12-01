@@ -22,6 +22,16 @@ public static class Program
                                             convert text to Cyrillic, Latin 1995 or Latin 2026
           uzimlo-cli eval-translit PAIRS.tsv [--show N] [--dump OUT.tsv]
                                             accuracy on Cyrillic/Latin word pairs (golden set)
+          uzimlo-cli build-data [--out DIR] compile grammar + lexicon into data/compiled (or DIR)
+          uzimlo-cli eval-clean FILE... [--out DIR]
+                                            false-alarm rate on clean text (script from FILE name:
+                                            *.cyr.txt, *.lat95.txt, *.lat26.txt); flagged words → DIR
+          uzimlo-cli eval-errors FILE.tsv... [--out DIR]
+                                            detection of injected/real errors (tools/eval/*.py
+                                            format: id, line, start, length, corrupted, original, type)
+          uzimlo-cli unknown --script cyr|lat95|lat26 < WORDS
+                                            print the words (one per line, optional TAB count) the
+                                            lexicon does not accept (data pipeline)
           uzimlo-cli stats                  sizes of the loaded data
           uzimlo-cli --version
 
@@ -71,6 +81,10 @@ public static class Program
             "translit" => Translit(opts, stdin, stdout, stderr),
             "stats" => Stats(stdout, stderr),
             "eval-translit" => EvalTranslit(opts, stdout, stderr),
+            "build-data" => BuildData(opts, stdout, stderr),
+            "eval-clean" => EvalClean(opts, stdout, stderr),
+            "unknown" => Unknown(opts, stdin, stdout, stderr),
+            "eval-errors" => EvalErrors(opts, stdout, stderr),
             _ => UnknownCommand(args[0], stderr),
         };
     }
@@ -90,7 +104,24 @@ public static class Program
             return null;
         }
 
-        return LanguageData.LoadMini(dir);
+        return LanguageData.Load(dir, log: m => stderr.WriteLine($"uzimlo-cli: {m}"));
+    }
+
+    private static int BuildData(Options opts, TextWriter stdout, TextWriter stderr)
+    {
+        string? dir = LanguageData.FindDataDirectory();
+        var sources = dir is null ? null : DataSources.Find(dir);
+        if (dir is null || sources is null)
+        {
+            stderr.WriteLine("uzimlo-cli: no grammar/lexicon found under data/.");
+            return 2;
+        }
+
+        string output = opts.Out ?? Path.Combine(dir, "compiled");
+        var data = LanguageData.Compile(sources, log: m => stdout.WriteLine(m));
+        data.Save(output);
+        stdout.WriteLine($"build-data: {data.Description} → {output}");
+        return 0;
     }
 
     private static string ReadInput(Options opts, TextReader stdin)
@@ -223,6 +254,121 @@ public static class Program
         return 0;
     }
 
+    private static int EvalClean(Options opts, TextWriter stdout, TextWriter stderr)
+    {
+        var data = LoadData(stderr);
+        if (data is null || opts.Files.Count == 0)
+        {
+            stderr.WriteLine("uzimlo-cli: eval-clean needs data and at least one file.");
+            return 2;
+        }
+
+        var checker = new SpellChecker(data);
+        foreach (string file in opts.Files)
+        {
+            string name = Path.GetFileName(file);
+            Script? latin = name.Contains(".lat26.", StringComparison.Ordinal) ? Script.Latin26
+                : name.Contains(".lat95.", StringComparison.Ordinal) ? Script.Latin95 : null;
+            string text = File.ReadAllText(file, Encoding.UTF8);
+            int words = Tokenizer.Tokenize(text).Count(t => t.Kind == TokenKind.Word);
+            var issues = checker.Check(text, new CheckerOptions { LatinOrthography = latin });
+            var spelling = issues.Where(i => i.Kind == IssueKind.Spelling).ToList();
+            var byKind = issues.GroupBy(i => i.Kind).ToDictionary(g => g.Key, g => g.Count());
+            double rate = 100.0 * spelling.Count / Math.Max(1, words);
+            stdout.WriteLine(string.Create(System.Globalization.CultureInfo.InvariantCulture,
+                $"{name}: words {words}, flagged (spelling) {spelling.Count} = {rate:F2} %, other issues {string.Join(" ", byKind.Where(k => k.Key != IssueKind.Spelling).Select(k => $"{k.Key}={k.Value}"))}"));
+            if (opts.Out is not null)
+            {
+                Directory.CreateDirectory(opts.Out);
+                var types = spelling.GroupBy(i => i.Word, StringComparer.Ordinal).OrderByDescending(g => g.Count()).ThenBy(g => g.Key, StringComparer.Ordinal);
+                File.WriteAllLines(Path.Combine(opts.Out, Path.GetFileNameWithoutExtension(file) + ".flagged.tsv"),
+                    types.Select(g => $"{g.Key}\t{g.Count()}"), new UTF8Encoding(false));
+            }
+        }
+
+        return 0;
+    }
+
+    private static int EvalErrors(Options opts, TextWriter stdout, TextWriter stderr)
+    {
+        var data = LoadData(stderr);
+        if (data is null || opts.Files.Count == 0)
+        {
+            stderr.WriteLine("uzimlo-cli: eval-errors needs data and at least one file.");
+            return 2;
+        }
+
+        var checker = new SpellChecker(data);
+        var inv = System.Globalization.CultureInfo.InvariantCulture;
+        foreach (string file in opts.Files)
+        {
+            string name = Path.GetFileName(file);
+            Script? latin = name.Contains(".lat26.", StringComparison.Ordinal) ? Script.Latin26
+                : name.Contains(".lat95.", StringComparison.Ordinal) ? Script.Latin95 : null;
+            int total = 0, detected = 0;
+            var byType = new SortedDictionary<string, (int Total, int Detected)>(StringComparer.Ordinal);
+            var missed = new List<string>();
+            foreach (string row in File.ReadLines(file, Encoding.UTF8))
+            {
+                if (row.Length == 0 || row[0] == '#')
+                {
+                    continue;
+                }
+
+                string[] c = row.Split('\t');
+                string line = c[1];
+                int start = int.Parse(c[2], inv), length = int.Parse(c[3], inv);
+                var issues = checker.Check(line, new CheckerOptions { LatinOrthography = latin });
+                bool hit = issues.Any(i => i.Kind != IssueKind.Apostrophe && i.Start < start + length && start < i.End);
+                total++;
+                detected += hit ? 1 : 0;
+                string type = c.Length > 6 ? c[6] : "?";
+                var t = byType.GetValueOrDefault(type);
+                byType[type] = (t.Total + 1, t.Detected + (hit ? 1 : 0));
+                if (!hit)
+                {
+                    missed.Add($"{c[4]}\t{c[5]}\t{type}");
+                }
+            }
+
+            stdout.WriteLine(string.Create(inv, $"{name}: errors {total}, detected {detected} = {100.0 * detected / Math.Max(1, total):F2} %"));
+            foreach (var (type, (t, d)) in byType.OrderByDescending(kv => kv.Value.Total).Take(12))
+            {
+                stdout.WriteLine(string.Create(inv, $"    {type,-16} {d,5}/{t,-5} {100.0 * d / Math.Max(1, t),6:F1} %"));
+            }
+
+            if (opts.Out is not null)
+            {
+                Directory.CreateDirectory(opts.Out);
+                File.WriteAllLines(Path.Combine(opts.Out, Path.GetFileNameWithoutExtension(file) + ".missed.tsv"), missed, new UTF8Encoding(false));
+            }
+        }
+
+        return 0;
+    }
+
+    private static int Unknown(Options opts, TextReader stdin, TextWriter stdout, TextWriter stderr)
+    {
+        var data = LoadData(stderr);
+        if (data is null || opts.Script == Script.Unknown)
+        {
+            stderr.WriteLine("uzimlo-cli: unknown needs --script cyr|lat95|lat26.");
+            return 2;
+        }
+
+        var checker = new SpellChecker(data);
+        while (stdin.ReadLine() is { } line)
+        {
+            string word = line.Split('\t', 2)[0];
+            if (word.Length > 0 && !checker.IsCorrect(word, opts.Script))
+            {
+                stdout.WriteLine(line);
+            }
+        }
+
+        return 0;
+    }
+
     private static int Stats(TextWriter stdout, TextWriter stderr)
     {
         var sw = Stopwatch.StartNew();
@@ -293,12 +439,14 @@ public static class Program
     private sealed record Options
     {
         public string? File { get; init; }
+        public List<string> Files { get; init; } = [];
         public Script Script { get; init; }
         public Script To { get; init; }
         public bool Strict { get; init; }
         public string Format { get; init; } = "text";
         public int Show { get; init; } = 20;
         public string? Dump { get; init; }
+        public string? Out { get; init; }
         public string? Error { get; init; }
 
         public static Options Parse(IEnumerable<string> args)
@@ -312,6 +460,14 @@ public static class Program
                 {
                     case "--strict":
                         o = o with { Strict = true };
+                        break;
+                    case "--out":
+                        if (!e.MoveNext())
+                        {
+                            return o with { Error = "--out needs a directory" };
+                        }
+
+                        o = o with { Out = e.Current };
                         break;
                     case "--dump":
                         if (!e.MoveNext())
@@ -359,12 +515,8 @@ public static class Program
                             return o with { Error = $"unknown option '{a}'" };
                         }
 
-                        if (o.File is not null)
-                        {
-                            return o with { Error = "only one input file is supported" };
-                        }
-
-                        o = o with { File = a };
+                        o.Files.Add(a);
+                        o = o with { File = o.File ?? a };
                         break;
                 }
             }

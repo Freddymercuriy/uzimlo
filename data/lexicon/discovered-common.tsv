@@ -1,0 +1,53 @@
+# Common words discovered in the corpora and confirmed by manual review (tools/lexicon/review/).
+# lemma	class	flags	cyr	source
+anhu	N			corpus(news.lat=1357,books.lat=177,telegram.lat=194,cyr=41119;forms=14)+reviewed
+assist	N			corpus(news.lat=3138,books.lat=32,telegram.lat=3,cyr=1759;forms=12)+reviewed
+audio	N			corpus(news.lat=4667,books.lat=654,telegram.lat=686,cyr=1577;forms=17)+reviewed
+feysbuk	N			corpus(news.lat=2850,books.lat=2,telegram.lat=119,cyr=1721;forms=9)+reviewed
+futzal	N			corpus(news.lat=3806,books.lat=3,telegram.lat=9,cyr=601;forms=14)+reviewed
+google	N			corpus(news.lat=10045,books.lat=313,telegram.lat=1535,cyr=6;forms=6)+reviewed
+hisobraqam	N			corpus(news.lat=2193,books.lat=432,telegram.lat=3,cyr=757;forms=28)+reviewed
+hisobvaraq	N	kq		corpus(news.lat=28200,books.lat=1155,telegram.lat=11,cyr=2018;forms=23)+reviewed
+immun	N			corpus(news.lat=2599,books.lat=875,telegram.lat=41,cyr=1551;forms=2)+reviewed
+instagram	N			corpus(news.lat=20543,books.lat=11,telegram.lat=9725,cyr=1085;forms=15)+reviewed
+kabi	N			corpus(news.lat=6652,books.lat=6591,telegram.lat=420,cyr=12718;forms=19)+reviewed
+koronavirus	N			corpus(news.lat=147715,books.lat=79,telegram.lat=1391,cyr=10831;forms=26)+reviewed
+korrupsion	N		коррупцион	corpus(news.lat=2677,books.lat=14,telegram.lat=26,cyr=460;forms=1)+reviewed
+kripto	N			corpus(news.lat=3990,books.lat=2,telegram.lat=96,cyr=294;forms=5)+reviewed
+kungi	N			corpus(news.lat=8963,books.lat=280,telegram.lat=209,cyr=2877;forms=6)+reviewed
+mahallabay	N			corpus(news.lat=3483,books.lat=2,telegram.lat=12,cyr=161;forms=1)+reviewed
+majmui	N			corpus(news.lat=6611,books.lat=3012,telegram.lat=17,cyr=5093;forms=15)+reviewed
+malakaviy	N			corpus(news.lat=2257,books.lat=628,telegram.lat=13,cyr=576;forms=1)+reviewed
+manbai	N			corpus(news.lat=10874,books.lat=5138,telegram.lat=185,cyr=9854;forms=11)+reviewed
+mavqe	N			corpus(news.lat=4806,books.lat=1456,telegram.lat=67,cyr=5453;forms=16)+reviewed
+mavzu	N			corpus(news.lat=3233,books.lat=467,telegram.lat=17,cyr=3205;forms=17)+reviewed
+mikro	N			corpus(news.lat=1786,books.lat=657,telegram.lat=31,cyr=983;forms=3)+reviewed
+mintaqalararo	N			corpus(news.lat=3080,books.lat=69,telegram.lat=7,cyr=292;forms=1)+reviewed
+nuqta	N			corpus(news.lat=11979,books.lat=4759,telegram.lat=325,cyr=15871;forms=3)+reviewed
+nuqtayi	N			corpus(news.lat=6248,books.lat=2955,telegram.lat=98,cyr=288;forms=1)+reviewed
+omikron	N			corpus(news.lat=3381,books.lat=8,telegram.lat=18,cyr=239;forms=6)+reviewed
+premer	N			corpus(news.lat=12795,books.lat=12,telegram.lat=5,cyr=43;forms=2)+reviewed
+qip	N			corpus(news.lat=1077,books.lat=567,telegram.lat=76,cyr=3664;forms=3)+reviewed
+qoʻyilma	N			corpus(news.lat=3207,books.lat=1251,telegram.lat=2,cyr=1353;forms=26)+reviewed
+rahimahulloh	N			corpus(news.lat=151,books.lat=1,telegram.lat=71,cyr=4712;forms=9)+reviewed
+rajab	N			corpus(news.lat=9152,books.lat=119,telegram.lat=67,cyr=2435;forms=8)+reviewed
+rejissor	N			corpus(news.lat=7204,books.lat=776,telegram.lat=290,cyr=31;forms=27)+reviewed
+roziyallohu	N			corpus(news.lat=1066,books.lat=97,telegram.lat=226,cyr=45470;forms=2)+reviewed
+sallallohu	N			corpus(news.lat=292,books.lat=242,telegram.lat=27,cyr=2741;forms=1)+reviewed
+sallollohu	N			corpus(news.lat=238,books.lat=17,telegram.lat=20,cyr=3002;forms=1)+reviewed
+singlisi	N			corpus(news.lat=4062,books.lat=387,telegram.lat=135,cyr=3401;forms=7)+reviewed
+sollallohu	N			corpus(news.lat=2145,books.lat=533,telegram.lat=353,cyr=75334;forms=1)+reviewed
+tarjima	N			corpus(news.lat=1937,books.lat=374,telegram.lat=50,cyr=2292;forms=1)+reviewed
+tekkan	N			corpus(news.lat=2475,books.lat=669,telegram.lat=118,cyr=4466;forms=32)+reviewed
+telegram	N			corpus(news.lat=31718,books.lat=46,telegram.lat=12297,cyr=6714;forms=14)+reviewed
+toksik	N			corpus(news.lat=1175,books.lat=976,telegram.lat=16,cyr=978;forms=6)+reviewed
+toʻpurar	N			corpus(news.lat=7525,books.lat=2,telegram.lat=6,cyr=2017;forms=26)+reviewed
+tvitter	N			corpus(news.lat=6281,books.lat=0,telegram.lat=54,cyr=1473;forms=18)+reviewed
+ustma	N			corpus(news.lat=497,books.lat=1292,telegram.lat=15,cyr=1602;forms=1)+reviewed
+valuta	N			corpus(news.lat=7782,books.lat=3331,telegram.lat=39,cyr=10;forms=29)+reviewed
+veb	N			corpus(news.lat=25825,books.lat=635,telegram.lat=375,cyr=4157;forms=3)+reviewed
+videokonferensaloqa	N		видеоконференцалоқа	corpus(news.lat=2992,books.lat=4,telegram.lat=6,cyr=129;forms=6)+reviewed
+videomurojaat	N			corpus(news.lat=3712,books.lat=1,telegram.lat=19,cyr=334;forms=22)+reviewed
+vitse	N		вице	corpus(news.lat=13184,books.lat=155,telegram.lat=60,cyr=1835;forms=1)+reviewed
+yarimfinal	N			corpus(news.lat=1841,books.lat=32,telegram.lat=2,cyr=2378;forms=23)+reviewed
+youtube	N			corpus(news.lat=7764,books.lat=65,telegram.lat=8760,cyr=8;forms=7)+reviewed

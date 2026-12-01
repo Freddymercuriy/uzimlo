@@ -262,12 +262,13 @@ public static class Tokenizer
             return j;
         }
 
-        // Number + hyphen + suffix (5-sinf, 2026-yil, 3-, 1990-yillarda).
+        // Number + hyphen + suffix (5-sinf, 2026-yil, 1990-yillarda, 535-II-son).
         if (i + 1 < end && IsHyphen(text[i]) && IsWordLetter(text[i + 1]))
         {
             int j = i + 1;
             while (j < end && (IsWordLetter(text[j]) || (IsApostrophe(text[j]) && j + 1 < end && IsWordLetter(text[j + 1]))
-                   || (IsApostrophe(text[j]) && IsOorG(text[j - 1]))))
+                   || (IsApostrophe(text[j]) && IsOorG(text[j - 1]))
+                   || (IsHyphen(text[j]) && j + 1 < end && IsWordLetter(text[j + 1]))))
             {
                 j++;
             }
@@ -486,7 +487,9 @@ public static class Tokenizer
 
         if (upperAfterLower)
         {
-            return true; // ToshDU, OʻzMU, iPhone-like
+            // ToshDU, OʻzMU — but a word starting in lower case with a capital inside is a typo
+            // (oQnuni, gRespublikasining), not an abbreviation.
+            return char.IsUpper(w[0]);
         }
 
         // All capitals, short: BMT, AQSH. Long all-caps words are headings: checked normally.

@@ -1,0 +1,26 @@
+# Edit costs for suggestions in Cyrillic, brief §6.5. Format as in confusions-lat.tsv.
+sub	х	ҳ	0.3
+sub	ў	у	0.3
+sub	ў	о	0.4
+sub	ғ	г	0.3
+sub	қ	к	0.3
+sub	и	у	0.5
+sub	а	о	0.5
+sub	о	у	0.5
+sub	е	э	0.3
+sub	е	и	0.7
+sub	ё	е	0.5
+sub	я	а	0.6
+sub	ю	у	0.6
+ins	ъ	0.3
+del	ъ	0.3
+ins	ь	0.3
+del	ь	0.3
+ins	й	0.6
+del	й	0.6
+dbl		0.4
+case		0.1
+key		0.6
+layout	йцукенгшўзхъ
+layout	фқвапролджэ
+layout	ячсмитьбю

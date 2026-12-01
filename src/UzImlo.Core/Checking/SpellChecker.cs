@@ -81,13 +81,18 @@ public sealed class SpellChecker
         if (canonical.Contains('-', StringComparison.Ordinal))
         {
             string[] parts = canonical.Split('-');
-            if (parts.Any(p => p.Length == 0) || !AcceptsWithCase(parts[0], script))
+            if (parts.Any(p => p.Length == 0) || !(AcceptsWithCase(parts[0], script) || Tokenizer.IsRomanNumeral(parts[0])))
             {
                 return false;
             }
 
             for (int i = 1; i < parts.Length; i++)
             {
+                if (Tokenizer.IsRomanNumeral(parts[i]))
+                {
+                    continue;
+                }
+
                 if (!AcceptsWithCase(parts[i], script) && !AcceptsWithCase("-" + parts[i].ToLowerInvariant(), script))
                 {
                     return false;
@@ -125,6 +130,27 @@ public sealed class SpellChecker
         string word = span.ToString();
         var letters = ScriptDetector.Count(span);
 
+        // Single letters are list labels (a) b) v)) or abbreviations; 1–2 lower-case letters followed
+        // by a full stop are abbreviations (y., sh.k., v.b.).
+        int letterCount = letters.Cyrillic + letters.Latin + letters.Other;
+        if (letterCount <= 1 || (letterCount <= 2 && token.End < text.Length && text[token.End] == '.' && !char.IsUpper(span[0])))
+        {
+            return;
+        }
+
+        // After a number: counters, suffixes and units written apart (10 ta, 5 tadan, 3 mln, 20 km).
+        if (FollowsNumber(text, token.Start) && AfterNumber.Value.Contains(WordNormalizer.Normalize(span).ToLowerInvariant()))
+        {
+            return;
+        }
+
+        // A suffix written after a closing quote or bracket: «Hukumat»ga, toʻgʻrisida”gi.
+        if (token.Start > 0 && text[token.Start - 1] is '»' or '\u201D' or '"' or '\u2019' or ')' or ']' or '\u201C'
+            && QuoteSuffixes.Value.Contains(WordNormalizer.Normalize(span).ToLowerInvariant()))
+        {
+            return;
+        }
+
         if (letters.IsMixed)
         {
             issues.Add(new Issue(token.Start, token.Length, IssueKind.Homoglyph,
@@ -143,7 +169,7 @@ public sealed class SpellChecker
             return;
         }
 
-        if (options.SkipForeignWords && ForeignWordDetector.IsClearlyForeign(span, script))
+        if (options.SkipForeignWords && ForeignWordDetector.IsClearlyForeign(span, script) && !LooksLikeUzbekTypo(word, script))
         {
             return;
         }
@@ -180,6 +206,40 @@ public sealed class SpellChecker
         issues.Add(new Issue(token.Start, token.Length, IssueKind.Spelling, script, word));
     }
 
+    /// <summary>
+    /// A word with letters Uzbek does not use (c outside ch, w) is a typo, not a foreign word, when a
+    /// one-letter repair gives a known word (ucxun → uchun, birincxi → birinchi).
+    /// </summary>
+    private bool LooksLikeUzbekTypo(string word, Script script)
+    {
+        if (script == Script.Cyrillic)
+        {
+            return false;
+        }
+
+        string lower = WordNormalizer.Normalize(word).ToLowerInvariant();
+        foreach (var (from, to) in Repairs)
+        {
+            int i = -1;
+            while ((i = lower.IndexOf(from, i + 1, StringComparison.Ordinal)) >= 0)
+            {
+                string candidate = string.Concat(lower.AsSpan(0, i), to, lower.AsSpan(i + from.Length));
+                if (AcceptsWithCase(candidate, script) || AcceptsWithCase(WordNormalizer.ToTitle(candidate), script))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    private static readonly (string From, string To)[] Repairs =
+    [
+        ("cx", "ch"), ("cc", "ch"), ("ct", "ch"), ("c", "ch"), ("c", "s"), ("c", "x"), ("c", "k"), ("c", string.Empty),
+        ("w", "v"), ("w", "u"), ("w", "a"), ("w", "o"), ("w", string.Empty), ("ce", "ch"), ("ci", "chi"),
+    ];
+
     private void CheckNumberSuffix(string text, Token token, Script latin, List<Issue> issues)
     {
         var span = text.AsSpan(token.Start, token.Length);
@@ -189,23 +249,85 @@ public sealed class SpellChecker
             return;
         }
 
-        var suffix = span[(hyphen + 1)..];
-        Script script = ScriptDetector.Resolve(suffix, latin);
-        if (script == Script.Unknown)
+        // 1998-y., 535-II-son, 5-6-son, 3-«A»: check each lettered part after the number.
+        int partStart = token.Start + hyphen + 1;
+        for (int i = partStart; i <= token.End; i++)
         {
-            return;
-        }
+            if (i < token.End && !Tokenizer.IsHyphen(text[i]))
+            {
+                continue;
+            }
 
-        string canonical = WordNormalizer.Normalize(suffix);
-        if (IsCorrect(suffix, script) || AcceptsWithCase("-" + canonical.ToLowerInvariant(), script)
-            || _ignored.ContainsKey(IgnoreKey(suffix.ToString())))
-        {
-            return;
-        }
+            var part = text.AsSpan(partStart, i - partStart);
+            int start = partStart;
+            partStart = i + 1;
+            if (part.Length <= 1 || Tokenizer.IsRomanNumeral(part))
+            {
+                continue;
+            }
 
-        int start = token.Start + hyphen + 1;
-        issues.Add(new Issue(start, suffix.Length, IssueKind.Spelling, script, suffix.ToString()));
+            Script script = ScriptDetector.Resolve(part, latin);
+            if (script == Script.Unknown)
+            {
+                continue;
+            }
+
+            string canonical = WordNormalizer.Normalize(part);
+            if (IsCorrect(part, script) || AcceptsWithCase("-" + canonical.ToLowerInvariant(), script)
+                || _ignored.ContainsKey(IgnoreKey(part.ToString())))
+            {
+                continue;
+            }
+
+            issues.Add(new Issue(start, part.Length, IssueKind.Spelling, script, part.ToString()));
+        }
     }
+
+    private static bool FollowsNumber(string text, int start)
+    {
+        int i = start - 1;
+        while (i >= 0 && text[i] is ' ' or '\u00A0' or '\u202F')
+        {
+            i--;
+        }
+
+        return i >= 0 && i < start - 1 && char.IsDigit(text[i]);
+    }
+
+    /// <summary>Suffix chains that may follow a closing quote (Latin and Cyrillic).</summary>
+    private static readonly Lazy<HashSet<string>> QuoteSuffixes = new(() =>
+    {
+        var toCyr = Orthography.OrthographyData.Embedded.Direction(Script.Latin95, Script.Cyrillic);
+        var lat = Orthography.SuffixSet.NominalChains().Concat(["gi", "dagi", "niki", "ki"]).ToHashSet(StringComparer.Ordinal);
+        var all = new HashSet<string>(lat, StringComparer.Ordinal);
+        foreach (string l in lat)
+        {
+            all.Add(toCyr.Convert(l));
+            all.Add(Orthography.OrthographyData.Embedded.Direction(Script.Latin95, Script.Latin26).Convert(l));
+        }
+
+        return all;
+    });
+
+    /// <summary>Counters, suffix chains and unit abbreviations that may follow a number (Latin and Cyrillic).</summary>
+    private static readonly Lazy<HashSet<string>> AfterNumber = new(() =>
+    {
+        string[] lat =
+        [
+            "ta", "tasi", "tadan", "taga", "tani", "taning", "tada", "tacha", "talab", "nchi", "inchi", "chi",
+            "mln", "mlrd", "trln", "ming", "km", "kg", "sm", "mm", "m", "ga", "gb", "mb", "kb", "tb", "kv", "mvt",
+            "kvt", "sht", "dona", "foiz", "yosh", "yil", "y", "soat", "daqiqa", "soniya",
+        ];
+        var toCyr = Orthography.OrthographyData.Embedded.Direction(Script.Latin95, Script.Cyrillic);
+        var set = new HashSet<string>(QuoteSuffixes.Value, StringComparer.Ordinal);
+        foreach (string l in lat)
+        {
+            set.Add(l);
+            set.Add(toCyr.Convert(l));
+        }
+
+        return set;
+    });
 
     private static string IgnoreKey(string word) => WordNormalizer.Normalize(word).ToLowerInvariant();
 }

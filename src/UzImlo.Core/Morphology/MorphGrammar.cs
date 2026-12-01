@@ -36,6 +36,9 @@ public enum PhonContext : ushort
     /// <summary>One syllable ending in a voiced consonant (quv, kul, yon).</summary>
     VM = 256,
 
+    /// <summary>Ends in iy (dohiy, vodiy: 3rd person possessive -si, rule 35.3).</summary>
+    IY = 512,
+
     /// <summary>Matches anything.</summary>
     Any = 0x8000,
 }
@@ -220,6 +223,7 @@ public sealed class MorphGrammar
                 "L" => PhonContext.L,
                 "Z" => PhonContext.Z,
                 "VM" => PhonContext.VM,
+                "IY" => PhonContext.IY,
                 "*" => PhonContext.Any,
                 _ => throw Error(file, line, $"unknown context '{text[..colon]}'"),
             };
