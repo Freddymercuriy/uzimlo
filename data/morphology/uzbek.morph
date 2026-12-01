@@ -1,0 +1,387 @@
+# UzImlo — Uzbek morphotactics (continuation classes), written in the 1995 Latin alphabet.
+# Compiled with the stem lexicon into one minimal automaton per script (ADR 0004).
+# Sources: Oʻzbek tilining asosiy imlo qoidalari (1995, rules 33–37, 51–55); standard grammar.
+#
+# Syntax
+#   class NAME [final]           a continuation class; "final" = a word may end here
+#     TAG ALLOMORPHS > TARGET    an edge that adds one suffix (morph) and continues in TARGET
+#     > TARGET                   an empty edge (no suffix)
+#   ALLOMORPHS: "text" or "CTX:text|CTX:text|…" — the first alternative whose context matches the
+#   end of the preceding segment is used. Contexts:
+#     V vowel-final · C consonant-final · K ends in k · Q ends in q · A ends in a · I ends in i
+#     L ends in l · Z ends in z · VM one syllable ending in a voiced consonant (quv, kul, yon) · * anything
+#   Markers on a suffix text:
+#     !text   the preceding segment takes its alternate form here (k→g, q→gʻ: tilak → tilagi;
+#             vowel drop: burun → burni; stem flags kq / drop; suffixes marked ~kq)
+#     ^text   the preceding segment changes its final a→o, i→u (ishla → ishlovchi, oʻqi → oʻquvchi)
+#     text~kq the suffix itself alternates k→g / q→gʻ before !-suffixes (lik → ligi, moq → mogʻim)
+# The graph must be acyclic: derivation leads to classes that do not derive again.
+# Every edge has tests: tests/UzImlo.Core.Tests/MorphologyTests.cs (positive and negative forms).
+
+# ───────────────────────────── Nouns ─────────────────────────────
+
+class N final
+  > N.Deriv
+  > N.Infl
+
+class N.Infl final
+  > N.Pl
+  > N.Poss
+  > N.Case
+  > N.Attr
+  > N.Pred
+  > N.Prt
+
+class N.Pl
+  PL lar > N.AfterPl
+
+class N.AfterPl final
+  > N.Poss
+  > N.Case
+  > N.Attr
+  > N.Pred
+  > N.Prt
+
+class N.Poss
+  P1SG V:m|C:!im > N.AfterPoss
+  P2SG V:ng|C:!ing > N.AfterPoss
+  P3SG V:si|C:!i > N.AfterPoss
+  P1PL V:miz|C:!imiz > N.AfterPoss
+  P2PL V:ngiz|C:!ingiz > N.AfterPoss
+
+class N.AfterPoss final
+  > N.Case
+  > N.Attr
+  > N.Pred
+  > N.Prt
+
+class N.Case
+  GEN ning > N.AfterCase
+  ACC ni > N.AfterCase
+  DAT K:ka|Q:qa|*:ga > N.AfterCase
+  LOC da > N.AfterLoc
+  ABL dan > N.AfterCase
+  LIM K:kacha|Q:qacha|*:gacha > N.AfterCase
+  EQU cha > N.AfterCase
+  SIM day > N.AfterCase
+  SIM dek > N.AfterCase
+
+class N.AfterLoc final
+  ATTR gi > N.AfterGi
+  > N.Pred
+  > N.Prt
+
+class N.AfterCase final
+  > N.Pred
+  > N.Prt
+
+class N.Attr
+  NIKI niki > N.AfterNiki
+
+class N.AfterNiki final
+  > N.Case2
+  > N.Prt
+
+# -dagi forms behave like adjectives: uydagi, uydagilar, uydagilarni
+class N.AfterGi final
+  PL lar > N.AfterGiPl
+  P3SG si > N.AfterPoss2
+  > N.Case2
+  > N.Prt
+
+class N.AfterGiPl final
+  P3SG i > N.AfterPoss2
+  > N.Case2
+  > N.Prt
+
+class N.AfterPoss2 final
+  > N.Case2
+  > N.Prt
+
+# cases that do not lead back to -dagi (keeps the graph acyclic)
+class N.Case2
+  GEN ning > N.AfterCase
+  ACC ni > N.AfterCase
+  DAT K:ka|Q:qa|*:ga > N.AfterCase
+  LOC da > N.AfterCase
+  ABL dan > N.AfterCase
+
+# predicative person endings on nominals: talabaman, uydamiz, kerakdir
+class N.Pred
+  PR1SG man > N.Prt
+  PR2SG san > N.Prt
+  PR1PL miz > N.Prt
+  PR2PL siz > N.Prt
+  PR3 dir > N.End
+
+# attached particles (1995 rules, rule 55): -mi, -gina/-kina/-qina, -oq/-yoq
+class N.Prt final
+  Q mi > N.End
+  Q mikan > N.End
+  LIMP K:kina|Q:qina|*:gina > N.AfterGina
+  EMPH V:yoq|C:oq > N.End
+
+class N.AfterGina final
+  Q mi > N.End
+
+class N.End final
+
+# productive derivation from nouns (leads to classes without further derivation)
+class N.Deriv
+  ADJ li > A
+  ADJ siz > A
+  ABST lik~kq > N.Infl
+  AGNT chi > N.Infl
+  ABST chilik~kq > N.Infl
+  DIM cha > N.Infl
+  VERB lash > V.Lash
+  VERB lashtir > V.Lash
+  APPR lab > N.Prt
+
+# ─────────────────────────── Proper nouns ───────────────────────────
+# Toshkent, Toshkentda, Toshkentning; demonym toshkentlik is written in lower case (see NPL).
+
+class NP final
+  > N.Infl
+
+class NPL
+  ABST lik~kq > N.Infl
+
+# ─────────────────────────── Adjectives ───────────────────────────
+
+class A final
+  > A.Deriv
+  > A.Infl
+
+class A.Infl final
+  > N.Infl
+  CMP roq~kq > N.Infl
+
+class A.Deriv
+  ABST lik~kq > N.Infl
+  VERB lash > V.Lash
+
+# ─────────────────────────── Adverbs, function words ───────────────────────────
+
+class ADV final
+  > N.Prt
+  CMP roq~kq > N.Prt
+
+class W final
+  > N.Prt
+
+# ─────────────────────────── Numerals ───────────────────────────
+
+class NUM final
+  > N.Infl
+  CNT ta > NUM.Ta
+  ORD V:nchi|C:inchi > A.Infl
+  APPR lab > N.Prt
+
+class NUM.Ta final
+  DIST dan > N.Prt
+  APPR cha > N.Infl
+  > N.Infl
+
+# ─────────────────────────── Verbs ───────────────────────────
+
+class V final
+  > V.Recip
+  > V.Caus
+  > V.Pass
+  > V.Aux
+  > V.Neg
+  > V.Fin
+  > V.NonFin
+
+# -aver (ayta ber → aytaver, 1995 rules, rule 58) is written together
+class V.Aux
+  AUX V:yver|C:aver > V.AfterAux
+
+class V.AfterAux final
+  > V.Neg
+  > V.Fin
+  > V.NonFin
+
+# verbs derived with -lash/-lashtir take the same endings
+class V.Lash final
+  > V.Caus
+  > V.Pass
+  > V.Neg
+  > V.Fin
+  > V.NonFin
+
+class V.Recip
+  RECP V:sh|C:ish > V.AfterRecip
+
+class V.AfterRecip final
+  > V.Caus
+  > V.Pass
+  > V.Neg
+  > V.Fin
+  > V.NonFin
+
+class V.Caus
+  CAUS V:t|VM:dir|Z:dir|C:tir > V.AfterCaus
+
+class V.AfterCaus final
+  > V.Pass
+  > V.Neg
+  > V.Fin
+  > V.NonFin
+
+class V.Pass
+  PASS A:n|I:l|V:l|L:in|C:!il > V.AfterPass
+  REFL V:n|L:in|C:in > V.AfterPass
+
+class V.AfterPass final
+  > V.Neg
+  > V.Fin
+  > V.NonFin
+
+class V.Neg
+  NEG ma > V.AfterNeg
+
+class V.AfterNeg final
+  > V.Fin
+  > V.NonFinCore
+
+class V.Fin
+  PST di > V.PstPers
+  AOR V:y|C:a > V.AorPers
+  PRS yap > V.PrsPers
+  PRS V:yotir|C:ayotir > V.PersFull
+  PROG moqda > V.PersFull
+  INT moqchi > V.PersFull
+  EVID V:b|C:ib > V.EvidPers
+  COND sa > V.CondPers
+  IMP1SG V:y|C:ay > V.Prt
+  IMP1PL V:ylik|C:aylik > V.Prt
+  IMP2SG K:kin|Q:qin|*:gin > V.Prt
+  IMP2PL V:ng|C:ing > V.Prt
+  IMP2PL V:ngiz|C:ingiz > V.Prt
+  IMP3 sin > V.Imp3
+  DESID K:ki|Q:qi|*:gi > V.Desid
+
+class V.PstPers final
+  1SG m > V.Prt
+  2SG ng > V.Prt
+  1PL k > V.Prt
+  2PL ngiz > V.Prt
+  3PL lar > V.Prt
+  > V.Prt
+
+class V.AorPers
+  1SG man > V.Prt
+  2SG san > V.Prt
+  3SG di > V.AorPl
+  1PL miz > V.Prt
+  2PL siz > V.AorSizlar
+
+class V.AorSizlar final
+  2PL lar > V.Prt
+  > V.Prt
+
+class V.AorPl final
+  3PL lar > V.Prt
+  > V.Prt
+
+class V.PrsPers
+  1SG man > V.Prt
+  2SG san > V.Prt
+  3SG ti > V.AorPl
+  1PL miz > V.Prt
+  2PL siz > V.AorSizlar
+
+class V.PersFull final
+  1SG man > V.Prt
+  2SG san > V.Prt
+  1PL miz > V.Prt
+  2PL siz > V.Prt
+  3PL lar > V.Prt
+  > V.Prt
+
+class V.EvidPers
+  1SG man > V.Prt
+  2SG san > V.Prt
+  3SG di > V.AorPl
+  1PL miz > V.Prt
+  2PL siz > V.AorSizlar
+
+class V.CondPers final
+  1SG m > V.Prt
+  2SG ng > V.Prt
+  1PL k > V.Prt
+  2PL ngiz > V.Prt
+  3PL lar > V.Prt
+  > V.Prt
+
+class V.Imp3 final
+  3PL lar > V.Prt
+  > V.Prt
+
+class V.Desid
+  P1SG m > V.Prt
+  P2SG ng > V.Prt
+  P3SG si > V.Prt
+  P1PL miz > V.Prt
+  P2PL ngiz > V.Prt
+
+class V.Prt final
+  Q mi > V.End
+  Q mikan > V.End
+  PR3 dir > V.End
+
+class V.End final
+
+# non-finite forms (participles, converbs, verbal nouns)
+class V.NonFin
+  > V.NonFinCore
+  PTCP V:r|C:ar > V.PtcpAr
+  PTCP V:^vchi|C:uvchi > N.Infl
+  VN V:sh|C:ish > N.Infl
+  VN V:^v|C:uv > N.Infl
+  INF moq~kq > V.Inf
+  INSTR K:kich|Q:qich|*:gich > N.Infl
+  PTCP mas > V.PtcpMas
+  CONV V:rkan|C:arkan > V.Prt
+
+class V.NonFinCore
+  PTCP K:kan|Q:qan|*:gan > V.Ptcp
+  PTCP mish > V.Ptcp
+  PTCP V:yotgan|C:ayotgan > V.Ptcp
+  PTCP V:ydigan|C:adigan > V.Ptcp
+  CONV V:b|C:ib > V.CvIb
+  CONV V:y|C:a > V.Prt
+  CONV K:kach|Q:qach|*:gach > V.Prt
+  CONV K:kuncha|Q:quncha|*:guncha > V.Prt
+  CONV K:kani|Q:qani|*:gani > V.Prt
+  CONV K:kudek|Q:qudek|*:gudek > V.Prt
+
+class V.Ptcp final
+  > N.Infl
+  CONV cha > V.Prt
+
+class V.PtcpAr final
+  > N.Pred
+  > V.Prt
+
+class V.PtcpMas final
+  > N.Pred
+  ABST lik~kq > N.Infl
+  CONV dan > V.Prt
+  > V.Prt
+
+class V.CvIb final
+  EMPH oq > V.End
+  > V.Prt
+
+class V.Inf final
+  P1SG !im > N.AfterPoss
+  P2SG !ing > N.AfterPoss
+  P3SG !i > N.AfterPoss
+  P1PL !imiz > N.AfterPoss
+  P2PL !ingiz > N.AfterPoss
+  ACC ni > V.Prt
+  DAT qa > V.Prt
+  > V.Prt

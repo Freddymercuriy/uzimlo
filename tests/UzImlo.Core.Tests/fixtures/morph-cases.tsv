@@ -1,0 +1,315 @@
+# word	script	expected (+ accepted, - rejected)	note
+kitob	lat95	+
+kitoblar	lat95	+
+kitobim	lat95	+
+kitobing	lat95	+
+kitobi	lat95	+
+kitobimiz	lat95	+
+kitobingiz	lat95	+
+kitoblarim	lat95	+
+kitoblari	lat95	+
+kitobni	lat95	+
+kitobning	lat95	+
+kitobga	lat95	+
+kitobda	lat95	+
+kitobdan	lat95	+
+kitobgacha	lat95	+
+kitobimga	lat95	+
+kitobidagi	lat95	+
+kitobdagi	lat95	+
+kitoblardagi	lat95	+
+kitobdagilar	lat95	+
+kitobdagilarni	lat95	+
+kitobniki	lat95	+
+kitobmi	lat95	+
+kitobgina	lat95	+
+kitobsiz	lat95	+
+kitobli	lat95	+
+kitobsizlik	lat95	+
+kitoblik	lat95	+
+kitobchi	lat95	+
+kitobcha	lat95	+
+kitobman	lat95	+	predicative
+kitobdir	lat95	+
+kitoblab	lat95	+
+kitobka	lat95	-	wrong dative allomorph
+kitoblarlar	lat95	-	double plural
+kitobimim	lat95	-	double possessive
+kitobdagidagi	lat95	-	-dagi twice
+kitobsizsiz	lat95	+	grammatical: "you are bookless" (-siz + predicative -siz)
+kitobsizli	lat95	-	derivation twice
+uy	lat95	+
+uyi	lat95	+
+uyda	lat95	+
+uyga	lat95	+
+uylar	lat95	+
+uyim	lat95	+
+bolam	lat95	+
+bolang	lat95	+
+bolasi	lat95	+
+bolamiz	lat95	+
+bolangiz	lat95	+
+bolaga	lat95	+
+bolalar	lat95	+
+bolaim	lat95	-	possessive after vowel is -m
+bolai	lat95	-
+tilagim	lat95	+	rule 34: k → g
+tilaging	lat95	+
+tilagi	lat95	+
+tilagimiz	lat95	+
+tilaklar	lat95	+
+tilakka	lat95	+	rule 37: -ka after k
+tilakni	lat95	+
+tilakim	lat95	-
+tilaki	lat95	-
+tilakga	lat95	-
+tilag	lat95	-	alternate stem alone
+tilaggacha	lat95	-
+qishlogʻi	lat95	+	rule 34: q → gʻ
+qishloqqa	lat95	+	rule 37: -qa after q
+qishloqda	lat95	+
+qishloqlar	lat95	+
+qishloqi	lat95	-
+qishloqga	lat95	-
+qishlogʻ	lat95	-
+huquqi	lat95	+	rule 34: loanword keeps q
+huquqim	lat95	+
+huquqqa	lat95	+
+huquqgʻi	lat95	-
+burni	lat95	+	rule 35: vowel drop
+burnim	lat95	+
+burunga	lat95	+
+burunlar	lat95	+
+buruni	lat95	-
+burn	lat95	-
+burnda	lat95	-
+ogʻzi	lat95	+
+ogʻizga	lat95	+
+ogʻizi	lat95	-
+shahri	lat95	+
+shaharda	lat95	+
+shahari	lat95	-
+oʻgʻli	lat95	+
+oʻgʻlim	lat95	+
+oʻgʻilim	lat95	-
+tokka	lat95	+	rule 37
+tokni	lat95	+
+tokga	lat95	-
+metallar	lat95	+	rule 31: metall + lar
+metallni	lat95	+
+metallarga	lat95	+
+metalllar	lat95	-
+metal	lat95	-
+qoʻydi	lat95	+
+qoʻyadi	lat95	+
+qoʻyib	lat95	+
+qoʻya	lat95	+
+qoʻyayotgan	lat95	+
+qoʻyuvchi	lat95	+
+yozdi	lat95	+
+yozdim	lat95	+
+yozding	lat95	+
+yozdik	lat95	+
+yozdingiz	lat95	+
+yozdilar	lat95	+
+yozadi	lat95	+
+yozaman	lat95	+
+yozasizlar	lat95	+
+yozyapti	lat95	+
+yozyapman	lat95	+
+yozmoqda	lat95	+
+yozmoqchiman	lat95	+
+yozibdi	lat95	+
+yozibman	lat95	+
+yozsa	lat95	+
+yozsam	lat95	+
+yozay	lat95	+
+yozaylik	lat95	+
+yozgin	lat95	+
+yozing	lat95	+
+yozingiz	lat95	+
+yozsin	lat95	+
+yozsinlar	lat95	+
+yozgim	lat95	+
+yozgan	lat95	+
+yozganlar	lat95	+
+yozganini	lat95	+
+yozganda	lat95	+
+yozgandagi	lat95	+
+yozayotgan	lat95	+
+yozadigan	lat95	+
+yozar	lat95	+
+yozarman	lat95	+
+yozarkan	lat95	+
+yozuvchi	lat95	+
+yozuvchilarimizga	lat95	+
+yozish	lat95	+
+yozishni	lat95	+
+yozuv	lat95	+
+yozmoq	lat95	+
+yozmogʻim	lat95	+	-moq + possessive: q → gʻ
+yozmoqqa	lat95	+
+yozib	lat95	+
+yoza	lat95	+
+yozgach	lat95	+
+yozguncha	lat95	+
+yozgani	lat95	+
+yozmas	lat95	+
+yozmaslik	lat95	+
+yozmasligi	lat95	+
+yozmasdan	lat95	+
+yozdir	lat95	+	rule 37: -dir after a voiced monosyllable
+yozdirdi	lat95	+
+yozdirildi	lat95	+
+yozildi	lat95	+
+yozishdi	lat95	+
+yozma	lat95	+
+yozmadi	lat95	+
+yozmaydi	lat95	+
+yozmayapti	lat95	+
+yozmagan	lat95	+
+yozmasa	lat95	+
+yozmang	lat95	+
+yozmay	lat95	+
+yozdimi	lat95	+
+yozaver	lat95	+	rule 58: aytaver
+yozaveradi	lat95	+
+yozda	lat95	+	noun reading (summer)
+yozmamas	lat95	-
+yozmamadi	lat95	-
+yozsdan	lat95	-
+yozdirdir	lat95	-
+yoztir	lat95	-
+yozadilarlar	lat95	-
+yozmogʻ	lat95	-
+yozmoqi	lat95	-
+yozuvi	lat95	+	noun yozuv + possessive
+keldi	lat95	+
+keladi	lat95	+
+kelgan	lat95	+
+kelyapti	lat95	+
+kelib	lat95	+
+keldir	lat95	-	-CAUS: the causative of kel is keltir (lexical)
+oʻqidi	lat95	+
+oʻqiydi	lat95	+
+oʻqiyapti	lat95	+
+oʻqib	lat95	+
+oʻquvchi	lat95	+	rule 33.2: i → u
+oʻqish	lat95	+
+oʻqit	lat95	+
+oʻqituvchi	lat95	+
+oʻqitildi	lat95	+
+oʻqildi	lat95	+
+oʻqiyotgan	lat95	+
+oʻqiydigan	lat95	+
+oʻqiuvchi	lat95	-
+oʻqivchi	lat95	-
+oʻqiadi	lat95	-
+ishladi	lat95	+
+ishlaydi	lat95	+
+ishlovchi	lat95	+	rule 33.1: a → o
+ishlash	lat95	+
+ishlandi	lat95	+
+ishlatdi	lat95	+
+ishlatildi	lat95	+
+ishlavchi	lat95	-
+ishlauvchi	lat95	-
+oldi	lat95	+
+olindi	lat95	+
+olib	lat95	+
+olildi	lat95	-
+qayrildi	lat95	+	rule 35: qayir → qayril
+qayirdi	lat95	+
+qayirildi	lat95	-
+chiqqan	lat95	+	rule 37: -qan after q
+chiqqach	lat95	+
+chiqdi	lat95	+
+chiqgan	lat95	-
+tikkan	lat95	+
+tiktir	lat95	+	rule 37: -tir after a voiceless consonant
+tikgan	lat95	-
+tikdir	lat95	-
+bukkan	lat95	+
+kuldir	lat95	+	rule 37: quvdir, kuldir
+yondir	lat95	+
+tomizdir	lat95	+	rule 37: after the -z causative
+tomiztir	lat95	-
+oʻtkazdir	lat95	+
+saylovchi	lat95	+
+saylandi	lat95	+
+bilmaslik	lat95	+
+bilmasdan	lat95	+
+bilindi	lat95	+
+urishdi	lat95	+
+urishtir	lat95	+
+yaxshiroq	lat95	+
+yaxshirogʻi	lat95	+	rule 34 example
+yaxshilik	lat95	+
+yaxshiligi	lat95	+
+yaxshilar	lat95	+
+yaxshisi	lat95	+
+yaxshiroqi	lat95	-
+yaxshiliki	lat95	-
+kattaroq	lat95	+
+tozalash	lat95	+
+Toshkent	lat95	+
+Toshkentda	lat95	+
+Toshkentning	lat95	+
+toshkentlik	lat95	+
+toshkentliklar	lat95	+
+toshkent	lat95	-	proper noun needs a capital
+birinchi	lat95	+
+ikkinchi	lat95	+
+uchinchi	lat95	+
+ikkita	lat95	+
+uchta	lat95	+
+uchtadan	lat95	+
+bitta	lat95	+
+birta	lat95	-	bir + ta is bitta
+va	lat95	+
+tezroq	lat95	+
+китоб	cyr	+
+китобим	cyr	+
+китобига	cyr	+
+тилаги	cyr	+
+қишлоғи	cyr	+
+қишлоққа	cyr	+
+бурни	cyr	+
+ўғли	cyr	+
+уй	cyr	+
+уйи	cyr	+
+уйда	cyr	+
+қўяди	cyr	+	й + а → я
+қўйиб	cyr	+
+қўювчи	cyr	+
+қўяётган	cyr	+
+қўйди	cyr	+
+қўйади	cyr	-
+қўйиди	cyr	-
+медаль	cyr	+	ь kept at the end
+медаллар	cyr	+	ь dropped before a suffix (lex.uz usage)
+медални	cyr	+
+медальлар	cyr	-
+медал	cyr	-
+Тошкентда	cyr	+
+тошкентлик	cyr	+
+ёзди	cyr	+
+ёзаётган	cyr	+
+ёзяпти	cyr	+
+ўқиётган	cyr	+
+ўқувчи	cyr	+
+ишловчи	cyr	+
+яхшироғи	cyr	+
+ёзмоғим	cyr	+
+металлар	cyr	+
+kitob	lat26	+
+qişloği	lat26	+
+qişloqqa	lat26	+
+yozyapti	lat26	+
+öqiyotgan	lat26	+
+öquvçi	lat26	+
+işlovçi	lat26	+
+Toşkentda	lat26	+
+toşkentlik	lat26	+
+yaxşiroği	lat26	+
+qishlogʻi	lat26	-	old letters are not lat26

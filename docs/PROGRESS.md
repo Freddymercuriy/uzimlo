@@ -158,3 +158,11 @@ Hermes channel: `hermes send --list telegram` shows the home channel; test messa
 - Tooling: `scripts/fix-escapes.py` + stricter `check-sources.sh` (the file-writing path turned some
   `\uXXXX` escapes into raw invisible characters; now caught in CI). Coverage script fixed:
   M2's 77 % was under-reported (same file under two path roots, generated regex code counted).
+
+#### 2026-12-01T16:39:07Z · notification · delivered via hermes
+
+> ✅ [UzImlo] M3/7 tugadi: transliteratsiya (kirill ↔ lotin ↔ yangi lotin) ishlayapti.
+> • Sinov uchun lex.uz dagi rasmiy matnlar ishlatildi (Konstitutsiya, Mehnat kodeksi va boshqalar, ikki alifboda): 12 545 ta soʻz juftligi.
+> • Kirill → lotin: 100 % toʻgʻri (208 442 ta soʻzdan). Lotin → kirill: 99,94 % (qolgani ь/ц kabi hollar, lugʻat bilan tuzatiladi). Yangi lotin: 131/131.
+> • Internetdan koʻchirilgan matn avtomatik tozalanadi, ortiqcha boʻshliq va apostroflar tuzatiladi.
+> Keyingi bosqich: M4 — lugʻat va morfologiya (eng katta qism).

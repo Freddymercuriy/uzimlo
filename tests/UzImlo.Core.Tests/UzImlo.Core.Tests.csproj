@@ -2,4 +2,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\UzImlo.Core\UzImlo.Core.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <None Include="fixtures\**\*" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

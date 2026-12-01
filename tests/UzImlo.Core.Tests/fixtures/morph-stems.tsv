@@ -1,0 +1,41 @@
+# Test lexicon for the morphology tests: lemma	class	flags	cyr	source
+kitob	N			test
+uy	N			test
+bola	N			test
+tilak	N	kq		test
+qishloq	N	kq		test
+huquq	N			test
+burun	N	drop		test
+ogʻiz	N	drop		test
+shahar	N	drop		test
+oʻgʻil	N	drop		test
+tok	N			test
+metall	N			test
+medal	N		медаль	test
+qoʻy	V			test
+yoz	V,N			test
+kel	V	-CAUS		test
+oʻqi	V			test
+ishla	V			test
+ol	V			test
+qayir	V	drop		test
+chiq	V			test
+tik	V			test
+buk	V			test
+kul	V			test
+yon	V			test
+tomiz	V			test
+oʻtkaz	V			test
+sayla	V			test
+bil	V			test
+ur	V			test
+yaxshi	A			test
+katta	A			test
+toza	A			test
+Toshkent	NP			test
+bir	NUM	-CNT		test
+bitta	NUM			test
+ikki	NUM			test
+uch	NUM			test
+va	W			test
+tez	ADV			test
