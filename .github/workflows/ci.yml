@@ -85,3 +85,4 @@ jobs:
           "Bu kitb yaxshi." | artifacts/win-x64/uzimlo-cli.exe check
           if ($LASTEXITCODE -ne 1) { throw "uzimlo-cli check should report one issue (exit 1), got $LASTEXITCODE" }
           Write-Host "self-test passed"
+          exit 0  # the expected exit code 1 of the check above must not fail the step
