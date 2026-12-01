@@ -1,0 +1,40 @@
+# Build output
+bin/
+obj/
+artifacts/
+publish/
+out/
+*.user
+*.suo
+.vs/
+.vscode/
+.idea/
+TestResults/
+coverage/
+*.trx
+*.binlog
+
+# Python (build-time tools only)
+.venv/
+__pycache__/
+*.pyc
+
+# Agent scratch, private channels, secrets
+.agent/
+INBOX.md
+.env
+*.env
+*.pfx
+*.p12
+*.pem
+
+# Raw corpora, downloads and caches (never committed)
+tools/cache/
+data/raw/
+eval/raw/
+*.parquet
+*.zst
+
+# OS
+.DS_Store
+Thumbs.db

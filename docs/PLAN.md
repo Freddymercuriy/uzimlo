@@ -1,0 +1,77 @@
+# UzImlo — plan
+
+Task list for the whole job. `[x]` done, `[ ]` open, `[~]` partly done / parked (see note).
+The chronological log, decisions, messages and metrics are in [PROGRESS.md](PROGRESS.md).
+A fresh agent resumes from the first unchecked task of the earliest unfinished milestone.
+
+Milestones: M0 Preflight · M1 Research & spec · M2 Walking skeleton & repo · M3 Orthography engine ·
+M4 Lexicon & morphology · M5 Suggestions & performance · M6 Full application · M7 Package & release.
+
+## M0 Preflight
+- [x] Inventory environment (OS, .NET, git, gh, Python, Hermes)
+- [x] Install .NET SDK 10.0 (LTS) per user in `~/.dotnet` (`scripts/env.sh`)
+- [x] Hermes checks: status, targets, test message
+- [x] `gh auth status` (logged in, scopes repo+workflow)
+- [x] `scripts/notify.sh`, `scripts/secret-scan.sh` (+ pre-push hook), `.gitignore`, `.gitattributes`
+- [x] Ask Hermes once about forwarding `#uzimlo` messages to `INBOX.md`
+- [x] Kickoff message
+
+## M1 Research and specification
+- [ ] Read the reference product page (public description only) → feature list
+- [ ] Fetch official orthography documents from lex.uz (1995 Latin rules No. 339; Cyrillic rules; Law OʻRQ-1184; programme / new rules if published)
+- [ ] Survey open data & licences (corpora, lexicons, morphology, Hunspell, Wiktionary)
+- [ ] Name check: is "UzImlo" used by another Uzbek spelling product?
+- [ ] `docs/SPEC.md` (F-IDs, traceability), `docs/ARCHITECTURE.md`, `docs/DATA_SOURCES.md`, ADRs
+- [ ] Refine this plan
+
+## M2 Walking skeleton and repository
+- [ ] Solution: Core, Cli, App, tests; central package versions; pinned SDK (`global.json`)
+- [ ] Tiny lexicon; Core checks a sentence; CLI `check` runs
+- [ ] Minimal Avalonia window with editor + red underline overlay; headless screenshot
+- [ ] Unit tests; CI (`ci.yml`: ubuntu every push, windows on main/tags)
+- [ ] GitHub repo (private), README/LICENSE/THIRD_PARTY_NOTICES/CHANGELOG
+- [ ] Tag `v0.1.0`, CI produces runnable Windows zip
+
+## M3 Orthography engine
+- [ ] Alphabet & rule tables as data (`data/orthography/*`) for cyr / lat95 / lat26
+- [ ] Normalisation (apostrophes, NBSP, ZW chars, soft hyphen, HTML remnants)
+- [ ] Tokeniser (hyphenated pairs, numbers+suffix, abbreviations, initials, Roman numerals, URLs/e-mails/code)
+- [ ] Script detection (document & word), homoglyph detection + fix
+- [ ] Transliteration cyr↔lat95↔lat26 with context rules, case patterns, exceptions (system + user)
+- [ ] Golden tests ≥ 2 000 word pairs, paragraph cases, round-trip tests
+
+## M4 Lexicon and morphology
+- [ ] Data pipeline (`tools/`): sources → candidate stems → admission policy → reviewed lexicon with provenance
+- [ ] Stem lexicon (lemma, POS, flags, irregular per-script forms)
+- [ ] Morphotactics (nominal, verbal, derivation, particles) as data + sound changes at boundaries
+- [ ] Compiler → compact automaton (minimal DAFSA/FST) binary; lookup O(word length)
+- [ ] Negative examples for every rule; overgeneration tests
+- [ ] Evaluation harness + eval sets (clean, injected, real misspellings) for cyr / lat95 / lat26
+- [ ] Iterate on coverage and false alarms
+
+## M5 Suggestions and performance
+- [ ] Weighted edit-distance search over the automaton (≤ 2), Uzbek confusion costs, keyboard adjacency
+- [ ] Ranking with corpus frequency; top 5–7
+- [ ] Required examples pass in every script (habar→xabar …)
+- [ ] Benchmarks (words/s, cold start, memory)
+
+## M6 Full application
+- [ ] Editor basics (new/open/save/print/clipboard/undo/redo/find-replace/font)
+- [ ] Underlines while typing & after paste (incremental, debounced, off UI thread)
+- [ ] Context menu (suggestions, replace, replace all, ignore, add to dictionary)
+- [ ] Error list panel (counts, click-to-jump, closable)
+- [ ] Script indicator; separate cyr / lat checking; transliterate command
+- [ ] Exceptions editor; personal dictionary manager (import/export)
+- [ ] Izoh panel (definitions + analyser breakdown)
+- [ ] Clean-up commands (extra spaces, normalise apostrophes), paste sanitising
+- [ ] Settings; UI language lat95 / lat26 / cyr (+ English fallback)
+- [ ] File formats: .txt (UTF-8/UTF-16/1251), .docx, .rtf open; .txt/.docx save; printing
+- [ ] UI tests + screenshots
+
+## M7 Package and release
+- [ ] Self-contained win-x64 publish; portable zip
+- [ ] Inno Setup per-user installer + uninstaller
+- [ ] `release.yml`: publish, installer, SHA256SUMS, GitHub Release
+- [ ] Windows smoke test in CI (silent install, `UzImlo.exe --selftest`)
+- [ ] README (uz + en), user guide (uz, screenshots), CHANGELOG
+- [ ] `docs/FINAL_REPORT.md`; tag `v1.0.0`; final Telegram message

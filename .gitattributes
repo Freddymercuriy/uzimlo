@@ -1,0 +1,16 @@
+* text=auto eol=lf
+*.sh text eol=lf
+*.cs text eol=lf
+*.axaml text eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+*.iss text eol=crlf
+*.png binary
+*.ico binary
+*.bin binary
+*.dafsa binary
+*.docx binary
+*.zip binary
+# Encoding fixtures must stay byte-exact (UTF-16, Windows-1251, CRLF ...)
+tests/**/fixtures/** -text
