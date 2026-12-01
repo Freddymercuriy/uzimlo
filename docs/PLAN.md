@@ -25,12 +25,12 @@ M4 Lexicon & morphology · M5 Suggestions & performance · M6 Full application �
 - [x] Refine this plan
 
 ## M2 Walking skeleton and repository
-- [ ] Solution: Core, Cli, App, tests; central package versions; pinned SDK (`global.json`)
-- [ ] Tiny lexicon; Core checks a sentence; CLI `check` runs
-- [ ] Minimal Avalonia window with editor + red underline overlay; headless screenshot
-- [ ] Unit tests; CI (`ci.yml`: ubuntu every push, windows on main/tags)
-- [ ] GitHub repo (private), README/LICENSE/THIRD_PARTY_NOTICES/CHANGELOG
-- [ ] Tag `v0.1.0`, CI produces runnable Windows zip
+- [x] Solution (`UzImlo.slnx`): Core, Cli (`uzimlo-cli`), App (`UzImlo.exe`), 3 test projects; central package versions; SDK pinned (`global.json`)
+- [x] Tiny lexicon (`data/lexicon/mini`, 190 words/script); Core checks a sentence; CLI `check`, `translit`, `stats`
+- [x] Minimal Avalonia window: AvaloniaEdit editor, red wavy underline overlay, debounced background check, status bar; headless screenshot (`docs/screenshots/m2-main-window.png`)
+- [x] Unit tests (152); CI (`ci.yml`: ubuntu every push, windows on main/tags with published-exe self-test); `release.yml`
+- [x] GitHub repo (private), README/LICENSE/THIRD_PARTY_NOTICES/CHANGELOG
+- [x] Tag `v0.1.0`, CI produces runnable Windows zip
 
 ## M3 Orthography engine
 - [ ] Alphabet & rule tables as data (`data/orthography/*`) for cyr / lat95 / lat26
@@ -46,7 +46,7 @@ M4 Lexicon & morphology · M5 Suggestions & performance · M6 Full application �
 - [ ] Corpus frequencies: stream `uz-crawl` (news + telegram) and a sample of `uz-books` (Latin + Cyrillic)
 - [ ] Cyrillic stem forms (ь, ц, э, ё/йо, ъ) learned from the Cyrillic corpus; irregular forms into stems.tsv
 - [ ] Morphotactics DSL (`data/morphology/*.morph`): nominal, verbal, derivation, particles; boundary alternations as flags
-- [ ] Compiler: stem trie + continuation classes → determinise → minimise → serialise (`uzimlo build-data`)
+- [ ] Compiler: stem trie + continuation classes → determinise → minimise → serialise (`uzimlo-cli build-data`)
 - [ ] Positive/negative examples for every rule; overgeneration tests
 - [ ] Evaluation sets in `eval/`: clean text (lex.uz cyr + lat, ≥ 50k tokens each), injected copy, ≥ 300 real misspellings per script; lat26 derived
 - [ ] `uzimlo eval` harness → metrics JSON + Markdown

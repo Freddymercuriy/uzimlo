@@ -9,7 +9,7 @@ in Python; the shipped product must not need Python, and CI should not download 
 ## Decision
 - `tools/*.py` (run manually, Python 3.12 in `.venv/`) turn sources into reviewed, deterministic TSV
   files under `data/` with provenance; these derived files are committed, raw corpora are not.
-- The compiler is C# (`UzImlo.Core.Compilation`, `uzimlo build-data`), so CI builds the binary
+- The compiler is C# (`UzImlo.Core.Compilation`, `uzimlo-cli build-data`), so CI builds the binary
   automata from committed sources with only the .NET SDK.
 
 ## Consequences

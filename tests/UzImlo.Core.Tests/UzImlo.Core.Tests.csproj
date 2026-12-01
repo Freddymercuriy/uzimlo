@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\UzImlo.Core\UzImlo.Core.csproj" />
+  </ItemGroup>
+</Project>

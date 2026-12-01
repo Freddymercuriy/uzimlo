@@ -1,0 +1,32 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ae="https://github.com/avaloniaui/avaloniaedit"
+        xmlns:vm="using:UzImlo.App.ViewModels"
+        x:Class="UzImlo.App.Views.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Title="UzImlo — imlo tekshiruvi"
+        Width="1000" Height="680" MinWidth="560" MinHeight="360">
+  <DockPanel>
+    <Menu DockPanel.Dock="Top">
+      <MenuItem Header="_Fayl">
+        <MenuItem Header="_Yangi" Click="OnNewClick" InputGesture="Ctrl+N" />
+        <Separator />
+        <MenuItem Header="_Chiqish" Click="OnExitClick" />
+      </MenuItem>
+    </Menu>
+    <Border DockPanel.Dock="Bottom" Background="#F3F4F6" BorderBrush="#D1D5DB" BorderThickness="0,1,0,0" Padding="10,4">
+      <Grid ColumnDefinitions="*,Auto,Auto">
+        <TextBlock Grid.Column="0" x:Name="StatusText" Text="{Binding Status}" VerticalAlignment="Center" />
+        <TextBlock Grid.Column="1" Text="Alifbo:" Margin="16,0,6,0" Foreground="#6B7280" VerticalAlignment="Center" />
+        <TextBlock Grid.Column="2" x:Name="ScriptText" Text="{Binding ScriptIndicator}" FontWeight="SemiBold" VerticalAlignment="Center" />
+      </Grid>
+    </Border>
+    <ae:TextEditor x:Name="Editor"
+                   FontFamily="Segoe UI, Arial, DejaVu Sans, Noto Sans"
+                   FontSize="16"
+                   WordWrap="True"
+                   ShowLineNumbers="False"
+                   Padding="12"
+                   Background="White" />
+  </DockPanel>
+</Window>

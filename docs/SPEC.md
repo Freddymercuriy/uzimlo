@@ -34,7 +34,7 @@ The reference product is a standalone Windows editor (public description only, s
 | F-20 | User data | Settings, personal dictionary and exceptions in `%APPDATA%\UzImlo\` as plain UTF-8 files with import/export | `App.Tests/UserDataTests` | planned M6 |
 | F-21 | Installer | Per-user Inno Setup installer with uninstaller; portable zip; SHA-256 checksums | release workflow | planned M7 |
 | F-22 | Self-test | `UzImlo.exe --selftest` loads all data, checks known words in every script and exits 0 | CI smoke test | planned M2/M7 |
-| F-23 | Command line | `uzimlo check | suggest | translit | stats` for batch work and benchmarks | `Cli.Tests` | planned M2 |
+| F-23 | Command line | `uzimlo-cli check | suggest | translit | stats` for batch work and benchmarks | `Cli.Tests` | planned M2 |
 
 ## 2. Language behaviour
 

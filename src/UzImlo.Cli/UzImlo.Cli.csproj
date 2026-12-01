@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>UzImlo.Cli</RootNamespace>
+    <AssemblyName>uzimlo-cli</AssemblyName>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\UzImlo.Core\UzImlo.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="UzImlo.Cli.Tests" />
+  </ItemGroup>
+  <Import Project="..\..\build\Data.targets" />
+</Project>

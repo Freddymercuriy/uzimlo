@@ -20,5 +20,5 @@ come from the lexicon when irregular. A separate non-determinised analyser serve
 
 ## Consequences
 Lookup and suggestion search share one structure; the generative count is reported by counting
-paths (`uzimlo stats`). Strict continuation classes plus negative examples guard against
+paths (`uzimlo-cli stats`). Strict continuation classes plus negative examples guard against
 overgeneration.

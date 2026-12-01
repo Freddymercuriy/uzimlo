@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/UzImlo.App/UzImlo.App.csproj" />
+    <Project Path="src/UzImlo.Cli/UzImlo.Cli.csproj" />
+    <Project Path="src/UzImlo.Core/UzImlo.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/UzImlo.App.Tests/UzImlo.App.Tests.csproj" />
+    <Project Path="tests/UzImlo.Cli.Tests/UzImlo.Cli.Tests.csproj" />
+    <Project Path="tests/UzImlo.Core.Tests/UzImlo.Core.Tests.csproj" />
+  </Folder>
+</Solution>

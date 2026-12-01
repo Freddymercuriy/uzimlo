@@ -8,7 +8,7 @@ Decisions with alternatives considered are in [adr/](adr/). Requirement IDs refe
 src/UzImlo.Core       normalisation, tokeniser, script detection, transliteration, lexicon
                       compiler + automaton, morphology analyser, checker, suggester, user data.
                       net10.0, no UI/OS dependencies, thread-safe, no network code.
-src/UzImlo.Cli        `uzimlo check | suggest | translit | stats | build-data | eval`
+src/UzImlo.Cli        `uzimlo-cli check | suggest | translit | stats | build-data | eval`
 src/UzImlo.App        Avalonia 12 desktop application (Windows release target, runs on Linux)
 tests/                xUnit v3 test projects (Core, Cli, App headless)
 eval/                 evaluation sets + harness output (metrics JSON/Markdown)
@@ -60,7 +60,7 @@ Source data (text, reviewed, versioned):
   vowel-initial possessives (*tilak → tilagi*, not *huquq → huquqi*), vowel drop (*burun → burni*),
   y-merging in Cyrillic (*қўй + а → қўя*), pronoun stems (*u → un-*), etc.
 
-Compilation (`uzimlo build-data`, code in `UzImlo.Core.Compilation`):
+Compilation (`uzimlo-cli build-data`, code in `UzImlo.Core.Compilation`):
 
 1. Expand each stem into its surface stem variants per script, each tagged with the continuation
    class it may be followed by.

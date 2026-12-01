@@ -89,3 +89,14 @@ Hermes channel: `hermes send --list telegram` shows the home channel; test messa
   the owner answers.
 - Stack versions verified (ADR 0001): .NET 10.0.404, Avalonia 12.2.1, AvaloniaEdit 12.0.0.
 - INBOX.md: empty.
+
+#### 2026-12-01T15:44:41Z · notification · delivered via hermes
+
+> ✅ [UzImlo] M1/7 tugadi: tadqiqot va spetsifikatsiya.
+> • Yangi alifbo qonuni (OʻRQ-1184) lex.uz da tekshirildi: Ö Ğ Ş Ç, 28 harf + ʼ, kuchga kirishi 22.04.2027; Ng endi alohida harf emas. Yangi imlo qoidalari hali eʼlon qilinmagan, shuning uchun yangi lotin uchun vaqtinchalik qoida (sʼh → sh) maʼlumot faylida turadi.
+> • Lugʻat asosi: uzmorph (MIT, 122 771 oʻzak) + Apache-2.0 korpuslar. GPL manbalar faqat oʻlchash uchun. Diqqat: Wiktionary izohlari (CC BY-SA) alohida faylda boʻladi.
+> Keyingi bosqich: M2 — skelet, GitHub repozitoriy va CI.
+
+#### 2026-12-01T15:44:47Z · notification · delivered via hermes
+
+> ❓ [UzImlo] Savol: "UzImlo" nomi bir nechta Telegram imlo botlarida allaqachon ishlatilgan. Boʻsh muqobillar: Imlokor, Qalamdosh, Harfdon. Qaysi birini tanlaysiz? Javob boʻlmasa, UzImlo bilan davom etaman.

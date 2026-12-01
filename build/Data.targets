@@ -1,0 +1,9 @@
+<Project>
+  <!-- Copies the runtime data (data/lexicon, data/orthography, …) next to the executable. -->
+  <ItemGroup>
+    <None Include="$(UzImloRoot)data\lexicon\mini\*.txt"
+          Link="data\lexicon\mini\%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest"
+          CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

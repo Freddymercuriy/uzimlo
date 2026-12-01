@@ -1,0 +1,77 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing tag to (re)build, e.g. v0.1.0"
+        required: true
+
+permissions:
+  contents: write
+
+env:
+  DOTNET_NOLOGO: "1"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  NUGET_PACKAGES: ${{ github.workspace }}/.nuget/packages
+
+jobs:
+  package:
+    name: Package and publish the release
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - uses: actions/cache@v6
+        with:
+          path: ${{ env.NUGET_PACKAGES }}
+          key: nuget-${{ runner.os }}-${{ hashFiles('global.json', 'Directory.Packages.props', '**/*.csproj') }}
+          restore-keys: nuget-${{ runner.os }}-
+      - name: Version from tag
+        id: v
+        run: |
+          tag="${{ inputs.tag || github.ref_name }}"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "version=${tag#v}" >> "$GITHUB_OUTPUT"
+      - name: Test
+        run: dotnet test UzImlo.slnx -c Release
+      - name: Portable zip (self-contained win-x64)
+        run: scripts/publish.sh win-x64 "${{ steps.v.outputs.version }}"
+      - name: Checksums
+        working-directory: artifacts/dist
+        run: |
+          shopt -s nullglob
+          sha256sum *.zip *.exe > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+      - name: Release notes
+        run: |
+          version="${{ steps.v.outputs.version }}"
+          notes="docs/release-notes/v$version.md"
+          if [ ! -f "$notes" ]; then notes=docs/release-notes/default.md; fi
+          cp "$notes" artifacts/dist/RELEASE_NOTES.md
+      - name: Create or update the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="${{ steps.v.outputs.tag }}"
+          prerelease=""
+          case "$tag" in v0.*|*-*) prerelease="--prerelease";; esac
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" artifacts/dist/*.zip artifacts/dist/SHA256SUMS.txt --clobber
+            gh release edit "$tag" --notes-file artifacts/dist/RELEASE_NOTES.md $prerelease
+          else
+            gh release create "$tag" artifacts/dist/*.zip artifacts/dist/SHA256SUMS.txt \
+              --title "UzImlo ${{ steps.v.outputs.version }}" --notes-file artifacts/dist/RELEASE_NOTES.md $prerelease
+          fi
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-${{ steps.v.outputs.version }}
+          path: artifacts/dist
+          retention-days: 14
