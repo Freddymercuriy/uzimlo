@@ -17,12 +17,12 @@ M4 Lexicon & morphology · M5 Suggestions & performance · M6 Full application �
 - [x] Kickoff message
 
 ## M1 Research and specification
-- [ ] Read the reference product page (public description only) → feature list
-- [ ] Fetch official orthography documents from lex.uz (1995 Latin rules No. 339; Cyrillic rules; Law OʻRQ-1184; programme / new rules if published)
-- [ ] Survey open data & licences (corpora, lexicons, morphology, Hunspell, Wiktionary)
-- [ ] Name check: is "UzImlo" used by another Uzbek spelling product?
-- [ ] `docs/SPEC.md` (F-IDs, traceability), `docs/ARCHITECTURE.md`, `docs/DATA_SOURCES.md`, ADRs
-- [ ] Refine this plan
+- [x] Read the reference product page (public description only) → feature list (SPEC F-01…F-11)
+- [x] Fetch official orthography documents from lex.uz (rules No. 339 of 1995; alphabet law 931-XII; Law OʻRQ-1184; programme = draft, new rules = unpublished) → `docs/ORTHOGRAPHY.md`, `docs/sources/`
+- [x] Survey open data & licences → `docs/DATA_SOURCES.md`
+- [x] Name check: "UzImlo" is used by several small Uzbek spelling Telegram bots → alternatives proposed (Imlokor, Qalamdosh, Harfdon); working name kept until the owner answers
+- [x] `docs/SPEC.md`, `docs/ARCHITECTURE.md`, ADRs 0001–0005
+- [x] Refine this plan
 
 ## M2 Walking skeleton and repository
 - [ ] Solution: Core, Cli, App, tests; central package versions; pinned SDK (`global.json`)
@@ -41,13 +41,17 @@ M4 Lexicon & morphology · M5 Suggestions & performance · M6 Full application �
 - [ ] Golden tests ≥ 2 000 word pairs, paragraph cases, round-trip tests
 
 ## M4 Lexicon and morphology
-- [ ] Data pipeline (`tools/`): sources → candidate stems → admission policy → reviewed lexicon with provenance
-- [ ] Stem lexicon (lemma, POS, flags, irregular per-script forms)
-- [ ] Morphotactics (nominal, verbal, derivation, particles) as data + sound changes at boundaries
-- [ ] Compiler → compact automaton (minimal DAFSA/FST) binary; lookup O(word length)
-- [ ] Negative examples for every rule; overgeneration tests
-- [ ] Evaluation harness + eval sets (clean, injected, real misspellings) for cyr / lat95 / lat26
-- [ ] Iterate on coverage and false alarms
+- [ ] Python env (`.venv`), `tools/` pipeline skeleton, `tools/README.md`
+- [ ] Normalise `uzmorph` root.csv (apostrophes, POS map, junk filter) → `data/lexicon/stems.tsv` with provenance
+- [ ] Corpus frequencies: stream `uz-crawl` (news + telegram) and a sample of `uz-books` (Latin + Cyrillic)
+- [ ] Cyrillic stem forms (ь, ц, э, ё/йо, ъ) learned from the Cyrillic corpus; irregular forms into stems.tsv
+- [ ] Morphotactics DSL (`data/morphology/*.morph`): nominal, verbal, derivation, particles; boundary alternations as flags
+- [ ] Compiler: stem trie + continuation classes → determinise → minimise → serialise (`uzimlo build-data`)
+- [ ] Positive/negative examples for every rule; overgeneration tests
+- [ ] Evaluation sets in `eval/`: clean text (lex.uz cyr + lat, ≥ 50k tokens each), injected copy, ≥ 300 real misspellings per script; lat26 derived
+- [ ] `uzimlo eval` harness → metrics JSON + Markdown
+- [ ] Corpus-confirmed stem discovery (agreement + frequency), proper names; iterate on false alarms (2 rounds)
+- [ ] Measure coverage against GPL lists (evaluation only, nothing copied)
 
 ## M5 Suggestions and performance
 - [ ] Weighted edit-distance search over the automaton (≤ 2), Uzbek confusion costs, keyboard adjacency

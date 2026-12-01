@@ -6,7 +6,7 @@ Environment setup on a fresh shell: `. scripts/env.sh` (puts the per-user .NET S
 
 ## Current status
 
-- **Milestone:** M0 Preflight — in progress
+- **Milestone:** M2 Walking skeleton — next (M0, M1 done)
 - **Repository:** not yet created (planned at M2)
 - **Blockers:** none
 
@@ -51,3 +51,41 @@ Hermes channel: `hermes send --list telegram` shows the home channel; test messa
   brief also forbids. Decision: leave forwarding unconfigured; tell the owner in the kickoff message
   that answers can be written to `INBOX.md` directly, or that they can ask Hermes themselves.
 - `INBOX.md` created (git-ignored). It is read at every milestone boundary.
+
+#### 2026-12-01T15:30:07Z · notification · delivered via hermes
+
+> 🚀 [UzImlo] M0/7 tugadi: ish muhiti tayyor (.NET 10 LTS, GitHub, Hermes aloqasi).
+> Reja:
+> M1 — tadqiqot: lex.uz dagi imlo qoidalari, yangi alifbo qonuni (OʻRQ-1184), ochiq lugʻatlar va litsenziyalar
+> M2 — skelet, GitHub (private) va CI, v0.1.0
+> M3 — imlo dvigateli: kirill ↔ lotin ↔ yangi lotin
+> M4 — lugʻat va morfologiya (avtomat)
+> M5 — tuzatish takliflari va tezlik
+> M6 — toʻliq ilova (oyna, xatolar roʻyxati, izoh)
+> M7 — oʻrnatish fayli va v1.0.0 relizi
+> Sizdan hozircha hech narsa kerak emas. Javob yozmoqchi boʻlsangiz: ~/projects/uzimlo/INBOX.md. #uzimlo xabarlarini Hermes orqali avtomatik yozish sozlanmagan (Hermes javob bermadi); xohlasangiz, buni Hermesdan oʻzingiz soʻrang.
+
+### 2026-12-01 16:00 UTC — M1 research and specification done
+
+- Reference product: public page read; F-01…F-11 in `docs/SPEC.md`; its four sample misspellings
+  become acceptance cases (L-10).
+- Official sources (details and copies: `docs/ORTHOGRAPHY.md`, `docs/sources/`):
+  - Law OʻRQ-1184 (21.10.2026) confirmed on lex.uz (doc 8548754): Ö Ğ Ş Ç, 28 letters + ʼ (U+02BC),
+    **Ng no longer a letter**, in force **22.04.2027**; status "not yet in force".
+  - Implementation programme (required within 2 months by art. 3): Cabinet **draft** published
+    21.11.2026, discussion until 06.12.2026 (old blank forms until 01.01.2028, packaging transition
+    to 22.04.2029, textbooks 2027–2031).
+  - New spelling rules for the reformed alphabet: **not published** (discussion planned Dec 2026,
+    Cabinet Jan 2027) → ADR 0003 provisional `lat26` rules (`sʼh → sh`).
+  - Cyrillic 1956 rules: no official online text found; morphological principles from the 1995 rules.
+  - No contradiction with the brief.
+- Data survey (`docs/DATA_SOURCES.md`): permissive backbone = `uzmorph` root.csv (MIT, 122 771
+  stems with POS) + Apache-2.0 corpora; GPL lists (apertium-uzb, uz-hunspell, Debian) for evaluation
+  only; `uzbek-spell` data has no licence → rejected; Wiktionary (CC BY-SA) as separate Izoh file
+  (flagged copyleft component) — ADR 0002.
+- Name check: "UzImlo" already used by ≥ 6 small Uzbek spelling Telegram bots on GitHub (e.g.
+  `UzImlo_Az_bot`, `UzImloBot`). Free alternatives (no GitHub repos, no .uz/.com DNS):
+  **Imlokor**, **Qalamdosh**, **Harfdon** (also Imlodosh, Bitikchi). Keeping the working name until
+  the owner answers.
+- Stack versions verified (ADR 0001): .NET 10.0.404, Avalonia 12.2.1, AvaloniaEdit 12.0.0.
+- INBOX.md: empty.
