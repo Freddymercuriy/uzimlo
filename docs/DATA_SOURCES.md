@@ -22,7 +22,8 @@ Policy (see [ADR 0002](adr/0002-lexicon-licensing.md)):
 |---|---|---|
 | Alphabet law 931-XII (1993/1995) and its 2027 wording (OʻRQ-1184) | <https://lex.uz/docs/112286>, <https://lex.uz/docs/8548754> | alphabets, letter correspondences, code points ([ORTHOGRAPHY.md](ORTHOGRAPHY.md)) |
 | Spelling rules, resolution No. 339 (1995) | <https://lex.uz/docs/1625271> | spelling and morpheme-boundary rules, examples as test cases |
-| Legal texts in Cyrillic and Latin from lex.uz | <https://lex.uz> | evaluation text (clean, professionally edited; not used to build the lexicon) — M4 |
+| Parallel Cyrillic/Latin legal texts: Constitution (6445145), Labour Code (6257288), Civil Code part I (111189), Family Code (104720), Land Code (152653), rules 1625271, resolution 61 (5281850) | <https://lex.uz/docs/N> and `/docs/-N` | golden transliteration set: aligned word pairs and paragraphs (`tests/golden/`, M3) |
+| Parallel legal texts reserved for evaluation: Administrative Code (97664), Civil Code part II (180552), Customs Code (2876354), Budget Code (2304138) | same | clean evaluation text in both scripts (M4); never used to build data |
 
 ## Corpora
 

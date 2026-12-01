@@ -5,6 +5,16 @@ versions: [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added (M3 — orthography engine)
+- Data-driven transliteration engine (`data/orthography/*.tsv`): Cyrillic ↔ Latin 1995 ↔ Latin 2026 with
+  context rules (е → ye/e, ц → ts/s, ъ, ь, сҳ → sʼh), case patterns, system and user exceptions
+  (inflected, derived and hyphenated forms), Roman numerals and Latin abbreviations kept.
+- Golden tests from official parallel texts (lex.uz): 12 545 word pairs, 300 paragraphs, round trip,
+  131 hand-verified lat95 ↔ lat26 pairs.
+- Paste sanitiser (HTML, clipboard fragments, entities, invisible characters) and clean-up commands
+  (remove extra spaces, normalise apostrophes, fix homoglyphs) as minimal edits.
+- CLI: `translit --to cyr|lat95|lat26`, `eval-translit`.
+
 ## [0.1.0] — 2026-12-01
 
 Walking skeleton (milestone M2).

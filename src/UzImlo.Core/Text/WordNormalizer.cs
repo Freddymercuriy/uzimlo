@@ -41,11 +41,11 @@ public static class WordNormalizer
 
             sb.Append(c switch
             {
-                'Ș' => 'Ş', // Ș (comma below) → Ş
-                'ș' => 'ş',
-                'Ǧ' => 'Ğ', // Ǧ (caron) → Ğ
-                'ǧ' => 'ğ',
-                '‐' or '‑' => '-',
+                '\u0218' => 'Ş', // Ș (comma below) → Ş
+                '\u0219' => 'ş',
+                '\u01E6' => 'Ğ', // Ǧ (caron) → Ğ
+                '\u01E7' => 'ğ',
+                '\u2010' or '\u2011' => '-',
                 _ => c,
             });
         }
@@ -144,8 +144,8 @@ public static class WordNormalizer
                 continue;
             }
 
-            if (Tokenizer.IsIgnorableInWord(c) || c is '‘' or '’' or '´' or 'ʹ' or 'ʽ'
-                or 'ˈ' or 'Ș' or 'ș' or 'Ǧ' or 'ǧ' or '‐' or '‑'
+            if (Tokenizer.IsIgnorableInWord(c) || c is '\u2018' or '\u2019' or '\u00B4' or '\u02B9' or '\u02BD'
+                or '\u02C8' or '\u0218' or '\u0219' or '\u01E6' or '\u01E7' or '\u2010' or '\u2011'
                 || (c is >= '̀' and <= 'ͯ'))
             {
                 return false;

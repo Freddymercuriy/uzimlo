@@ -1,0 +1,44 @@
+# from	to	when	# note
+сҳ	sʼh		# s + h, distinct from sh = ш (1995 rules, rule 17: Isʼhoq)
+ўъ	oʻ		# no tutuq after oʻ (rule 32: moʻjiza, moʻtabar)
+а	a
+б	b
+в	v
+г	g
+д	d
+е	ye	start	# ер → yer
+е	ye	after=@vowel	# поезд → poyezd
+е	ye	after=ъь	# объект → obyekt, пьеса → pyesa
+е	e
+ё	yo
+ж	j
+з	z
+и	i
+й	y
+к	k
+л	l
+м	m
+н	n
+о	o
+п	p
+р	r
+с	s
+т	t
+у	u
+ф	f
+х	x
+ц	ts	after=@vowel	# милиция → militsiya, абзац → abzats
+ц	s		# цирк → sirk, концерт → konsert
+ч	ch
+ш	sh
+ъ		before=еёюя,after=@consonant	# съезд → syezd, объект → obyekt (Russian loans: the vowel yields y)
+ъ	ʼ		# маъно → maʼno, меъёр → meʼyor, маъюс → maʼyus
+ь	y	before=о	# бульон → bulyon, павильон → pavilyon
+ь			# медаль → medal
+э	e
+ю	yu
+я	ya
+ў	oʻ
+қ	q
+ғ	gʻ
+ҳ	h

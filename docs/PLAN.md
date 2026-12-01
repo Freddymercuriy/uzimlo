@@ -33,12 +33,14 @@ M4 Lexicon & morphology · M5 Suggestions & performance · M6 Full application �
 - [x] Tag `v0.1.0`, CI produces runnable Windows zip
 
 ## M3 Orthography engine
-- [ ] Alphabet & rule tables as data (`data/orthography/*`) for cyr / lat95 / lat26
-- [ ] Normalisation (apostrophes, NBSP, ZW chars, soft hyphen, HTML remnants)
-- [ ] Tokeniser (hyphenated pairs, numbers+suffix, abbreviations, initials, Roman numerals, URLs/e-mails/code)
-- [ ] Script detection (document & word), homoglyph detection + fix
-- [ ] Transliteration cyr↔lat95↔lat26 with context rules, case patterns, exceptions (system + user)
-- [ ] Golden tests ≥ 2 000 word pairs, paragraph cases, round-trip tests
+- [x] Alphabet & rule tables as data (`data/orthography/*`, embedded in Core) for cyr / lat95 / lat26; rule engine with context conditions
+- [x] Normalisation (apostrophes, NBSP, ZW chars, soft hyphen, bidi controls, HTML remnants, CF_HTML fragments) — `TextSanitizer`
+- [x] Tokeniser (hyphenated pairs, numbers+suffix, abbreviations, initials, Roman numerals, URLs/e-mails/code)
+- [x] Script detection (document & word, ambiguous "sh" resolved by the document), homoglyph detection + fix
+- [x] Transliteration cyr↔lat95↔lat26 with context rules, case patterns, exceptions (system + user, inflected/derived forms, hyphenated)
+- [x] Clean-up commands as minimal edits: remove extra spaces, normalise apostrophes, fix homoglyphs
+- [x] Golden tests: 12 545 word pairs from lex.uz parallel text, 300 paragraphs, round trip, 131 lat95↔lat26 pairs
+- [ ] (M4) Latin → Cyrillic lexicon hints for the 49 remaining golden types (`ICyrillicSpeller`)
 
 ## M4 Lexicon and morphology
 - [ ] Python env (`.venv`), `tools/` pipeline skeleton, `tools/README.md`

@@ -1,0 +1,27 @@
+# cyr	lat95	# note
+# System transliteration exceptions (F-07): words whose official spelling does not follow the letter rules.
+# Entries are stems: inflected forms (сентябрда ↔ sentabrda) are handled by the transliterator.
+сентябрь	sentabr	# 1995 rules, rule 1
+октябрь	oktabr
+роль	rol
+цирк	sirk
+бюджет	budjet
+мавқеи	mavqeyi	# 1995 rules, rule 35.3.b: mavqe + yi
+январь	yanvar	# months: ь is restored in Cyrillic; it is dropped before suffixes (январдан)
+февраль	fevral
+апрель	aprel
+июнь	iyun
+июль	iyul
+ноябрь	noyabr
+декабрь	dekabr
+календарь	kalendar
+автомобиль	avtomobil
+медаль	medal
+модель	model
+портфель	portfel
+спектакль	spektakl
+фильм	film
+компьютер	kompyuter
+судья	sudya
+район	rayon
+пойабзал	poyabzal	# poy + abzal (not я)

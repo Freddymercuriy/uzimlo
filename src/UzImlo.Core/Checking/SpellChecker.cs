@@ -149,7 +149,14 @@ public sealed class SpellChecker
         }
 
         // A word written with the 1995 letters (oʻ gʻ sh ch) inside a lat26 document: report it as
-        // "old alphabet" with the conversion, whether or not it is otherwise correct.
+        // "old alphabet" with the conversion. A word whose only clue is "sh" is first accepted as a
+        // lat26 word with s + h (Ishoq).
+        bool shOnly = latin == Script.Latin26 && script == Script.Latin26 && letters.ShDigraphs > 0 && letters.Lat26Markers == 0;
+        if (shOnly && !IsCorrect(span, Script.Latin26))
+        {
+            script = Script.Latin95;
+        }
+
         if (latin == Script.Latin26 && script == Script.Latin95)
         {
             string converted = LatinOrthography.ToLat26(WordNormalizer.Normalize(span));
@@ -176,7 +183,7 @@ public sealed class SpellChecker
     private void CheckNumberSuffix(string text, Token token, Script latin, List<Issue> issues)
     {
         var span = text.AsSpan(token.Start, token.Length);
-        int hyphen = span.IndexOfAny('-', '‐', '‑');
+        int hyphen = span.IndexOfAny('-', '\u2010', '\u2011');
         if (hyphen < 0 || hyphen == span.Length - 1)
         {
             return;

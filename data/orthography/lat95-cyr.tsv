@@ -1,0 +1,46 @@
+# from	to	when	# note
+# Defaults only: ь, ц (for s), э inside words and йо are restored from exceptions and the lexicon.
+sʼh	сҳ		# Isʼhoq → Исҳоқ
+oʻ	ў
+gʻ	ғ
+sh	ш
+ch	ч
+yo	ё	!before=ʻ	# yoz → ёз; but yoʻl = y + oʻ → йўл
+yu	ю
+ya	я
+ye	е	start	# yer → ер
+ye	е	after=@vowel	# poyezd → поезд
+ye	ъе	after=@consonant	# obyekt → объект, subyekt → субъект
+ye	е
+ts	ц	after=@vowel,followed=iy|io|ia	# militsiya → милиция, revolyutsion → революцион, benefitsiar → бенефициар (not ayt+sin, layoqat+siz)
+ts	ц	after=@vowel,before=e	# dotsent → доцент, litsey → лицей
+ts	ц	after=@vowel,end	# abzats → абзац
+ts	тс		# ketsa → кетса, layoqatsiz → лаёқатсиз (t + s at a morpheme boundary)
+ks	кц	followed=iya|ion	# aksiya → акция, auksion → аукцион, funksional → функционал
+e	э	start	# ekran → экран
+e	э	after=@vowel	# poema → поэма, aeroport → аэропорт
+e	е
+a	а
+b	б
+d	д
+f	ф
+g	г
+h	ҳ
+i	и
+j	ж
+k	к
+l	л
+m	м
+n	н
+o	о
+p	п
+q	қ
+r	р
+s	с
+t	т
+u	у
+v	в
+x	х
+y	й
+z	з
+ʼ	ъ		# maʼno → маъно

@@ -17,7 +17,7 @@ public class WordNormalizerTests
     [InlineData("ma’no", "maʼno")]
     [InlineData("maʻno", "maʼno")]
     [InlineData("Is'hoq", "Isʼhoq")]
-    [InlineData("ki­tob", "kitob")]
+    [InlineData("ki\u00ADtob", "kitob")]
     [InlineData("Ișlar", "Işlar")]
     [InlineData("Özbek", "Özbek")]
     public void Canonicalises(string input, string expected) =>

@@ -16,7 +16,7 @@ for root in roots:
         for n, line in enumerate(text.splitlines(), 1):
             for c in line:
                 cat = unicodedata.category(c)
-                if cat in ("Cf", "Zl", "Zp") or (cat == "Cc" and c != "\t"):
+                if cat in ("Cf", "Zl", "Zp") or (cat == "Cc" and c != "\t") or (cat == "Zs" and c != " "):
                     bad.append(f"{p}:{n}: U+{ord(c):04X} {unicodedata.name(c, '?')}")
 if bad:
     print("check-sources: invisible/control characters found (write them as \\uXXXX escapes):")

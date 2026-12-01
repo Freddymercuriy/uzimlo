@@ -94,10 +94,10 @@ public static class Tokenizer
 
     /// <summary>True for characters that may appear inside a word as an apostrophe (oʻ, gʻ, tutuq).</summary>
     public static bool IsApostrophe(char c) =>
-        c is '\'' or '`' or '‘' or '’' or '´' or 'ʻ' or 'ʼ' or 'ʹ' or 'ʽ' or 'ˈ';
+        c is '\'' or '`' or '\u2018' or '\u2019' or '\u00B4' or 'ʻ' or 'ʼ' or '\u02B9' or '\u02BD' or '\u02C8';
 
     /// <summary>True for hyphen characters that join word parts.</summary>
-    public static bool IsHyphen(char c) => c is '-' or '‐' or '‑';
+    public static bool IsHyphen(char c) => c is '-' or '\u2010' or '\u2011';
 
     /// <summary>Characters that are ignored inside words (removed by normalisation).</summary>
     public static bool IsIgnorableInWord(char c) =>
@@ -160,10 +160,10 @@ public static class Tokenizer
     }
 
     private static bool IsLeadingPunct(char c) =>
-        c is '(' or '[' or '{' or '«' or '"' or '“' or '„' or '‹' or '<' or '\'' or '‘' or '`' or 'ʻ';
+        c is '(' or '[' or '{' or '«' or '"' or '\u201C' or '\u201E' or '\u2039' or '<' or '\'' or '\u2018' or '`' or 'ʻ';
 
     private static bool IsTrailingPunct(char c) =>
-        c is '.' or ',' or ';' or ':' or '!' or '?' or ')' or ']' or '}' or '»' or '"' or '”' or '›' or '>' or '…';
+        c is '.' or ',' or ';' or ':' or '!' or '?' or ')' or ']' or '}' or '»' or '"' or '\u201D' or '\u203A' or '>' or '\u2026';
 
     private static bool LooksLikeEmail(ReadOnlySpan<char> s)
     {

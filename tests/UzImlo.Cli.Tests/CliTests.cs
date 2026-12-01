@@ -43,6 +43,32 @@ public class CliTests
     }
 
     [Fact]
+    public void Translit_to_and_from_cyrillic()
+    {
+        Assert.Equal("Ўзбекистон шаҳри, 1-сентябрь.", Run("Oʻzbekiston shahri, 1-sentabr.", "translit", "--to", "cyr").Out);
+        Assert.Equal("Oʻzbekiston shahri", Run("Ўзбекистон шаҳри", "translit", "--to", "lat95").Out);
+        Assert.Equal("Özbekiston şahri", Run("Ўзбекистон шаҳри", "translit", "--to", "lat26").Out);
+    }
+
+    [Fact]
+    public void Eval_translit_reports_accuracy_for_both_directions()
+    {
+        string file = Path.Combine(Path.GetTempPath(), $"uzimlo-pairs-{Guid.NewGuid():N}.tsv");
+        File.WriteAllText(file, "# test\nшаҳар\tshahar\t3\nцирк\tsirk\t1\n");
+        try
+        {
+            var (code, output, _) = Run(string.Empty, "eval-translit", file);
+            Assert.Equal(0, code);
+            Assert.Contains("cyr → lat95: tokens 4/4", output, StringComparison.Ordinal);
+            Assert.Contains("lat95 → cyr: tokens 4/4", output, StringComparison.Ordinal);
+        }
+        finally
+        {
+            File.Delete(file);
+        }
+    }
+
+    [Fact]
     public void Stats_lists_every_script()
     {
         var (code, output, _) = Run(string.Empty, "stats");

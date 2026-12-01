@@ -140,10 +140,10 @@ public class TokenizerTests
     [Fact]
     public void Soft_hyphen_and_zero_width_stay_inside_the_word()
     {
-        string s = "ki­tob o​zbek";
+        string s = "ki\u00ADtob o\u200Bzbek";
         var t = Tok(s);
         Assert.Equal(2, t.Count);
-        Assert.Equal("ki­tob", t[0].Text);
+        Assert.Equal("ki\u00ADtob", t[0].Text);
     }
 
     [Fact]

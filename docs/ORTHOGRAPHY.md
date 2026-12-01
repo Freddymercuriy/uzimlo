@@ -66,9 +66,11 @@ S2 follow (e.g. *radiostansiya* rule 48, *Rossiya Federatsiyasi* rule 71, *senta
 | ё ю я | yo yu ya | always (*ёз → yoz, юлдуз → yulduz*) |
 | ц | **ts** | after a vowel (*милиция → militsiya, абзац → abzats*) |
 | ц | s | word-initially and after a consonant (*цирк → sirk, концерт → konsert*) |
-| ъ | ʼ | before a consonant or at the end (*маъно → maʼno, шеър → sheʼr*) |
-| ъ | — | before е ё ю я (the vowel yields y: *съезд → syezd*) |
-| ь | — | dropped (*медаль → medal*); before е ё ю я the vowel yields y (*бульон → bulyon*) |
+| ъ | — | before е ё ю я **after a consonant** (Russian loans; the vowel yields y: *съезд → syezd, объект → obyekt*) |
+| ъ | ʼ | elsewhere (*маъно → maʼno, шеър → sheʼr*), including before ё ю я after a vowel (Arabic loans: *меъёр → meʼyor, маъюс → maʼyus*; found in the golden set) |
+| ўъ | oʻ | no tutuq after oʻ (S2 rule 32: *мўъжиза → moʻjiza*) |
+| ь | y | before о (*бульон → bulyon, павильон → pavilyon*) |
+| ь | — | elsewhere dropped (*медаль → medal*; before е ё ю я the vowel itself yields y: *пьеса → pyesa*) |
 | с + ҳ | **sʼh** | marks s + h, distinct from sh = ш (*Исҳоқ → Isʼhoq*, S2 rule 17) |
 
 Case: a Cyrillic capital that becomes two Latin letters is written title-case (Ш → Sh) unless the
@@ -85,10 +87,17 @@ Inverse of 3.1, plus decisions that need the lexicon (milestones M3–M4):
 | ye yo yu ya | е ё ю я | default (also across a morpheme boundary: *qoʻy + a → қўя*) |
 | yo | йо | lexicon (*rayon → район*) |
 | e | э | word-initially and after a vowel (*ekran → экран, poema → поэма*), else е |
-| ts | ц or тс | lexicon / morpheme boundary (*militsiya → милиция* but *ketsa → кетса*) |
+| ts | ц | after a vowel and before *iy, io, ia, e* or at the end of a word (*militsiya → милиция, revolyutsion, benefitsiar, dotsent, abzats*) |
+| ts | тс | elsewhere — a t + s morpheme boundary (*ketsa → кетса, aytsin → айтсин, layoqatsiz → лаёқатсиз*) |
+| ks | кц | before *iya, ion* (*aksiya → акция, auksion → аукцион, funksional → функционал*) |
 | s | ц | lexicon only (*sirk → цирк, konsert → концерт*) |
 | — | ь, ъ | restored from the lexicon (*medal → медаль, obyekt → объект*) |
-| whole word | anything | exception list, system and user (*sentabr ↔ сентябрь, oktabr ↔ октябрь, rol ↔ роль, sirk ↔ цирк, budjet ↔ бюджет*) |
+| whole word | anything | exception list, system and user (*sentabr ↔ сентябрь, oktabr ↔ октябрь, rol ↔ роль, sirk ↔ цирк, budjet ↔ бюджет*); inflected and derived forms follow the stem |
+| II, XX, ID, PDF … | unchanged | Roman numerals and `keep-latin.tsv` abbreviations stay in Latin letters |
+
+**ь before suffixes.** Official Cyrillic text drops a final ь before a suffix: *апрель → апрелдаги*
+(×297 on lex.uz), *июль → июлдаги* (×78; *июльдаги* only ×8), *медаль → медаллари*. UzImlo follows
+this when it converts inflected forms of exception words.
 
 ### 3.3 `lat95` ↔ `lat26`
 
@@ -101,6 +110,24 @@ Inverse of 3.1, plus decisions that need the lexicon (milestones M3–M4):
 | ng, ʼ, all other letters | unchanged | Ng is no longer a separate letter (S4) |
 
 Case: Ş/Ç/Ö/Ğ → Sh/Ch/Oʻ/Gʻ in title case, SH/CH/Oʻ/Gʻ when the word is in capitals.
+
+### 3.4 Measured accuracy (milestone M3)
+
+Golden set: 12 545 Cyrillic–Latin word pairs (208 442 tokens) aligned from seven lex.uz documents
+published in both scripts (`tests/golden/translit-pairs.tsv`, built by `tools/golden/`), 300
+aligned paragraphs, and 131 hand-verified `lat95`–`lat26` pairs.
+
+| Direction | Result |
+|---|---|
+| `cyr` → `lat95` | 100.000 % of tokens (12 545 / 12 545 word types) |
+| `lat95` → `cyr` | 99.94 % of tokens; the 49 remaining types need the lexicon (ь, ц after a consonant: *aksept → акцепт, fakultet → факультет*) |
+| round trip `cyr` → `lat95` → `cyr` | 99.61 % of word types |
+| paragraphs `cyr` → `lat95` | 300 / 300 exact |
+| `lat95` ↔ `lat26` | 131 / 131, only documented difference *sʼh → sh* |
+
+The aligned text also contains defects of the source itself (excluded from the golden set and
+reported here): Latin *p* typed instead of Cyrillic *р* (*шаpт*, so lex.uz's own Latin shows
+*shapt*), Cyrillic letters inside Latin examples of the 1995 rules, and typos such as *таьминоти*.
 
 ## 4. Input normalisation (all scripts)
 

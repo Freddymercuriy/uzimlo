@@ -8,4 +8,8 @@
   <ItemGroup>
     <InternalsVisibleTo Include="UzImlo.Core.Tests" />
   </ItemGroup>
+  <!-- Orthography tables are data (ADR 0003), embedded as defaults. -->
+  <ItemGroup>
+    <EmbeddedResource Include="$(UzImloRoot)data\orthography\*.tsv" LogicalName="UzImlo.Orthography.%(Filename)%(Extension)" />
+  </ItemGroup>
 </Project>

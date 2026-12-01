@@ -18,8 +18,10 @@ public static class Program
               --script cyr|lat95|lat26      force the Latin orthography of the text
               --strict                      also report non-canonical apostrophes
               --format text|tsv             output format (default: text)
-          uzimlo-cli translit --to lat26|lat95 [FILE|-]
-                                            convert Latin text between the 1995 and 2026 alphabets
+          uzimlo-cli translit --to cyr|lat95|lat26 [FILE|-]
+                                            convert text to Cyrillic, Latin 1995 or Latin 2026
+          uzimlo-cli eval-translit PAIRS.tsv [--show N] [--dump OUT.tsv]
+                                            accuracy on Cyrillic/Latin word pairs (golden set)
           uzimlo-cli stats                  sizes of the loaded data
           uzimlo-cli --version
 
@@ -68,6 +70,7 @@ public static class Program
             "check" => Check(opts, stdin, stdout, stderr),
             "translit" => Translit(opts, stdin, stdout, stderr),
             "stats" => Stats(stdout, stderr),
+            "eval-translit" => EvalTranslit(opts, stdout, stderr),
             _ => UnknownCommand(args[0], stderr),
         };
     }
@@ -137,31 +140,86 @@ public static class Program
 
     private static int Translit(Options opts, TextReader stdin, TextWriter stdout, TextWriter stderr)
     {
-        if (opts.To is not (Script.Latin26 or Script.Latin95))
+        if (opts.To == Script.Unknown)
         {
-            stderr.WriteLine("uzimlo-cli: translit needs --to lat26 or --to lat95 (Cyrillic conversion arrives in M3).");
+            stderr.WriteLine("uzimlo-cli: translit needs --to cyr|lat95|lat26.");
             return 2;
         }
 
         string text = ReadInput(opts, stdin);
-        var sb = new StringBuilder(text.Length);
-        int pos = 0;
-        foreach (var t in Tokenizer.Tokenize(text))
-        {
-            sb.Append(text, pos, t.Start - pos);
-            string w = text.Substring(t.Start, t.Length);
-            if (t.Kind is TokenKind.Word or TokenKind.NumberWithSuffix or TokenKind.Abbreviation or TokenKind.Initial)
-            {
-                string canonical = WordNormalizer.Normalize(w);
-                w = opts.To == Script.Latin26 ? LatinOrthography.ToLat26(canonical) : LatinOrthography.ToLat95(canonical);
-            }
+        stdout.Write(new UzImlo.Core.Orthography.Transliterator().Convert(text, opts.To));
+        return 0;
+    }
 
-            sb.Append(w);
-            pos = t.End;
+    private static int EvalTranslit(Options opts, TextWriter stdout, TextWriter stderr)
+    {
+        if (opts.File is null)
+        {
+            stderr.WriteLine("uzimlo-cli: eval-translit needs a pairs file (cyr<TAB>lat<TAB>count).");
+            return 2;
         }
 
-        sb.Append(text, pos, text.Length - pos);
-        stdout.Write(sb.ToString());
+        var t = new UzImlo.Core.Orthography.Transliterator();
+        var pairs = new List<(string Cyr, string Lat, int Count)>();
+        foreach (string line in File.ReadLines(opts.File, Encoding.UTF8))
+        {
+            if (line.Length == 0 || line[0] == '#')
+            {
+                continue;
+            }
+
+            string[] c = line.Split('\t');
+            if (c.Length < 2)
+            {
+                continue;
+            }
+
+            int count = c.Length > 2 && int.TryParse(c[2], System.Globalization.CultureInfo.InvariantCulture, out int n) ? n : 1;
+            pairs.Add((c[0], WordNormalizer.Normalize(c[1]), count));
+        }
+
+        if (opts.Dump is not null)
+        {
+            using var w = new StreamWriter(opts.Dump, false, new UTF8Encoding(false));
+            w.WriteLine("# cyr\tlat\tcount\tcyr→lat95\tlat95→cyr");
+            foreach (var (cyr, lat, count) in pairs)
+            {
+                w.WriteLine($"{cyr}\t{lat}\t{count}\t{t.ConvertWord(cyr, Script.Cyrillic, Script.Latin95)}\t{t.ConvertWord(lat, Script.Latin95, Script.Cyrillic)}");
+            }
+        }
+
+        foreach (var (name, from, to) in new[] { ("cyr → lat95", Script.Cyrillic, Script.Latin95), ("lat95 → cyr", Script.Latin95, Script.Cyrillic) })
+        {
+            long tokens = 0, tokensOk = 0;
+            int types = 0, typesOk = 0;
+            var errors = new List<(string Source, string Expected, string Actual, int Count)>();
+            foreach (var (cyr, lat, count) in pairs)
+            {
+                string source = from == Script.Cyrillic ? cyr : lat;
+                string expected = to == Script.Cyrillic ? cyr : lat;
+                string actual = t.ConvertWord(source, from, to);
+                bool ok = actual == expected;
+                types++;
+                tokens += count;
+                if (ok)
+                {
+                    typesOk++;
+                    tokensOk += count;
+                }
+                else
+                {
+                    errors.Add((source, expected, actual, count));
+                }
+            }
+
+            stdout.WriteLine(string.Create(System.Globalization.CultureInfo.InvariantCulture,
+                $"{name}: tokens {tokensOk}/{tokens} = {100.0 * tokensOk / Math.Max(1, tokens):F2} %  types {typesOk}/{types} = {100.0 * typesOk / Math.Max(1, types):F2} %"));
+            foreach (var e in errors.OrderByDescending(e => e.Count).Take(opts.Show))
+            {
+                stdout.WriteLine($"  {e.Count,6}  {e.Source}  expected {e.Expected}  got {e.Actual}");
+            }
+        }
+
         return 0;
     }
 
@@ -239,6 +297,8 @@ public static class Program
         public Script To { get; init; }
         public bool Strict { get; init; }
         public string Format { get; init; } = "text";
+        public int Show { get; init; } = 20;
+        public string? Dump { get; init; }
         public string? Error { get; init; }
 
         public static Options Parse(IEnumerable<string> args)
@@ -252,6 +312,22 @@ public static class Program
                 {
                     case "--strict":
                         o = o with { Strict = true };
+                        break;
+                    case "--dump":
+                        if (!e.MoveNext())
+                        {
+                            return o with { Error = "--dump needs a file name" };
+                        }
+
+                        o = o with { Dump = e.Current };
+                        break;
+                    case "--show":
+                        if (!e.MoveNext() || !int.TryParse(e.Current, System.Globalization.CultureInfo.InvariantCulture, out int show))
+                        {
+                            return o with { Error = "--show needs a number" };
+                        }
+
+                        o = o with { Show = show };
                         break;
                     case "--script" or "--to" or "--format":
                         if (!e.MoveNext())

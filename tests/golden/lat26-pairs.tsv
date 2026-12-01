@@ -1,0 +1,135 @@
+# lat95	lat26	note
+# Hand-verified pairs for Law OʻRQ-1184 (Oʻ→Ö, Gʻ→Ğ, Sh→Ş, Ch→Ç; docs/ORTHOGRAPHY.md). Sources: the law text
+# itself ("OʻZBEK ALIFBOSI" is printed "ÖZBEK ALIFBOSI" in lex.uz/docs/8548754), press usage (SÖM), and manual
+# conversion. The only documented rule difference is sʼh → sh (ADR 0003, provisional).
+OʻZBEK	ÖZBEK	law text heading
+ALIFBOSI	ALIFBOSI
+SOʻM	SÖM	currency, press reports
+oʻzbek	özbek
+Oʻzbekiston	Özbekiston
+OʻZBEKISTON	ÖZBEKISTON
+gʻoz	ğoz
+Gʻalaba	Ğalaba
+togʻ	toğ
+bogʻ	boğ
+shahar	şahar
+Shahar	Şahar
+SHAHAR	ŞAHAR
+choy	çoy
+Choy	Çoy
+CHOY	ÇOY
+oʻgʻil	öğil
+Oʻgʻil	Öğil
+toʻgʻri	töğri
+TOʻGʻRI	TÖĞRI
+qoʻngʻiroq	qönğiroq
+choʻl	çöl
+Choʻlpon	Çölpon
+shoʻrva	şörva
+choʻchqa	çöçqa
+bosh	boş
+tosh	toş
+Toshkent	Toşkent
+TOSHKENT	TOŞKENT
+kuch	kuç
+kech	keç
+achchiq	aççiq
+bichiqchi	biçiqçi	rule 78 example
+peshayvon	peşayvon	rule 78 example
+pichoq	piçoq
+shisha	şişa
+shodlik	şodlik
+ishq	işq
+choyxona	çoyxona
+shanba	şanba
+Shoʻrchi	Şörçi
+Chirchiq	Çirçiq
+Chorshanba	Çorşanba
+yangi	yangi	ng is no longer a letter, spelling unchanged
+koʻngil	köngil
+dengiz	dengiz
+singil	singil
+tong	tong
+ming	ming
+yoʻl	yöl
+yoʻq	yöq
+qoʻl	qöl
+koʻz	köz
+soʻz	söz
+oʻqituvchi	öqituvçi
+oʻquvchilar	öquvçilar
+bugʻdoy	buğdoy
+yogʻoch	yoğoç
+ogʻiz	oğiz
+ogʻzi	oğzi
+qishloq	qişloq
+qishlogʻi	qişloği
+tilagi	tilagi
+maʼno	maʼno	tutuq belgisi unchanged
+sheʼr	şeʼr
+eʼlon	eʼlon
+taʼlim	taʼlim
+maʼlumot	maʼlumot
+qatʼiy	qatʼiy
+mashʼal	maşʼal	rule 75 example
+moʻjiza	möjiza	rule 32: no tutuq after oʻ
+Isʼhoq	Ishoq	DOCUMENTED DIFFERENCE: sʼh → sh (ADR 0003, provisional)
+asʼhob	ashob	DOCUMENTED DIFFERENCE: sʼh → sh (ADR 0003, provisional)
+Musʼhaf	Mushaf	DOCUMENTED DIFFERENCE: sʼh → sh (ADR 0003, provisional)
+kitob	kitob
+xabar	xabar
+hafta	hafta
+mahalla	mahalla
+Samarqand	Samarqand
+Namangan	Namangan
+Fargʻona	Farğona
+Qashqadaryo	Qaşqadaryo
+Xorazm	Xorazm
+Buxoro	Buxoro
+Shahrisabz	Şahrisabz
+Chimyon	Çimyon
+Mirzachoʻl	Mirzaçöl	rule 47 example
+Toʻrtkoʻl	Törtköl	rule 47 example
+Yangiyoʻl	Yangiyöl	rule 47 example
+Oʻrta Osiyo	Örta Osiyo	rule 47 example (two words)
+shoʻx	şöx
+gʻisht	ğişt
+qoʻshiq	qöşiq
+qoʻshiqchi	qöşiqçi
+choʻponcha	çöponça
+uchun	uçun
+ichida	içida
+shunday	şunday
+oʻsha	öşa
+ishchi	işçi
+tashqi	taşqi
+shart	şart
+shartnoma	şartnoma
+Shartnoma	Şartnoma
+SHARTNOMA	ŞARTNOMA
+mehnat	mehnat
+huquq	huquq
+qonun	qonun
+Kodeksi	Kodeksi
+gʻazna	ğazna
+oʻn	ön
+oʻnta	önta
+oʻttiz	öttiz
+toʻqson	töqson
+choraklik	çoraklik
+shaxs	şaxs
+shaxsiy	şaxsiy
+shaxsga	şaxsga
+shirkat	şirkat
+chegaraviy	çegaraviy
+bogʻliq	boğliq
+boʻyicha	böyiça
+koʻra	köra
+toʻlov	tölov
+toʻlovchi	tölovçi
+soliq	soliq
+Oʻzbekistonning	Özbekistonning
+OʻZBEKISTONNING	ÖZBEKISTONNING
+G'ulom	Ğulom	ASCII apostrophe input
+o'zbek	özbek	ASCII apostrophe input
+to‘g‘ri	töğri	U+2018 input

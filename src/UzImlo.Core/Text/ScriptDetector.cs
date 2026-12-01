@@ -4,12 +4,16 @@ namespace UzImlo.Core.Text;
 /// <param name="Cyrillic">Number of Cyrillic letters.</param>
 /// <param name="Latin">Number of Latin letters (including ö ğ ş ç).</param>
 /// <param name="Lat26Markers">Letters specific to the reformed alphabet: ö ğ ş ç.</param>
-/// <param name="Lat95Markers">oʻ/gʻ with an apostrophe, or the digraphs sh/ch.</param>
+/// <param name="Lat95Markers">Spellings that exist only in the 1995 alphabet: oʻ, gʻ, ch, sʼh.</param>
 /// <param name="Other">Letters of other scripts (Greek, Arabic …).</param>
-public readonly record struct WordLetters(int Cyrillic, int Latin, int Lat26Markers, int Lat95Markers, int Other)
+/// <param name="ShDigraphs">Occurrences of "sh": ш in `lat95`, but s + h in `lat26` (decided by the document).</param>
+public readonly record struct WordLetters(int Cyrillic, int Latin, int Lat26Markers, int Lat95Markers, int Other, int ShDigraphs = 0)
 {
     /// <summary>True if the word mixes Cyrillic and Latin letters.</summary>
     public bool IsMixed => Cyrillic > 0 && Latin > 0;
+
+    /// <summary>True if the word is written the same in `lat95` and `lat26`.</summary>
+    public bool IsNeutralLatin => Lat26Markers == 0 && Lat95Markers == 0 && ShDigraphs == 0;
 }
 
 /// <summary>
@@ -18,16 +22,12 @@ public readonly record struct WordLetters(int Cyrillic, int Latin, int Lat26Mark
 /// </summary>
 public static class ScriptDetector
 {
-    // Latin → Cyrillic look-alikes and the reverse (only pairs that look identical in common fonts).
-    private static readonly Dictionary<char, char> LatinToCyrillic = new()
-    {
-        ['a'] = 'а', ['c'] = 'с', ['e'] = 'е', ['o'] = 'о', ['p'] = 'р', ['x'] = 'х', ['y'] = 'у',
-        ['A'] = 'А', ['B'] = 'В', ['C'] = 'С', ['E'] = 'Е', ['H'] = 'Н', ['K'] = 'К', ['M'] = 'М',
-        ['O'] = 'О', ['P'] = 'Р', ['T'] = 'Т', ['X'] = 'Х', ['Y'] = 'У',
-    };
+    // Latin ↔ Cyrillic look-alikes, from data/orthography/homoglyphs.tsv.
+    private static readonly Lazy<Dictionary<char, char>> LatinToCyrillicMap = new(() =>
+        Orthography.OrthographyData.Embedded.Homoglyphs.ToDictionary(h => h.Latin, h => h.Cyrillic));
 
-    private static readonly Dictionary<char, char> CyrillicToLatin =
-        LatinToCyrillic.ToDictionary(kv => kv.Value, kv => kv.Key);
+    private static readonly Lazy<Dictionary<char, char>> CyrillicToLatinMap = new(() =>
+        Orthography.OrthographyData.Embedded.Homoglyphs.ToDictionary(h => h.Cyrillic, h => h.Latin));
 
     /// <summary>True for Cyrillic letters (U+0400–U+052F).</summary>
     public static bool IsCyrillic(char c) => c is >= 'Ѐ' and <= 'ԯ';
@@ -39,7 +39,7 @@ public static class ScriptDetector
     /// <summary>Counts the letters of <paramref name="word"/> by script.</summary>
     public static WordLetters Count(ReadOnlySpan<char> word)
     {
-        int cyr = 0, lat = 0, l26 = 0, l95 = 0, other = 0;
+        int cyr = 0, lat = 0, l26 = 0, l95 = 0, other = 0, sh = 0;
         for (int i = 0; i < word.Length; i++)
         {
             char c = word[i];
@@ -50,21 +50,27 @@ public static class ScriptDetector
             else if (IsLatin(c))
             {
                 lat++;
+                char n = i + 1 < word.Length ? word[i + 1] : '\0';
+                char n2 = i + 2 < word.Length ? word[i + 2] : '\0';
                 if (c is 'ö' or 'Ö' or 'ğ' or 'Ğ' or 'ş' or 'Ş' or 'ç' or 'Ç' or 'ș' or 'Ș' or 'ǧ' or 'Ǧ')
                 {
                     l26++;
                 }
-                else if (i + 1 < word.Length)
+                else if ((c is 'o' or 'O' or 'g' or 'G') && Tokenizer.IsApostrophe(n))
                 {
-                    char n = word[i + 1];
-                    if ((c is 'o' or 'O' or 'g' or 'G') && Tokenizer.IsApostrophe(n))
-                    {
-                        l95++;
-                    }
-                    else if ((c is 's' or 'S' or 'c' or 'C') && n is 'h' or 'H')
-                    {
-                        l95++;
-                    }
+                    l95++; // oʻ, gʻ
+                }
+                else if ((c is 'c' or 'C') && n is 'h' or 'H')
+                {
+                    l95++; // ch
+                }
+                else if ((c is 's' or 'S') && Tokenizer.IsApostrophe(n) && n2 is 'h' or 'H')
+                {
+                    l95++; // sʼh
+                }
+                else if ((c is 's' or 'S') && n is 'h' or 'H')
+                {
+                    sh++;
                 }
             }
             else if (char.IsLetter(c) && !Tokenizer.IsApostrophe(c))
@@ -73,32 +79,19 @@ public static class ScriptDetector
             }
         }
 
-        return new WordLetters(cyr, lat, l26, l95, other);
+        return new WordLetters(cyr, lat, l26, l95, other, sh);
     }
 
     /// <summary>
     /// Script of a single word. Latin words without distinguishing letters are reported as
     /// <see cref="Script.Latin95"/>; use <see cref="Resolve"/> with the document script to refine.
     /// </summary>
-    public static Script DetectWord(ReadOnlySpan<char> word)
-    {
-        var n = Count(word);
-        if (n.Cyrillic == 0 && n.Latin == 0)
-        {
-            return Script.Unknown;
-        }
-
-        if (n.Cyrillic >= n.Latin)
-        {
-            return Script.Cyrillic;
-        }
-
-        return n.Lat26Markers > 0 && n.Lat95Markers == 0 ? Script.Latin26 : Script.Latin95;
-    }
+    public static Script DetectWord(ReadOnlySpan<char> word) => Resolve(word, Script.Latin95);
 
     /// <summary>
-    /// Script used to check a word inside a document whose dominant Latin orthography is
-    /// <paramref name="documentLatin"/>: neutral Latin words follow the document.
+    /// Script used to check or convert a word inside a document whose dominant Latin orthography is
+    /// <paramref name="documentLatin"/>: words without 1995/2026-specific letters, and words whose
+    /// only clue is "sh" (ш in `lat95`, s + h in `lat26`), follow the document.
     /// </summary>
     public static Script Resolve(ReadOnlySpan<char> word, Script documentLatin)
     {
@@ -113,7 +106,7 @@ public static class ScriptDetector
             return Script.Cyrillic;
         }
 
-        if (n.Lat26Markers > 0)
+        if (n.Lat26Markers > 0 && n.Lat95Markers == 0)
         {
             return Script.Latin26;
         }
@@ -150,7 +143,7 @@ public static class ScriptDetector
                     lat26++;
                 }
 
-                if (n.Lat95Markers > 0)
+                if (n.Lat95Markers > 0 || n.ShDigraphs > 0)
                 {
                     lat95++;
                 }
@@ -176,7 +169,7 @@ public static class ScriptDetector
         }
 
         bool toCyrillic = n.Cyrillic >= n.Latin;
-        var map = toCyrillic ? LatinToCyrillic : CyrillicToLatin;
+        var map = toCyrillic ? LatinToCyrillicMap.Value : CyrillicToLatinMap.Value;
         var chars = word.ToArray();
         for (int i = 0; i < chars.Length; i++)
         {

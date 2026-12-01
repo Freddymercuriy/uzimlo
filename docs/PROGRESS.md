@@ -6,7 +6,7 @@ Environment setup on a fresh shell: `. scripts/env.sh` (puts the per-user .NET S
 
 ## Current status
 
-- **Milestone:** M3 Orthography engine — in progress (M0–M2 done)
+- **Milestone:** M4 Lexicon and morphology — next (M0–M3 done)
 - **Repository:** https://github.com/Freddymercuriy/uzimlo (private) · release v0.1.0 (pre-release)
 - **Blockers:** none
 
@@ -14,10 +14,14 @@ Environment setup on a fresh shell: `. scripts/env.sh` (puts the per-user .NET S
 
 | Metric | Target | Measured | When |
 |---|---|---|---|
-| Tests | all pass | 152 pass (Core 139, CLI 9, App 4) | M2, 2026-12-01 |
-| Core line coverage | ≥ 80 % | 77.0 % | M2, 2026-12-01 |
+| Tests | all pass | 333 pass (Core 318, CLI 11, App 4) | M3, 2026-12-01 |
+| Core line coverage | ≥ 80 % | 91.6 % (merged over all test projects, generated code excluded) | M3, 2026-12-01 |
+| Transliteration golden pairs, cyr → lat95 | ≥ 99 % | 100.000 % of 208 442 tokens (12 545 types) | M3 |
+| Transliteration golden pairs, lat95 → cyr | ≥ 99 % | 99.94 % of tokens | M3 |
+| Round trip cyr → lat → cyr | ≥ 98 % | 99.61 % of word types | M3 |
+| lat95 ↔ lat26 golden | 100 % (documented differences) | 131/131 | M3 |
+| Golden paragraphs cyr → lat95 | — | 300/300 exact | M3 |
 | Portable zip (win-x64, self-contained) | — | 47 MB | v0.1.0 |
-| Self-test of published exe on Windows | exit 0 | exit 0 (72 ms) | CI run 46688961090 |
 
 ## Log
 
@@ -121,3 +125,36 @@ Hermes channel: `hermes send --list telegram` shows the home channel; test messa
 - GitHub: private repo created, CI green on Linux and Windows (Windows job publishes the
   self-contained exe and runs `--selftest`), tag `v0.1.0` → release workflow → pre-release with
   `UzImlo-0.1.0-portable-win-x64.zip` (47 MB) + `SHA256SUMS.txt` (verified after download).
+
+#### 2026-12-01T16:18:55Z · notification · delivered via hermes
+
+> ✅ [UzImlo] M2/7 tugadi: ishlaydigan skelet tayyor.
+> • Oyna: matn muharriri, xato soʻzlar qizil toʻlqinli chiziq bilan belgilanadi, holat satrida alifbo koʻrinadi. Hozircha lugʻat juda kichik (sinov uchun).
+> • GitHub: https://github.com/Freddymercuriy/uzimlo (private). CI Linux va Windowsda yashil; Windowsda tayyor exe oʻz-oʻzini tekshirishdan oʻtdi.
+> • v0.1.0 sinov relizi: portable zip (47 MB), 152 ta test oʻtdi.
+> Keyingi bosqich: M3 — imlo dvigateli va transliteratsiya (kirill ↔ lotin ↔ yangi lotin).
+
+#### 2026-12-01T16:19:19Z · notification · delivered via hermes
+
+> ✅ [UzImlo] Javob: ha, dastur Windows 10/11 (64-bit) uchun qilinmoqda. Hozir sinov uchun zip (ichida UzImlo.exe), 1.0 versiyada oddiy oʻrnatish fayli (UzImlo-Setup.exe) boʻladi. Administrator huquqi ham, internet ham kerak emas. Menga yozmoqchi boʻlsangiz, xabarni #uzimlo bilan boshlang.
+
+### 2026-12-01 18:05 UTC — M3 orthography engine done
+
+- INBOX (15:55Z): owner asked for a Windows program — confirmed on Telegram that Windows 10/11 x64 is
+  the target (installer in v1.0). Hermes reports a `uzimlo-inbox` plugin forwards `#uzimlo` messages.
+- All alphabet/rule tables are data in `data/orthography/` (embedded in Core): rule engine with
+  `start/end/after/before/followed` conditions, longest match, case re-application (Ш → Sh, ШАҲАР → SHAHAR).
+- Transliterator: cyr↔lat95↔lat26, user + system exceptions with inflected/derived forms
+  (сентябрда ↔ sentabrda, rayonlashtirish), Roman numerals / ID / PDF kept, foreign words skipped,
+  homoglyphs repaired, ambiguous "sh" (ш in lat95, s+h in lat26) resolved by the document's orthography.
+- Golden data from lex.uz parallel documents (official texts, `tools/golden/`): 12 545 word pairs,
+  300 paragraphs; 4 further codes reserved for M4 evaluation. Rule fixes driven by the data:
+  ъ after a vowel keeps the tutuq (меъёр → meʼyor), `ts → ц` only before iy/io/ia/e or at the end
+  (not layoqat+siz, ayt+sin), `ks → кц` before iya/ion, ʼ ↔ Ъ in capitals.
+- Found real homoglyph errors in official lex.uz Cyrillic text (Latin p in шаpт) — excluded from
+  the golden set and documented (ORTHOGRAPHY §3.4).
+- TextSanitizer (HTML/CF_HTML, entities, NBSP, zero-width, soft hyphen, bidi, controls) and
+  clean-up commands as minimal edits (extra spaces, apostrophes, homoglyphs).
+- Tooling: `scripts/fix-escapes.py` + stricter `check-sources.sh` (the file-writing path turned some
+  `\uXXXX` escapes into raw invisible characters; now caught in CI). Coverage script fixed:
+  M2's 77 % was under-reported (same file under two path roots, generated regex code counted).

@@ -15,4 +15,14 @@ internal static class TestData
     public static LanguageData Mini => MiniData.Value;
 
     public static SpellChecker NewChecker() => new(Mini);
+
+    /// <summary>Absolute path of a file in the repository (tests/golden/…).</summary>
+    public static string RepoFile(string relative) =>
+        Path.Combine(Path.GetDirectoryName(DataDirectory)!, relative);
+
+    /// <summary>Reads a TSV file, skipping comments and blank lines.</summary>
+    public static IEnumerable<string[]> ReadTsv(string relative) =>
+        File.ReadLines(RepoFile(relative))
+            .Where(l => l.Length > 0 && l[0] != '#')
+            .Select(l => l.Split('\t'));
 }
