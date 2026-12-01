@@ -18,6 +18,8 @@ public static class Program
               --script cyr|lat95|lat26      force the Latin orthography of the text
               --strict                      also report non-canonical apostrophes
               --format text|tsv             output format (default: text)
+          uzimlo-cli suggest [--script cyr|lat95|lat26] WORD...
+                                            correction suggestions (best first)
           uzimlo-cli translit --to cyr|lat95|lat26 [FILE|-]
                                             convert text to Cyrillic, Latin 1995 or Latin 2026
           uzimlo-cli eval-translit PAIRS.tsv [--show N] [--dump OUT.tsv]
@@ -85,6 +87,7 @@ public static class Program
             "eval-clean" => EvalClean(opts, stdout, stderr),
             "unknown" => Unknown(opts, stdin, stdout, stderr),
             "eval-errors" => EvalErrors(opts, stdout, stderr),
+            "suggest" => Suggest(opts, stdout, stderr),
             _ => UnknownCommand(args[0], stderr),
         };
     }
@@ -263,7 +266,7 @@ public static class Program
             return 2;
         }
 
-        var checker = new SpellChecker(data);
+        var checker = new SpellChecker(data, null, LoadFrequencies());
         foreach (string file in opts.Files)
         {
             string name = Path.GetFileName(file);
@@ -289,6 +292,41 @@ public static class Program
         return 0;
     }
 
+    private static UzImlo.Core.Suggestions.FrequencyTable? LoadFrequencies()
+    {
+        string? dir = LanguageData.FindDataDirectory();
+        return dir is null ? null : UzImlo.Core.Suggestions.FrequencyTable.Load(Path.Combine(dir, "frequency"));
+    }
+
+    private static UzImlo.Core.Suggestions.Suggester NewSuggester(LanguageData data)
+    {
+        string? dir = LanguageData.FindDataDirectory();
+        var freq = dir is null ? null : UzImlo.Core.Suggestions.FrequencyTable.Load(Path.Combine(dir, "frequency"));
+        return new UzImlo.Core.Suggestions.Suggester(data, freq);
+    }
+
+    private static int Suggest(Options opts, TextWriter stdout, TextWriter stderr)
+    {
+        var data = LoadData(stderr);
+        if (data is null || opts.Files.Count == 0)
+        {
+            stderr.WriteLine("uzimlo-cli: suggest needs at least one word.");
+            return 2;
+        }
+
+        var suggester = NewSuggester(data);
+        foreach (string word in opts.Files)
+        {
+            Script script = opts.Script != Script.Unknown ? opts.Script : ScriptDetector.DetectWord(word);
+            var sw = Stopwatch.StartNew();
+            var list = suggester.Suggest(word, script);
+            stdout.WriteLine(string.Create(System.Globalization.CultureInfo.InvariantCulture,
+                $"{word} [{script.Id()}] ({sw.Elapsed.TotalMilliseconds:F1} ms): {string.Join(", ", list.Select(s => $"{s.Word} {s.Cost:F1}"))}"));
+        }
+
+        return 0;
+    }
+
     private static int EvalErrors(Options opts, TextWriter stdout, TextWriter stderr)
     {
         var data = LoadData(stderr);
@@ -298,14 +336,16 @@ public static class Program
             return 2;
         }
 
-        var checker = new SpellChecker(data);
+        var checker = new SpellChecker(data, null, LoadFrequencies());
+        var suggester = NewSuggester(data);
         var inv = System.Globalization.CultureInfo.InvariantCulture;
         foreach (string file in opts.Files)
         {
             string name = Path.GetFileName(file);
             Script? latin = name.Contains(".lat26.", StringComparison.Ordinal) ? Script.Latin26
                 : name.Contains(".lat95.", StringComparison.Ordinal) ? Script.Latin95 : null;
-            int total = 0, detected = 0;
+            int total = 0, detected = 0, top1 = 0, top5 = 0;
+            var sw = Stopwatch.StartNew();
             var byType = new SortedDictionary<string, (int Total, int Detected)>(StringComparer.Ordinal);
             var missed = new List<string>();
             foreach (string row in File.ReadLines(file, Encoding.UTF8))
@@ -322,6 +362,15 @@ public static class Program
                 bool hit = issues.Any(i => i.Kind != IssueKind.Apostrophe && i.Start < start + length && start < i.End);
                 total++;
                 detected += hit ? 1 : 0;
+                if (hit)
+                {
+                    Script script = latin is { } l && ScriptDetector.Count(c[4]).Cyrillic == 0 ? l : ScriptDetector.DetectWord(c[4]);
+                    var list = suggester.Suggest(c[4], script, 5);
+                    string expected = WordNormalizer.Normalize(c[5]);
+                    int rank = list.Select((x, k) => (x, k)).Where(p => WordNormalizer.Normalize(p.x.Word) == expected).Select(p => p.k + 1).FirstOrDefault();
+                    top1 += rank == 1 ? 1 : 0;
+                    top5 += rank is >= 1 and <= 5 ? 1 : 0;
+                }
                 string type = c.Length > 6 ? c[6] : "?";
                 var t = byType.GetValueOrDefault(type);
                 byType[type] = (t.Total + 1, t.Detected + (hit ? 1 : 0));
@@ -331,7 +380,7 @@ public static class Program
                 }
             }
 
-            stdout.WriteLine(string.Create(inv, $"{name}: errors {total}, detected {detected} = {100.0 * detected / Math.Max(1, total):F2} %"));
+            stdout.WriteLine(string.Create(inv, $"{name}: errors {total}, detected {detected} = {100.0 * detected / Math.Max(1, total):F2} %, correct fix top-1 {100.0 * top1 / Math.Max(1, detected):F2} % top-5 {100.0 * top5 / Math.Max(1, detected):F2} % of detected ({sw.Elapsed.TotalSeconds:F1} s)"));
             foreach (var (type, (t, d)) in byType.OrderByDescending(kv => kv.Value.Total).Take(12))
             {
                 stdout.WriteLine(string.Create(inv, $"    {type,-16} {d,5}/{t,-5} {100.0 * d / Math.Max(1, t),6:F1} %"));

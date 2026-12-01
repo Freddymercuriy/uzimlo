@@ -14,12 +14,16 @@ public sealed class SpellChecker
     private readonly LanguageData _data;
     private readonly ConcurrentDictionary<string, byte> _ignored = new(StringComparer.Ordinal);
 
-    /// <summary>Creates a checker over <paramref name="data"/> with an optional personal dictionary.</summary>
-    public SpellChecker(LanguageData data, UserDictionary? userDictionary = null)
+    /// <summary>Creates a checker over <paramref name="data"/> with an optional personal dictionary and word frequencies.</summary>
+    public SpellChecker(LanguageData data, UserDictionary? userDictionary = null, Suggestions.FrequencyTable? frequencies = null)
     {
         _data = data;
         UserDictionary = userDictionary ?? new UserDictionary();
+        Frequencies = frequencies;
     }
+
+    /// <summary>Word frequencies (optional) used to flag likely real-word typos.</summary>
+    public Suggestions.FrequencyTable? Frequencies { get; }
 
     /// <summary>The personal dictionary consulted for every word.</summary>
     public UserDictionary UserDictionary { get; }
@@ -199,12 +203,82 @@ public sealed class SpellChecker
             {
                 issues.Add(new Issue(token.Start, token.Length, IssueKind.Apostrophe, script, word, WordNormalizer.Normalize(span)));
             }
+            else if (options.FlagLikelyTypos && Frequencies is not null && LikelyTypo(word, script, options.LikelyTypoMinFrequency) is { } intended)
+            {
+                issues.Add(new Issue(token.Start, token.Length, IssueKind.Spelling, script, word, intended));
+            }
 
             return;
         }
 
         issues.Add(new Issue(token.Start, token.Length, IssueKind.Spelling, script, word));
     }
+
+    /// <summary>
+    /// For a valid but rare word: the much more frequent word one common confusion away, or null.
+    /// </summary>
+    private string? LikelyTypo(string word, Script script, int minFrequency)
+    {
+        string lower = WordNormalizer.Normalize(word).ToLowerInvariant();
+        if (lower.Length < 3 || Frequencies!.Get(script, lower) > 0 || UserDictionary.Contains(lower))
+        {
+            return null;
+        }
+
+        string? best = null;
+        int bestCount = minFrequency - 1;
+        foreach (string v in ConfusionVariants(lower, script))
+        {
+            int n = Frequencies.Get(script, v);
+            if (n > bestCount)
+            {
+                best = v;
+                bestCount = n;
+            }
+        }
+
+        if (best is null)
+        {
+            return null;
+        }
+
+        return char.IsUpper(word[0]) ? string.Concat(char.ToUpperInvariant(best[0]).ToString(), best.AsSpan(1)) : best;
+    }
+
+    private static IEnumerable<string> ConfusionVariants(string w, Script script)
+    {
+        (string From, string To)[] pairs = script == Script.Cyrillic
+            ? [("х", "ҳ"), ("ҳ", "х"), ("қ", "к"), ("к", "қ"), ("ғ", "г"), ("г", "ғ"), ("ў", "у"), ("у", "ў"), ("ъ", string.Empty)]
+            : script == Script.Latin26
+                ? [("x", "h"), ("h", "x"), ("q", "k"), ("k", "q"), ("ö", "o"), ("o", "ö"), ("ğ", "g"), ("g", "ğ"), ("\u02BC", string.Empty)]
+                : [("x", "h"), ("h", "x"), ("q", "k"), ("k", "q"), ("o\u02BB", "o"), ("o", "o\u02BB"), ("g\u02BB", "g"), ("g", "g\u02BB"), ("\u02BC", string.Empty)];
+        foreach (var (from, to) in pairs)
+        {
+            int i = -1;
+            while ((i = w.IndexOf(from, i + 1, StringComparison.Ordinal)) >= 0)
+            {
+                // o → oʻ only where no modifier follows already
+                if (to.Length > from.Length && i + from.Length < w.Length && w[i + from.Length] == '\u02BB')
+                {
+                    continue;
+                }
+
+                yield return string.Concat(w.AsSpan(0, i), to, w.AsSpan(i + from.Length));
+            }
+        }
+
+        // missing tutuq: maʼno ← mano (after a vowel, before a consonant)
+        char tutuq = script == Script.Cyrillic ? 'ъ' : '\u02BC';
+        for (int i = 1; i < w.Length - 1; i++)
+        {
+            if (IsVowel(w[i - 1]) && !IsVowel(w[i]) && char.IsLetter(w[i]))
+            {
+                yield return string.Concat(w.AsSpan(0, i), tutuq.ToString(), w.AsSpan(i));
+            }
+        }
+    }
+
+    private static bool IsVowel(char c) => c is 'a' or 'e' or 'i' or 'o' or 'u' or 'а' or 'е' or 'и' or 'о' or 'у' or 'э' or 'ў';
 
     /// <summary>
     /// A word with letters Uzbek does not use (c outside ch, w) is a typo, not a foreign word, when a

@@ -10,7 +10,7 @@ sub	x	h	0.3
 sub	q	k	0.3
 sub	i	u	0.5
 sub	a	o	0.5
-sub	o	u	0.5
+sub	o	u	0.4
 sub	e	i	0.7
 sub	s	z	0.7
 sub	ö	o	0.3
@@ -19,7 +19,7 @@ sub	ğ	g	0.3
 sub	ş	s	0.4
 sub	ç	c	0.3
 sub	ç	s	0.7
-ins	ʻ	0.3
+ins	ʻ	0.2
 del	ʻ	0.3
 ins	ʼ	0.3
 del	ʼ	0.3

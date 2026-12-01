@@ -46,4 +46,14 @@ public sealed record CheckerOptions
 
     /// <summary>Force the Latin orthography of the document; null = detect.</summary>
     public Script? LatinOrthography { get; init; }
+
+    /// <summary>
+    /// Flag valid but very rare words when one common Uzbek confusion (x↔h, q↔k, missing ʻ/ʼ, х↔ҳ,
+    /// ў↔у …) turns them into a very frequent word (likely real-word typos, e.g. hol ← xol). Needs
+    /// word frequencies.
+    /// </summary>
+    public bool FlagLikelyTypos { get; init; } = true;
+
+    /// <summary>Frequency ratio required by <see cref="FlagLikelyTypos"/>.</summary>
+    public int LikelyTypoMinFrequency { get; init; } = 1000;
 }
