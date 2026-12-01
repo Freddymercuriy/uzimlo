@@ -6,15 +6,18 @@ Environment setup on a fresh shell: `. scripts/env.sh` (puts the per-user .NET S
 
 ## Current status
 
-- **Milestone:** M2 Walking skeleton — next (M0, M1 done)
-- **Repository:** not yet created (planned at M2)
+- **Milestone:** M3 Orthography engine — in progress (M0–M2 done)
+- **Repository:** https://github.com/Freddymercuriy/uzimlo (private) · release v0.1.0 (pre-release)
 - **Blockers:** none
 
 ## Metrics (latest measured)
 
 | Metric | Target | Measured | When |
 |---|---|---|---|
-| — | — | — | — |
+| Tests | all pass | 152 pass (Core 139, CLI 9, App 4) | M2, 2026-12-01 |
+| Core line coverage | ≥ 80 % | 77.0 % | M2, 2026-12-01 |
+| Portable zip (win-x64, self-contained) | — | 47 MB | v0.1.0 |
+| Self-test of published exe on Windows | exit 0 | exit 0 (72 ms) | CI run 46688961090 |
 
 ## Log
 
@@ -100,3 +103,21 @@ Hermes channel: `hermes send --list telegram` shows the home channel; test messa
 #### 2026-12-01T15:44:47Z · notification · delivered via hermes
 
 > ❓ [UzImlo] Savol: "UzImlo" nomi bir nechta Telegram imlo botlarida allaqachon ishlatilgan. Boʻsh muqobillar: Imlokor, Qalamdosh, Harfdon. Qaysi birini tanlaysiz? Javob boʻlmasa, UzImlo bilan davom etaman.
+
+### 2026-12-01 16:35 UTC — M2 walking skeleton done
+
+- Solution `UzImlo.slnx`: Core, Cli (`uzimlo-cli`), App (`UzImlo.exe`), 3 test projects; .NET 10,
+  Avalonia 12.2.1, AvaloniaEdit 12.0.0 — built without API changes.
+- Core: minimal acyclic DFA (trie + bottom-up register minimisation, CSR arrays, binary
+  save/load), tokeniser, apostrophe normalisation, script/homoglyph detection, lat95↔lat26,
+  checker with personal dictionary/ignore list. CLI: `check`, `translit`, `stats`.
+- App: AvaloniaEdit editor, red wavy underline overlay (IBackgroundRenderer), 250 ms debounce,
+  background check, status bar with script indicator, `--selftest`. Headless screenshot:
+  `docs/screenshots/m2-main-window.png` (checked visually: underlines under the four errors,
+  purple underline under the homoglyph word).
+- Issues found and fixed: raw U+2028 written into a C# char literal (added `scripts/check-sources.sh`
+  to CI); `UzImlo.exe` vs `uzimlo.exe` collide on case-insensitive Windows file systems → CLI renamed
+  `uzimlo-cli`; GitHub's pwsh wrapper propagated an intended exit code 1 → explicit `exit 0`.
+- GitHub: private repo created, CI green on Linux and Windows (Windows job publishes the
+  self-contained exe and runs `--selftest`), tag `v0.1.0` → release workflow → pre-release with
+  `UzImlo-0.1.0-portable-win-x64.zip` (47 MB) + `SHA256SUMS.txt` (verified after download).
