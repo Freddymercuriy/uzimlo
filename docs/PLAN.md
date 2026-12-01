@@ -43,23 +43,26 @@ M4 Lexicon & morphology · M5 Suggestions & performance · M6 Full application �
 - [ ] (M4) Latin → Cyrillic lexicon hints for the 49 remaining golden types (`ICyrillicSpeller`)
 
 ## M4 Lexicon and morphology
-- [ ] Python env (`.venv`), `tools/` pipeline skeleton, `tools/README.md`
-- [ ] Normalise `uzmorph` root.csv (apostrophes, POS map, junk filter) → `data/lexicon/stems.tsv` with provenance
-- [ ] Corpus frequencies: stream `uz-crawl` (news + telegram) and a sample of `uz-books` (Latin + Cyrillic)
-- [ ] Cyrillic stem forms (ь, ц, э, ё/йо, ъ) learned from the Cyrillic corpus; irregular forms into stems.tsv
-- [ ] Morphotactics DSL (`data/morphology/*.morph`): nominal, verbal, derivation, particles; boundary alternations as flags
-- [ ] Compiler: stem trie + continuation classes → determinise → minimise → serialise (`uzimlo-cli build-data`)
-- [ ] Positive/negative examples for every rule; overgeneration tests
-- [ ] Evaluation sets in `eval/`: clean text (lex.uz cyr + lat, ≥ 50k tokens each), injected copy, ≥ 300 real misspellings per script; lat26 derived
-- [ ] `uzimlo eval` harness → metrics JSON + Markdown
-- [ ] Corpus-confirmed stem discovery (agreement + frequency), proper names; iterate on false alarms (2 rounds)
-- [ ] Measure coverage against GPL lists (evaluation only, nothing copied)
+- [x] Python env (`.venv`), `tools/` pipeline (`corpus_freq`, `build_lexicon`, `discover_stems`, `build_frequencies`)
+- [x] Normalise `uzmorph` root.csv (apostrophes, ts → s, POS re-classing) → `data/lexicon/stems.tsv` with provenance
+- [x] Corpus frequencies: uz-crawl (news + telegram, 0.5 % news held out) + 4 uz-books shards — 490 M tokens
+- [x] Cyrillic stem forms (ь, ц, э, йо) learned from the Cyrillic corpus; variants kept when both are in wide use
+- [x] Morphotactics DSL (`data/morphology/uzbek.morph`, 66 classes): nominal, verbal, derivation, particles; boundary alternations as markers/flags
+- [x] Compiler: stem trie + continuation classes → determinise → minimise → serialise (`uzimlo-cli build-data`, 7–8 s for 125 k entries)
+- [x] Positive/negative examples (fixtures/morph-cases.tsv, 320 cases); overgeneration control (no productive -lash on nouns/adjectives)
+- [x] Evaluation sets: clean legal (lex.uz) + held-out news, cyr/lat95/lat26; injected errors; 421 + 368 real misspellings (lat26 derived)
+- [x] `uzimlo-cli eval-clean` / `eval-errors` / `bench`
+- [x] Discovery: 16 k proper nouns (auto), 51 common words (manually reviewed out of 400)
+- [x] Coverage against GPL lists (evaluation only): uz-hunspell 99.5 % Latin / 97.8 % Cyrillic, Debian 92.7 %
+- [~] Owner decision pending: uzmorph provenance (92 % overlap with GPL uz-hunspell) — see ADR 0002 addendum
 
 ## M5 Suggestions and performance
-- [ ] Weighted edit-distance search over the automaton (≤ 2), Uzbek confusion costs, keyboard adjacency
-- [ ] Ranking with corpus frequency; top 5–7
-- [ ] Required examples pass in every script (habar→xabar …)
-- [ ] Benchmarks (words/s, cold start, memory)
+- [x] Weighted edit-distance search over the automaton (≤ 2), Uzbek confusion costs, keyboard adjacency (both layouts) — data in `data/orthography/confusions-*.tsv`
+- [x] Ranking with corpus frequency (`data/frequency/`); top 7; missing-space splits
+- [x] Required examples pass in every script (`SuggesterTests`, 28 cases)
+- [x] Likely real-word typo check (rare valid word one confusion from a very frequent word)
+- [x] Benchmarks (`uzimlo-cli bench`): 1.06 M words/s, 8.9 ms per suggestion, 243 MB peak
+- [ ] Cold start of the desktop app (measured in M6/M7)
 
 ## M6 Full application
 - [ ] Editor basics (new/open/save/print/clipboard/undo/redo/find-replace/font)

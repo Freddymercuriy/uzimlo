@@ -14,7 +14,9 @@ src, dst = sys.argv[1], sys.argv[2]
 with open(src, encoding="utf-8") as f, open(dst, "w", encoding="utf-8") as out:
     for line in f:
         line = line.rstrip("\n")
-        if src.endswith(".tsv") and line and not line.startswith("#"):
+        if src.endswith(".tsv") and line and not line.startswith("#") and len(line.split("\t")) == 2:
+            line = "\t".join(conv(x) for x in line.split("\t"))
+        elif src.endswith(".tsv") and line and not line.startswith("#"):
             c = line.split("\t")
             start, length = int(c[2]), int(c[3])
             c[2] = str(len(conv(c[1][:start])))

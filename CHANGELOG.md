@@ -5,6 +5,14 @@ versions: [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added (M4/M5 — lexicon, morphology, suggestions)
+- Stem lexicon (125 k entries with provenance), hand-written closed-class words, discovered names.
+- Morphotactics grammar compiled to one minimal automaton per script; Cyrillic й/ь boundary handling.
+- Suggestions: weighted edit distance over the automaton, Uzbek confusion costs, keyboard
+  neighbours, frequency ranking, missing-space splits; likely real-word typo detection.
+- Evaluation: legal and news clean text, injected errors, 789 real misspellings; `eval-clean`,
+  `eval-errors`, `bench`, `suggest`, `build-data` commands.
+
 ### Added (M3 — orthography engine)
 - Data-driven transliteration engine (`data/orthography/*.tsv`): Cyrillic ↔ Latin 1995 ↔ Latin 2026 with
   context rules (е → ye/e, ц → ts/s, ъ, ь, сҳ → sʼh), case patterns, system and user exceptions

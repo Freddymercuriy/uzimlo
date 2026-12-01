@@ -34,6 +34,7 @@ public static class Program
           uzimlo-cli unknown --script cyr|lat95|lat26 < WORDS
                                             print the words (one per line, optional TAB count) the
                                             lexicon does not accept (data pipeline)
+          uzimlo-cli bench FILE...          checking speed (words/s), load time and memory
           uzimlo-cli stats                  sizes of the loaded data
           uzimlo-cli --version
 
@@ -88,6 +89,7 @@ public static class Program
             "unknown" => Unknown(opts, stdin, stdout, stderr),
             "eval-errors" => EvalErrors(opts, stdout, stderr),
             "suggest" => Suggest(opts, stdout, stderr),
+            "bench" => Bench(opts, stdout, stderr),
             _ => UnknownCommand(args[0], stderr),
         };
     }
@@ -305,6 +307,50 @@ public static class Program
         return new UzImlo.Core.Suggestions.Suggester(data, freq);
     }
 
+    private static int Bench(Options opts, TextWriter stdout, TextWriter stderr)
+    {
+        var inv = System.Globalization.CultureInfo.InvariantCulture;
+        var load = Stopwatch.StartNew();
+        var data = LoadData(stderr);
+        var freq = LoadFrequencies();
+        if (data is null || opts.Files.Count == 0)
+        {
+            stderr.WriteLine("uzimlo-cli: bench needs data and at least one text file.");
+            return 2;
+        }
+
+        var checker = new SpellChecker(data, null, freq);
+        load.Stop();
+        string text = string.Join("\n", opts.Files.Select(f => File.ReadAllText(f, Encoding.UTF8)));
+        int words = Tokenizer.Tokenize(text).Count(t => t.Kind == TokenKind.Word);
+        checker.Check(text); // warm-up (JIT)
+        var sw = Stopwatch.StartNew();
+        int rounds = 0, issues = 0;
+        while (sw.Elapsed.TotalSeconds < 5 || rounds < 3)
+        {
+            issues = checker.Check(text).Count;
+            rounds++;
+        }
+
+        sw.Stop();
+        double wps = words * (double)rounds / sw.Elapsed.TotalSeconds;
+        var suggester = NewSuggester(data);
+        var flagged = checker.Check(text).Where(i => i.Kind == IssueKind.Spelling).Take(300).ToList();
+        var ss = Stopwatch.StartNew();
+        foreach (var i in flagged)
+        {
+            suggester.Suggest(i.Word, i.Script);
+        }
+
+        ss.Stop();
+        using var proc = Process.GetCurrentProcess();
+        stdout.WriteLine(string.Create(inv, $"load (data + frequencies): {load.Elapsed.TotalMilliseconds:F0} ms"));
+        stdout.WriteLine(string.Create(inv, $"check: {words} words × {rounds} rounds in {sw.Elapsed.TotalSeconds:F2} s = {wps:F0} words/s ({issues} issues per round)"));
+        stdout.WriteLine(string.Create(inv, $"suggest: {flagged.Count} flagged words in {ss.Elapsed.TotalMilliseconds:F0} ms = {ss.Elapsed.TotalMilliseconds / Math.Max(1, flagged.Count):F1} ms each"));
+        stdout.WriteLine(string.Create(inv, $"memory: working set {proc.WorkingSet64 / 1048576} MB, peak {proc.PeakWorkingSet64 / 1048576} MB, managed {GC.GetTotalMemory(false) / 1048576} MB"));
+        return 0;
+    }
+
     private static int Suggest(Options opts, TextWriter stdout, TextWriter stderr)
     {
         var data = LoadData(stderr);
@@ -356,6 +402,12 @@ public static class Program
                 }
 
                 string[] c = row.Split('\t');
+                if (c.Length == 2)
+                {
+                    // misspelling TAB correction (eval/real/*.tsv): the word alone is the line.
+                    c = ["0", c[0], "0", c[0].Length.ToString(inv), c[0], c[1], "real"];
+                }
+
                 string line = c[1];
                 int start = int.Parse(c[2], inv), length = int.Parse(c[3], inv);
                 var issues = checker.Check(line, new CheckerOptions { LatinOrthography = latin });

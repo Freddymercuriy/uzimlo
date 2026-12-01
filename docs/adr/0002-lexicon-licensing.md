@@ -26,3 +26,12 @@ leak into the shipped lexicon.
 Coverage may be lower than a GPL-based lexicon would give; the gap is measured and reported. The
 `uzmorph` list has undocumented upstream provenance; this residual risk is recorded in
 `DATA_SOURCES.md`.
+
+## Addendum (2026-12-01, M4): provenance of uzmorph
+
+Measured overlap: 92.2 % of uzmorph's stems occur verbatim in the GPL-3.0 uz-hunspell list and
+95.3 % of uz-hunspell occurs in uzmorph. uzmorph documents no source for its list. Its MIT label may
+therefore not hold. Status: the lexicon stays a separable data component (TSV sources + compiled
+`.dfa` files, loaded at runtime); the decision whether to (a) keep it, (b) ask the uzmorph author for
+provenance, or (c) rebuild from corpus evidence and manual review only, is the owner's. The builder
+keeps per-entry provenance so (c) is a rebuild, not a rewrite.

@@ -6,7 +6,7 @@ Environment setup on a fresh shell: `. scripts/env.sh` (puts the per-user .NET S
 
 ## Current status
 
-- **Milestone:** M4 Lexicon and morphology — next (M0–M3 done)
+- **Milestone:** M6 Full application — next (M0–M5 done; owner decision pending on uzmorph provenance)
 - **Repository:** https://github.com/Freddymercuriy/uzimlo (private) · release v0.1.0 (pre-release)
 - **Blockers:** none
 
@@ -14,14 +14,18 @@ Environment setup on a fresh shell: `. scripts/env.sh` (puts the per-user .NET S
 
 | Metric | Target | Measured | When |
 |---|---|---|---|
-| Tests | all pass | 333 pass (Core 318, CLI 11, App 4) | M3, 2026-12-01 |
-| Core line coverage | ≥ 80 % | 91.6 % (merged over all test projects, generated code excluded) | M3, 2026-12-01 |
-| Transliteration golden pairs, cyr → lat95 | ≥ 99 % | 100.000 % of 208 442 tokens (12 545 types) | M3 |
-| Transliteration golden pairs, lat95 → cyr | ≥ 99 % | 99.94 % of tokens | M3 |
+| False alarms, clean legal text (lex.uz) cyr / lat95 / lat26 | ≤ 2 % | 0.15 % / 0.16 % / 0.16 % (raw flags; include source typos) | M4 |
+| Raw flags, held-out news cyr / lat95 / lat26 | ≤ 2 % | 4.15 % / 2.43 % / 2.42 % (include non-standard spellings such as sentyabr/byudjet, names, Arabic religious phrases) | M4 |
+| Injected errors detected cyr / lat95 / lat26 | ≥ 90 % | 90.9 % / 89.9 % / 89.0 % (misses are real-word errors) | M5 |
+| Correct fix top-5 / top-1 (injected) | ≥ 85 % / ≥ 60 % | cyr 99.4 / 93.8, lat95 99.5 / 96.2, lat26 98.8 / 94.6 % | M5 |
+| Real misspellings (421 cyr, 368 lat): top-5 / top-1 | ≥ 85 % / ≥ 60 % | cyr 100 / 96.7 %, lat95 100 / 96.2 %, lat26 100 / 96.2 % (detection 100 % by construction) | M5 |
+| Transliteration golden pairs cyr → lat95 / lat95 → cyr | ≥ 99 % | 100.000 % / 99.94 % of 208 442 tokens | M3 |
 | Round trip cyr → lat → cyr | ≥ 98 % | 99.61 % of word types | M3 |
-| lat95 ↔ lat26 golden | 100 % (documented differences) | 131/131 | M3 |
-| Golden paragraphs cyr → lat95 | — | 300/300 exact | M3 |
-| Portable zip (win-x64, self-contained) | — | 47 MB | v0.1.0 |
+| lat95 ↔ lat26 golden | 100 % | 131/131 | M3 |
+| Batch checking speed | ≥ 50 000 words/s | 1 057 000 words/s (255 k words, CLI, this machine) | M5 |
+| Memory (all scripts + frequencies) | ≤ 400 MB | 243 MB peak (CLI) | M5 |
+| Tests | all pass | 365 pass (Core 350, CLI 11, App 4) | M5 |
+| Core line coverage | ≥ 80 % | 91.6 % | M3 |
 
 ## Log
 
@@ -166,3 +170,24 @@ Hermes channel: `hermes send --list telegram` shows the home channel; test messa
 > • Kirill → lotin: 100 % toʻgʻri (208 442 ta soʻzdan). Lotin → kirill: 99,94 % (qolgani ь/ц kabi hollar, lugʻat bilan tuzatiladi). Yangi lotin: 131/131.
 > • Internetdan koʻchirilgan matn avtomatik tozalanadi, ortiqcha boʻshliq va apostroflar tuzatiladi.
 > Keyingi bosqich: M4 — lugʻat va morfologiya (eng katta qism).
+
+### 2026-12-01 19:10 UTC — M4 lexicon and morphology done, M5 mostly done
+
+- Lexicon: 125 k entries — `stems.tsv` (108 k from uzmorph MIT, normalised, re-classed, corpus flags
+  k→g/q→gʻ, curated vowel drop, 613 proper nouns by case ratio, 1 922 irregular Cyrillic spellings,
+  104 Cyrillic double spellings), `closed.tsv` (hand-written function words), `discovered-names.tsv`
+  (16 k names admitted by corpus agreement), `discovered-common.tsv` (51 words manually reviewed).
+- Grammar `data/morphology/uzbek.morph` (66 classes) compiled to minimal DFAs: ~130 k states,
+  ~547 k transitions, ~1.4 MB per script; 7–8 s for all three scripts. Generative count is in the
+  hundreds of billions of forms (dominated by verb paradigms with nominalised participles).
+- Data-driven fixes from evaluation: -ki particle, -iy + -si (rule 35.3), participle + -lik,
+  -gunga/-guniga, -dirlar, -ardi/-gandi/-masdi, -inglar, -arlar; abbreviations, suffixes after
+  quotes/numbers; closed-class bug (verb "bor" lost); c/w typo vs foreign word; productive -lash on
+  nouns removed (overgeneration). Discovery pitfalls found and fixed (Russian, English, suffixes,
+  non-standard spellings, case of proper nouns in the misspelling check).
+- Evaluation sets (eval/): legal (lex.uz codes held out since M3), news (0.5 % of uz-crawl held out),
+  injected errors (seeded), 789 real misspellings mined from Telegram/news and corrected by hand.
+  The OCR book sample was dropped as "clean" text (OCR noise, Russian fragments).
+- Suggester (M5): weighted Damerau–Levenshtein DFS over the DFA; costs as data; frequency ranking.
+- ⚠️ Licensing: uzmorph overlaps 92 % with GPL uz-hunspell; escalated to the owner (default: keep the
+  lexicon as a separable data component, flagged; rebuild without uzmorph if the owner prefers).
