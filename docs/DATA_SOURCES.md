@@ -54,8 +54,9 @@ Policy (see [ADR 0002](adr/0002-lexicon-licensing.md)):
 
 | Source | Licence | Version | Use | Status |
 |---|---|---|---|---|
-| Uzbek Wiktionary dump `uzwiktionary-20261101` | CC BY-SA 4.0 (+ GFDL) | 26.8 MB bz2, 119 289 articles | short Uzbek definitions, shipped as a **separate attributed file** (`izoh-wiktionary.tsv`) | planned M6; flagged copyleft component |
-| UzImlo's own analyser | — | — | root, part of speech, suffix breakdown when no definition exists | M6 |
+| Uzbek Wiktionary dump (`uzwiktionary-latest`, 2026-12-01) | CC BY-SA 4.0 (+ GFDL) declared | 26.8 MB bz2, 119 289 articles | — | **rejected (M6)**: the definitions of Uzbek headwords cite `{{OʻTIL}}` and reproduce the wording of *Oʻzbek tilining izohli lugʻati* (e.g. *kitob*: "… hajmi 48 sahifadan kam boʻlmagan bosma … asar"), a copyrighted dictionary; the clean-room rule excludes it whatever the wiki's licence says. The download was deleted. |
+| English Wiktionary, Uzbek entries, via Wiktextract (kaikki.org) | **CC BY-SA 4.0** | extract of 2026-10-30, 4 599 entries | short **English** glosses of Uzbek lemmas: `data/izoh/glosses-en.tsv` (2 852 lemmas present in the UzImlo lexicon; built by `tools/izoh/build_glosses.py`) | **used (M6) as a separate, attributed data file** — copyleft component, flagged; the app works without it |
+| UzImlo's own analyser + `data/morphology/tags.tsv` | original work | — | lemma, part of speech, suffix breakdown with Uzbek/English descriptions of each suffix | used (M6) |
 
 ## Reference product
 

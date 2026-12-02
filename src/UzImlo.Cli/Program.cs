@@ -3,6 +3,8 @@ using System.Text;
 using UzImlo.Core;
 using UzImlo.Core.Checking;
 using UzImlo.Core.Data;
+using UzImlo.Core.Morphology;
+using UzImlo.Core.Orthography;
 using UzImlo.Core.Text;
 
 namespace UzImlo.Cli;
@@ -34,6 +36,7 @@ public static class Program
           uzimlo-cli unknown --script cyr|lat95|lat26 < WORDS
                                             print the words (one per line, optional TAB count) the
                                             lexicon does not accept (data pipeline)
+          uzimlo-cli analyze WORD...        Izoh: lemma, part of speech and suffixes of each word
           uzimlo-cli bench FILE...          checking speed (words/s), load time and memory
           uzimlo-cli stats                  sizes of the loaded data
           uzimlo-cli --version
@@ -90,6 +93,7 @@ public static class Program
             "eval-errors" => EvalErrors(opts, stdout, stderr),
             "suggest" => Suggest(opts, stdout, stderr),
             "bench" => Bench(opts, stdout, stderr),
+            "analyze" => Analyze(opts, stdout, stderr),
             _ => UnknownCommand(args[0], stderr),
         };
     }
@@ -305,6 +309,37 @@ public static class Program
         string? dir = LanguageData.FindDataDirectory();
         var freq = dir is null ? null : UzImlo.Core.Suggestions.FrequencyTable.Load(Path.Combine(dir, "frequency"));
         return new UzImlo.Core.Suggestions.Suggester(data, freq);
+    }
+
+    private static int Analyze(Options opts, TextWriter stdout, TextWriter stderr)
+    {
+        string? dir = LanguageData.FindDataDirectory();
+        var sources = dir is null ? null : DataSources.Find(dir);
+        if (sources is null || opts.Files.Count == 0)
+        {
+            stderr.WriteLine("uzimlo-cli: analyze needs the lexicon sources (data/) and at least one word.");
+            return 2;
+        }
+
+        var sw = Stopwatch.StartNew();
+        var analyzer = new MorphAnalyzer(sources.ReadGrammar(), sources.ReadEntries());
+        var explainer = new WordExplainer(analyzer, new Transliterator(), GlossTable.Load(Path.Combine(dir!, "izoh", "glosses-en.tsv")));
+        stderr.WriteLine($"uzimlo-cli: analyser ready ({analyzer.SurfaceCount} stem surfaces, {sw.ElapsedMilliseconds} ms)");
+        foreach (string word in opts.Files)
+        {
+            var e = explainer.Explain(word, opts.Script);
+            stdout.WriteLine($"{word} [{e.Script.Id()}]" + (e.Readings.Count == 0 ? ": not in the lexicon" : string.Empty));
+            foreach (var r in e.Readings)
+            {
+                stdout.WriteLine($"  {r.Segmented}  — {r.Lemma} ({r.ClassUzbek})" + (r.Gloss is null ? string.Empty : $" “{r.Gloss}”"));
+                foreach (var s in r.Suffixes)
+                {
+                    stdout.WriteLine($"      -{s.Text} {s.Tag}: {s.Uzbek}");
+                }
+            }
+        }
+
+        return 0;
     }
 
     private static int Bench(Options opts, TextWriter stdout, TextWriter stderr)

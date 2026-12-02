@@ -11,5 +11,6 @@
   <!-- Orthography tables are data (ADR 0003), embedded as defaults. -->
   <ItemGroup>
     <EmbeddedResource Include="$(UzImloRoot)data\orthography\*.tsv" LogicalName="UzImlo.Orthography.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="$(UzImloRoot)data\morphology\tags.tsv" LogicalName="UzImlo.Morphology.tags.tsv" />
   </ItemGroup>
 </Project>

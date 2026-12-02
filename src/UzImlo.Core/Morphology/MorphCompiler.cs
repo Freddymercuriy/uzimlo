@@ -5,6 +5,69 @@ using UzImlo.Core.Orthography;
 
 namespace UzImlo.Core.Morphology;
 
+/// <summary>Restriction on the first suffix after a segment (stem alternations, blocked tags).</summary>
+internal readonly record struct FirstRule(bool RequireAlt, bool ForbidAlt, bool RequireVch, bool ForbidVch, char RequireFirst, char ForbidFirst, string Blocked)
+{
+    public static FirstRule None => new(false, false, false, false, '\0', '\0', string.Empty);
+
+    public bool AllowsEnd => !RequireAlt && !RequireVch && RequireFirst == '\0';
+
+    public bool Allows(MorphEdge edge, Allomorph a)
+    {
+        if ((RequireAlt && !a.TriggersAlternation) || (ForbidAlt && a.TriggersAlternation))
+        {
+            return false;
+        }
+
+        if ((RequireVch && !a.TriggersVowelChange) || (ForbidVch && a.TriggersVowelChange))
+        {
+            return false;
+        }
+
+        if ((RequireFirst != '\0' && a.Text[0] != RequireFirst) || (ForbidFirst != '\0' && a.Text[0] == ForbidFirst))
+        {
+            return false;
+        }
+
+        return Blocked.Length == 0 || !Blocked.Contains("," + edge.Tag + ",", StringComparison.Ordinal);
+    }
+}
+
+/// <summary>The `lat95` surface variants of a stem with their first-suffix rules (shared by compiler and analyser).</summary>
+internal static class StemVariants
+{
+    /// <summary>(lat95 surface, rule, kind) — kind: base, kq, drop, vch, gem.</summary>
+    public static List<(string Lat95, FirstRule Rule, string Kind)> Of(LexiconEntry entry)
+    {
+        string lemma = entry.Lemma;
+        string blocked = entry.BlockedTags.Any() ? "," + string.Join(",", entry.BlockedTags) + "," : string.Empty;
+        var baseRule = FirstRule.None with { Blocked = blocked };
+        var result = new List<(string, FirstRule, string)>();
+        string? alt = entry.Has("kq") ? Phonology.AlternateKq(lemma) : entry.Has("drop") ? Phonology.DropLastVowel(lemma) : null;
+        if (alt is not null)
+        {
+            result.Add((alt, baseRule with { RequireAlt = true }, entry.Has("kq") ? "kq" : "drop"));
+            baseRule = baseRule with { ForbidAlt = true };
+        }
+
+        if (entry.Class.StartsWith('V') && Phonology.ChangeFinalVowel(lemma) is { } vch)
+        {
+            result.Add((vch, baseRule with { RequireVch = true, ForbidAlt = false }, "vch"));
+            baseRule = baseRule with { ForbidVch = true };
+        }
+
+        char gem = Phonology.GeminateFinal(lemma);
+        if (gem != '\0')
+        {
+            result.Add((lemma[..^1], baseRule with { RequireFirst = gem, ForbidAlt = false }, "gem"));
+            baseRule = baseRule with { ForbidFirst = gem };
+        }
+
+        result.Add((lemma, baseRule, "base"));
+        return result;
+    }
+}
+
 /// <summary>Statistics of one compilation.</summary>
 public sealed record CompileStats(Script Script, int Entries, int SkippedEntries, int NfaStates, int DfaStates, int MinimalStates, int Transitions, TimeSpan Elapsed);
 
@@ -74,34 +137,6 @@ public sealed class MorphCompiler
         Y,
     }
 
-    /// <summary>Restriction on the first suffix after a segment.</summary>
-    private readonly record struct FirstRule(bool RequireAlt, bool ForbidAlt, bool RequireVch, bool ForbidVch, char RequireFirst, char ForbidFirst, string Blocked)
-    {
-        public static FirstRule None => new(false, false, false, false, '\0', '\0', string.Empty);
-
-        public bool AllowsEnd => !RequireAlt && !RequireVch && RequireFirst == '\0';
-
-        public bool Allows(MorphEdge edge, Allomorph a)
-        {
-            if ((RequireAlt && !a.TriggersAlternation) || (ForbidAlt && a.TriggersAlternation))
-            {
-                return false;
-            }
-
-            if ((RequireVch && !a.TriggersVowelChange) || (ForbidVch && a.TriggersVowelChange))
-            {
-                return false;
-            }
-
-            if ((RequireFirst != '\0' && a.Text[0] != RequireFirst) || (ForbidFirst != '\0' && a.Text[0] == ForbidFirst))
-            {
-                return false;
-            }
-
-            return Blocked.Length == 0 || !Blocked.Contains("," + edge.Tag + ",", StringComparison.Ordinal);
-        }
-    }
-
     private sealed record Variant(string Surface, PhonContext Context, FirstRule Rule, Pending Pending);
 
     private sealed class Job
@@ -151,45 +186,27 @@ public sealed class MorphCompiler
         public List<Variant> Variants(LexiconEntry entry)
         {
             string lemma = entry.Lemma;
-            string blocked = entry.BlockedTags.Any() ? "," + string.Join(",", entry.BlockedTags) + "," : string.Empty;
-            var baseRule = FirstRule.None with { Blocked = blocked };
-            var result = new List<(string Lat95, string? Cyr, FirstRule Rule)>();
             string? cyrBase = _script == Script.Cyrillic
                 ? entry.Cyrillic ?? _c._translit.ConvertWord(lemma, Script.Latin95, Script.Cyrillic)
                 : null;
-
-            // k → g / q → gʻ and vowel drop before '!' suffixes.
-            string? alt = entry.Has("kq") ? Phonology.AlternateKq(lemma) : entry.Has("drop") ? Phonology.DropLastVowel(lemma) : null;
-            if (alt is not null)
+            var result = new List<(string Lat95, string? Cyr, FirstRule Rule)>();
+            foreach (var (lat95, rule, kind) in StemVariants.Of(entry))
             {
-                string? altCyr = cyrBase is null ? null
-                    : (entry.Has("kq") ? Phonology.AlternateKqCyrillic(cyrBase) : Phonology.DropLastVowelCyrillic(cyrBase))
-                      ?? _c._translit.ConvertWord(alt, Script.Latin95, Script.Cyrillic);
-                result.Add((alt, altCyr, baseRule with { RequireAlt = true }));
-                baseRule = baseRule with { ForbidAlt = true };
-            }
-
-            // Verbs: final a → o, i → u before '^' suffixes (ishla → ishlovchi).
-            if (entry.Class.StartsWith('V') && Phonology.ChangeFinalVowel(lemma) is { } vch)
-            {
-                string? vchCyr = cyrBase is null ? null : Phonology.ChangeFinalVowel(cyrBase) ?? _c._translit.ConvertWord(vch, Script.Latin95, Script.Cyrillic);
-                result.Add((vch, vchCyr, baseRule with { RequireVch = true, ForbidAlt = false }));
-                baseRule = baseRule with { ForbidVch = true };
-            }
-
-            // Geminates: metall + lar → metallar (1995 rules, rule 31).
-            char gem = Phonology.GeminateFinal(lemma);
-            if (gem != '\0')
-            {
-                string? gemCyr = cyrBase is not null && Phonology.GeminateFinal(cyrBase) != '\0' ? cyrBase[..^1] : null;
-                if (cyrBase is null || gemCyr is not null)
+                string? cyr = cyrBase is null ? null : kind switch
                 {
-                    result.Add((lemma[..^1], gemCyr, baseRule with { RequireFirst = gem, ForbidAlt = false }));
-                    baseRule = baseRule with { ForbidFirst = gem };
+                    "kq" => Phonology.AlternateKqCyrillic(cyrBase) ?? _c._translit.ConvertWord(lat95, Script.Latin95, Script.Cyrillic),
+                    "drop" => Phonology.DropLastVowelCyrillic(cyrBase) ?? _c._translit.ConvertWord(lat95, Script.Latin95, Script.Cyrillic),
+                    "vch" => Phonology.ChangeFinalVowel(cyrBase) ?? _c._translit.ConvertWord(lat95, Script.Latin95, Script.Cyrillic),
+                    "gem" => Phonology.GeminateFinal(cyrBase) != '\0' ? cyrBase[..^1] : null,
+                    _ => cyrBase,
+                };
+                if (kind == "gem" && cyrBase is not null && cyr is null)
+                {
+                    continue; // Cyrillic spelling has no geminate: no reduced variant
                 }
-            }
 
-            result.Add((lemma, cyrBase, baseRule));
+                result.Add((lat95, cyr, rule));
+            }
 
             var variants = new List<Variant>(result.Count);
             foreach (var (lat95, cyr, rule) in result)

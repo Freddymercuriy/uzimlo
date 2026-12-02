@@ -1,5 +1,6 @@
 using UzImlo.Core.Checking;
 using UzImlo.Core.Data;
+using UzImlo.Core.Morphology;
 
 namespace UzImlo.Core.Tests;
 
@@ -12,7 +13,24 @@ internal static class TestData
     public static string DataDirectory =>
         LanguageData.FindDataDirectory() ?? throw new DirectoryNotFoundException("data/ not found above the test directory");
 
+    private static readonly Lazy<LanguageData> FullData = new(() => LanguageData.Load(DataDirectory));
+
+    private static readonly Lazy<DataSources> SourceData = new(() =>
+        DataSources.Find(DataDirectory) ?? throw new DirectoryNotFoundException("lexicon sources not found"));
+
+    private static readonly Lazy<MorphAnalyzer> AnalyzerData = new(() =>
+        new MorphAnalyzer(SourceData.Value.ReadGrammar(), SourceData.Value.ReadEntries()));
+
     public static LanguageData Mini => MiniData.Value;
+
+    /// <summary>The full compiled data (compiled on first use into the cache).</summary>
+    public static LanguageData Full => FullData.Value;
+
+    /// <summary>Grammar and lexicon sources.</summary>
+    public static DataSources Sources => SourceData.Value;
+
+    /// <summary>The analyser over the full lexicon.</summary>
+    public static MorphAnalyzer Analyzer => AnalyzerData.Value;
 
     public static SpellChecker NewChecker() => new(Mini);
 

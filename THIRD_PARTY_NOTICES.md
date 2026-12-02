@@ -20,6 +20,12 @@ given in the table. Data sources are listed in [docs/DATA_SOURCES.md](docs/DATA_
 | MicroCom.Runtime | 0.11.7 | MIT | © MicroCom contributors — <https://github.com/kekekeks/MicroCom> |
 | Tmds.DBus.Protocol | 0.94.1 | MIT | © Tom Deseyn — <https://github.com/tmds/Tmds.DBus> |
 
+## Data shipped as separate files
+
+| File | Licence | Source |
+|---|---|---|
+| `data/izoh/glosses-en.tsv` (English glosses shown in Izoh) | CC BY-SA 4.0 | English Wiktionary contributors, <https://en.wiktionary.org>, extracted with Wiktextract (<https://kaikki.org/dictionary/Uzbek/>); filtered and shortened for UzImlo. This file is not covered by the UzImlo licence; it may be copied and changed under CC BY-SA 4.0 (<https://creativecommons.org/licenses/by-sa/4.0/>). |
+
 ## Build and test tools (not shipped)
 
 xUnit.net v3 (Apache-2.0), Microsoft.NET.Test.Sdk (MIT), coverlet (MIT), Avalonia.Headless (MIT),

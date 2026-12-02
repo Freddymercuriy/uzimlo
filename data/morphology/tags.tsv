@@ -1,0 +1,121 @@
+# UzImlo — descriptions of word classes and suffixes for Izoh (F-09). Original work for UzImlo.
+# tag	suffix	uzbek (lat95; other scripts are generated)	english
+# "@CLASS" rows describe a stem class. "suffix" is the lat95 suffix text, or * for any text with that tag.
+# Alternated suffix texts (lik → lig, roq → rogʻ, moq → mogʻ) fall back to the unalternated row.
+@N	*	ot	noun
+@NL	*	ot	noun
+@NP	*	atoqli ot	proper noun
+@NPL	*	atoqli otdan yasalgan soʻz	word derived from a proper noun
+@A	*	sifat	adjective
+@ADV	*	ravish	adverb
+@W	*	olmosh yoki yordamchi soʻz	pronoun or function word
+@NUM	*	son	numeral
+@V	*	feʼl	verb
+PL	*	koʻplik qoʻshimchasi	plural
+P1SG	*	egalik qoʻshimchasi, I shaxs birlik (mening)	possessive, 1st person singular (my)
+P2SG	*	egalik qoʻshimchasi, II shaxs birlik (sening)	possessive, 2nd person singular (your)
+P3SG	*	egalik qoʻshimchasi, III shaxs (uning, ularning)	possessive, 3rd person (his, her, its, their)
+P1PL	*	egalik qoʻshimchasi, I shaxs koʻplik (bizning)	possessive, 1st person plural (our)
+P2PL	*	egalik qoʻshimchasi, II shaxs koʻplik (sizning)	possessive, 2nd person plural (your)
+GEN	*	qaratqich kelishigi (kimning? nimaning?)	genitive case
+ACC	*	tushum kelishigi (kimni? nimani?)	accusative case
+DAT	*	joʻnalish kelishigi (kimga? nimaga? qayerga?)	dative case
+LOC	*	oʻrin-payt kelishigi (kimda? nimada? qayerda?)	locative case
+ABL	*	chiqish kelishigi (kimdan? nimadan? qayerdan?)	ablative case
+LIM	*	chegara qoʻshimchasi (qayergacha? qachongacha?)	limitative (up to, until)
+EQU	*	oʻxshatish yoki fikr qoʻshimchasi (-cha)	equative (-cha: in the manner of, according to)
+SIM	*	oʻxshatish qoʻshimchasi (-day, -dek)	similative (like)
+ATTR	*	belgi qoʻshimchasi (-gi: uydagi, bugungi)	attributive -gi (the one in, of)
+NIKI	*	qarashlilik qoʻshimchasi (-niki: kitobniki)	-niki (belonging to)
+PR1SG	*	kesimlik qoʻshimchasi, I shaxs birlik	predicative, 1st person singular (I am)
+PR2SG	*	kesimlik qoʻshimchasi, II shaxs birlik	predicative, 2nd person singular (you are)
+PR1PL	*	kesimlik qoʻshimchasi, I shaxs koʻplik	predicative, 1st person plural (we are)
+PR2PL	*	kesimlik qoʻshimchasi, II shaxs koʻplik	predicative, 2nd person plural (you are)
+PR3	*	kesimlik qoʻshimchasi -dir (tasdiq yoki taxmin)	predicative -dir (assertion or supposition)
+1SG	*	shaxs-son qoʻshimchasi, I shaxs birlik	personal ending, 1st person singular
+2SG	*	shaxs-son qoʻshimchasi, II shaxs birlik	personal ending, 2nd person singular
+3SG	*	shaxs-son qoʻshimchasi, III shaxs birlik	personal ending, 3rd person singular
+1PL	*	shaxs-son qoʻshimchasi, I shaxs koʻplik	personal ending, 1st person plural
+2PL	*	shaxs-son qoʻshimchasi, II shaxs koʻplik	personal ending, 2nd person plural
+3PL	*	koʻplik qoʻshimchasi (shaxs-son)	plural personal ending
+Q	mi	soʻroq yuklamasi	question particle
+Q	mikan	gumon-soʻroq yuklamasi	dubitative question particle
+CONJ	*	-ki yuklamasi	particle -ki
+LIMP	*	ayiruv-chegaralov yuklamasi (-gina: faqat)	restrictive particle -gina (only, just)
+EMPH	*	kuchaytiruv yuklamasi (-oq, -yoq)	emphatic particle -(y)oq
+ADJ	li	sifat yasovchi (-li: biror narsasi bor)	adjective-forming -li (having)
+ADJ	siz	sifat yasovchi (-siz: biror narsasi yoʻq)	adjective-forming -siz (without)
+ABST	lik	ot yoki sifat yasovchi (-lik)	noun- or adjective-forming -lik
+ABST	chilik	ot yasovchi (-chilik)	noun-forming -chilik
+AGNT	*	ot yasovchi (-chi: kasb, mashgʻulot egasi)	agent noun -chi
+DIM	*	kichraytish qoʻshimchasi (-cha)	diminutive -cha
+APPR	lab	ravish yasovchi (-lab: yuzlab, kunlab)	-lab (by the …, in …s)
+APPR	cha	taxminiy miqdor (-tacha: beshtacha)	approximate number (-tacha)
+VERB	*	feʼl yasovchi (-lash, -lashtir)	verb-forming -lash, -lashtir
+CMP	*	qiyosiy daraja (-roq)	comparative -roq
+CNT	*	donalik qoʻshimchasi (-ta: beshta)	counting suffix -ta
+ORD	*	tartib son yasovchi (-nchi, -inchi)	ordinal -(i)nchi
+DIST	*	taqsim son (-tadan: beshtadan)	distributive (-tadan: … each)
+AUX	*	koʻmakchi feʼl -(a)ver (davom yoki ruxsat)	auxiliary -(a)ver (go on, go ahead)
+RECP	*	birgalik nisbati (-sh, -ish)	reciprocal voice
+CAUS	*	orttirma nisbat (-t, -dir, -tir)	causative voice
+PASS	*	majhul nisbat (-l, -il, -n, -in)	passive voice
+REFL	*	oʻzlik nisbati (-n, -in)	reflexive voice
+NEG	*	boʻlishsizlik qoʻshimchasi (-ma)	negation -ma
+PST	*	oʻtgan zamon (-di)	past tense -di
+AOR	*	hozirgi-kelasi zamon (-a, -y)	present-future tense
+PRS	*	hozirgi zamon davom feʼli (-yap, -yotir)	present continuous
+PROG	*	hozirgi zamon davom feʼli (-moqda)	present progressive -moqda
+INT	*	maqsad, niyat (-moqchi)	intention -moqchi
+EVID	*	oʻtgan zamon: natija yoki eshitilganlik (-b, -ib)	evidential past -(i)b
+COND	*	shart mayli (-sa)	conditional -sa
+IMP1SG	*	buyruq-istak mayli, I shaxs birlik (-y, -ay)	imperative, 1st person singular
+IMP1PL	*	buyruq-istak mayli, I shaxs koʻplik (-ylik, -aylik)	imperative, 1st person plural
+IMP2SG	*	buyruq mayli, II shaxs birlik (-gin)	imperative, 2nd person singular
+IMP2PL	*	buyruq mayli, II shaxs koʻplik yoki hurmat (-ng, -ingiz)	imperative, 2nd person plural or polite
+IMP3	*	buyruq-istak mayli, III shaxs (-sin)	imperative, 3rd person -sin
+DESID	*	istak (-gi: borgim keldi)	desiderative -gi
+PTCP	gan	oʻtgan zamon sifatdoshi (-gan)	past participle -gan
+PTCP	kan	oʻtgan zamon sifatdoshi (-gan)	past participle -gan
+PTCP	qan	oʻtgan zamon sifatdoshi (-gan)	past participle -gan
+PTCP	r	hozirgi-kelasi zamon sifatdoshi (-r, -ar)	present-future participle -(a)r
+PTCP	ar	hozirgi-kelasi zamon sifatdoshi (-r, -ar)	present-future participle -(a)r
+PTCP	vchi	hozirgi zamon sifatdoshi (-vchi, -uvchi)	present participle -(u)vchi
+PTCP	uvchi	hozirgi zamon sifatdoshi (-vchi, -uvchi)	present participle -(u)vchi
+PTCP	mas	boʻlishsiz sifatdosh (-mas)	negative participle -mas
+PTCP	mish	oʻtgan zamon sifatdoshi (-mish)	participle -mish
+PTCP	yotgan	hozirgi zamon sifatdoshi (-yotgan)	present participle -(a)yotgan
+PTCP	ayotgan	hozirgi zamon sifatdoshi (-yotgan)	present participle -(a)yotgan
+PTCP	ydigan	kelasi zamon sifatdoshi (-digan)	future participle -(a)digan
+PTCP	adigan	kelasi zamon sifatdoshi (-digan)	future participle -(a)digan
+VN	*	harakat nomi (-sh, -ish, -v, -uv)	verbal noun
+INF	*	harakat nomi (-moq)	infinitive -moq
+INSTR	*	qurol oti yasovchi (-gich)	instrument noun -gich
+CONV	rkan	payt ravishdoshi (-(a)rkan)	converb -(a)rkan (while)
+CONV	arkan	payt ravishdoshi (-(a)rkan)	converb -(a)rkan (while)
+CONV	guncha	payt ravishdoshi (-guncha: …gacha)	converb -guncha (until)
+CONV	kuncha	payt ravishdoshi (-guncha: …gacha)	converb -guncha (until)
+CONV	quncha	payt ravishdoshi (-guncha: …gacha)	converb -guncha (until)
+CONV	gunga	payt ravishdoshi (-gunga)	converb -gunga (until)
+CONV	kunga	payt ravishdoshi (-gunga)	converb -gunga (until)
+CONV	qunga	payt ravishdoshi (-gunga)	converb -gunga (until)
+CONV	guniga	payt ravishdoshi (-guniga)	converb -guniga (until)
+CONV	kuniga	payt ravishdoshi (-guniga)	converb -guniga (until)
+CONV	quniga	payt ravishdoshi (-guniga)	converb -guniga (until)
+CONV	gani	maqsad ravishdoshi (-gani)	purpose converb -gani
+CONV	kani	maqsad ravishdoshi (-gani)	purpose converb -gani
+CONV	qani	maqsad ravishdoshi (-gani)	purpose converb -gani
+CONV	gudek	oʻxshatish ravishdoshi (-gudek)	converb -gudek (so as to)
+CONV	kudek	oʻxshatish ravishdoshi (-gudek)	converb -gudek (so as to)
+CONV	qudek	oʻxshatish ravishdoshi (-gudek)	converb -gudek (so as to)
+CONV	gach	payt ravishdoshi (-gach: …gandan keyin)	converb -gach (after)
+CONV	kach	payt ravishdoshi (-gach: …gandan keyin)	converb -gach (after)
+CONV	qach	payt ravishdoshi (-gach: …gandan keyin)	converb -gach (after)
+CONV	b	ravishdosh (-b, -ib)	converb -(i)b
+CONV	ib	ravishdosh (-b, -ib)	converb -(i)b
+CONV	y	ravishdosh (-a, -y)	converb -a, -y
+CONV	a	ravishdosh (-a, -y)	converb -a, -y
+CONV	cha	holat ravishdoshi (-gancha)	converb -cha (in the state of)
+CONV	dan	ravishdosh (-masdan)	converb -dan (without …ing)
+PLUP	*	uzoq oʻtgan zamon (-gandi)	pluperfect -di
+PSTHAB	*	oʻtgan zamon davomi yoki odat (-ardi, -masdi)	past habitual -di
