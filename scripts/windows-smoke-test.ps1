@@ -64,7 +64,10 @@ foreach ($run in 1..2) {
 }
 
 # 5b. Screenshots of the installed program on the real desktop, light and dark (informational:
-#     they show fonts, title bar and backdrop as Windows draws them; never fail the test)
+#     they show fonts, title bar and backdrop as Windows draws them; a failed capture never fails
+#     the test, but the program must stay running: it starts here with a document and with a
+#     settings file that holds one key only, as after an upgrade or a manual edit)
+$crashed = $null
 try {
     Add-Type -AssemblyName System.Drawing, System.Windows.Forms
     try { Set-DisplayResolution -Width 1920 -Height 1080 -Force | Out-Null } catch { }
@@ -78,6 +81,7 @@ try {
         Set-Content -Path (Join-Path $userData "settings.json") -Value "{ `"theme`": `"$theme`", `"showIzoh`": true }" -Encoding utf8
         $p = Start-Process -FilePath $exe -ArgumentList "`"$sample`"" -PassThru
         Start-Sleep -Seconds 8
+        if ($p.HasExited) { $crashed = "UzImlo.exe exited with $($p.ExitCode) when started with a document and a settings.json holding only the theme ($theme)"; break }
         $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
         $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
         $g = [System.Drawing.Graphics]::FromImage($bmp)
@@ -88,8 +92,9 @@ try {
         $p.WaitForExit(10000) | Out-Null
     }
     if (-not $hadUserData) { Remove-Item $userData -Recurse -Force -ErrorAction SilentlyContinue }
-    Step "screenshots saved to $shots ($($b.Width)x$($b.Height))"
+    if (-not $crashed) { Step "screenshots saved to $shots ($($b.Width)x$($b.Height))" }
 } catch { Write-Warning "screenshots skipped: $_" }
+if ($crashed) { throw $crashed }
 
 # 6. Portable zip
 $zip = Join-Path $dist "UzImlo-$Version-portable-$Rid.zip"

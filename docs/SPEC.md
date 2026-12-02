@@ -35,6 +35,10 @@ The reference product is a standalone Windows editor (public description only, s
 | F-21 | Installer | Per-user Inno Setup installer with uninstaller; portable zip; SHA-256 checksums | release workflow | planned M7 |
 | F-22 | Self-test | `UzImlo.exe --selftest` loads all data, checks known words in every script and exits 0 | `App.Tests/MainWindowTests.Selftest_passes`, CI Windows job | done (M6); installer smoke test M7 |
 | F-23 | Command line | `uzimlo-cli check | suggest | translit | stats` for batch work and benchmarks | `Cli.Tests` | done |
+| F-24 | Themes (v1.1) | Light and dark themes from one token set; follows the OS, manual choice in Settings; WCAG AA contrast | `App.Tests/DesignSystemTests`, `UiOverhaulTests.Theme_*`, `Settings_dialog_*` | done (M8) |
+| F-25 | Command bar and status bar (v1.1) | Icon commands with tooltips and shortcuts, script switch, error badge that opens the list, zoom 50–300 % separate from the font size, compact layout at the minimum window size | `UiOverhaulTests.Command_bar_*`, `Zoom_*`, `Narrow_window_*` | done (M8) |
+| F-26 | Keyboard and accessibility (v1.1) | Every command reachable by keyboard: F6 between panes, error list keys, suggestions at the caret (Ctrl+.); accessible names on icon buttons, editor, lists and fields | `UiOverhaulTests.Status_bar_badge_*`, `Suggestions_menu_*`, `Command_bar_*` | done (M8) |
+| F-27 | Panels (v1.1) | Error list and Izoh resizable, collapsible, state remembered | `UiOverhaulTests.Panels_*` | done (M8) |
 
 ## 2. Language behaviour
 

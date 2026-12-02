@@ -130,7 +130,8 @@
   <Style Selector="Button.segment.active /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource Uz.CardBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource Uz.AccentBrush}" />
-    <Setter Property="BoxShadow" Value="0 1 2 0 #26000000" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Uz.BorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
   </Style>
 
   <!-- Editor page and side panels -->

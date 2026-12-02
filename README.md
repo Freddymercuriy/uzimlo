@@ -4,7 +4,7 @@
 alifbolarida. Windows 10/11 uchun mustaqil dastur: internet kerak emas, administrator huquqi va
 qoʻshimcha komponentlar talab qilinmaydi, hech qanday maʼlumot yuborilmaydi.
 
-![UzImlo oynasi](docs/screenshots/m6-main-window.png)
+![UzImlo oynasi](docs/screenshots/v1.1-main-light.png)
 
 ## Imkoniyatlar
 
@@ -20,14 +20,18 @@ qoʻshimcha komponentlar talab qilinmaydi, hech qanday maʼlumot yuborilmaydi.
 - Veb-sahifadan koʻchirilgan matn avtomatik tozalanadi (Bloknot orqali oʻtkazish shart emas).
 - Fayllar: .txt (UTF-8, UTF-16, Windows-1251), .docx, .rtf ochiladi; .txt va .docx saqlanadi; chop etish.
 - Interfeys tili: lotin, yangi lotin, kirill yoki ingliz.
+- Qulay koʻrinish: tugmalar paneli, alifbo almashtirgich, yorugʻ va qorongʻi mavzu (Windows
+  mavzusiga ergashadi), matn kattaligi, klaviatura bilan toʻliq boshqarish.
+
+![Qorongʻi mavzu](docs/screenshots/v1.1-main-dark.png)
 
 ## Oʻrnatish
 
 [Reliz sahifasidan](../../releases) birini yuklab oling:
 
-- `UzImlo-Setup-1.0.0.exe` — oʻrnatuvchi (faqat joriy foydalanuvchi uchun, administrator huquqi
+- `UzImlo-Setup-1.1.0.exe` — oʻrnatuvchi (faqat joriy foydalanuvchi uchun, administrator huquqi
   soʻralmaydi; Boshlash menyusida yorliq; “Dasturlar” orqali oʻchiriladi);
-- `UzImlo-1.0.0-portable-win-x64.zip` — oʻrnatishsiz versiya: oching va `UzImlo\UzImlo.exe` ni
+- `UzImlo-1.1.0-portable-win-x64.zip` — oʻrnatishsiz versiya: oching va `UzImlo\UzImlo.exe` ni
   ishga tushiring (sozlamalar shu papkadagi `UserData` ichida saqlanadi).
 
 Dastur raqamli imzosiz boʻlgani uchun Windows SmartScreen *“Windows kompyuteringizni himoya qildi”*
@@ -68,7 +72,9 @@ prerequisites, no telemetry.
 Features: underlines while typing, suggestions with replace / replace all / ignore / add to
 dictionary, error list, *Izoh* word analysis (lemma, part of speech, suffixes), one-click
 transliteration between the three scripts with a user exception list, clean-up commands, sanitised
-paste, .txt/.docx/.rtf files, printing, interface in Uzbek (three scripts) or English. Measured
+paste, .txt/.docx/.rtf files, printing, interface in Uzbek (three scripts) or English, light and
+dark themes that follow Windows, command bar, zoom, full keyboard navigation
+([UI design](docs/UI_DESIGN.md)). Measured
 quality: see the table above and [docs/PROGRESS.md](docs/PROGRESS.md).
 
 ## Build from source
@@ -79,8 +85,8 @@ Requirements: .NET SDK 10.0.404 or later 10.0.x (`global.json`). Linux or Window
 dotnet test UzImlo.slnx                      # all tests (UI tests run headless)
 dotnet run --project src/UzImlo.App          # desktop app
 dotnet run --project src/UzImlo.Cli -- check file.txt
-scripts/publish.sh win-x64 1.0.0             # self-contained package + portable zip in artifacts/
-pwsh scripts/windows-smoke-test.ps1 -Version 1.0.0   # Windows: installer + install/uninstall test
+scripts/publish.sh win-x64 1.1.0             # self-contained package + portable zip in artifacts/
+pwsh scripts/windows-smoke-test.ps1 -Version 1.1.0   # Windows: installer + install/uninstall test
 ```
 
 ## Repository
@@ -94,7 +100,7 @@ pwsh scripts/windows-smoke-test.ps1 -Version 1.0.0   # Windows: installer + inst
 | `eval/` | evaluation sets (held-out clean text, injected errors, real misspellings) |
 | `tools/` | build-time data pipeline (Python) |
 | `installer/` | Inno Setup script |
-| `docs/` | [SPEC](docs/SPEC.md), [ARCHITECTURE](docs/ARCHITECTURE.md), [ORTHOGRAPHY](docs/ORTHOGRAPHY.md), [DATA_SOURCES](docs/DATA_SOURCES.md), [ADRs](docs/adr/), [FINAL_REPORT](docs/FINAL_REPORT.md) |
+| `docs/` | [SPEC](docs/SPEC.md), [ARCHITECTURE](docs/ARCHITECTURE.md), [ORTHOGRAPHY](docs/ORTHOGRAPHY.md), [DATA_SOURCES](docs/DATA_SOURCES.md), [UI_DESIGN](docs/UI_DESIGN.md), [ADRs](docs/adr/), [FINAL_REPORT](docs/FINAL_REPORT.md) |
 
 Windows binaries are not code-signed, so SmartScreen may warn on first start ("More info" →
 "Run anyway").

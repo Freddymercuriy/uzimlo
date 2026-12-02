@@ -89,6 +89,15 @@ the token or joining it with its neighbour.
 ## 5. Desktop application
 
 - Avalonia 12 + AvaloniaEdit 12; MVVM with CommunityToolkit.Mvvm; Fluent theme.
+- Design system (v1.1, [UI_DESIGN.md](UI_DESIGN.md)) in `src/UzImlo.App/Styles/`: `Theme.axaml`
+  (colour tokens as theme dictionaries, light and dark), `Icons.axaml` (vector geometry, generated
+  by `tools/icon/make_icons_axaml.py`), `Controls.axaml` (component styles). Views use tokens only;
+  `Controls/Icon.cs` draws icons on their 20 px grid. `App.ApplyTheme` maps the `theme` setting
+  (system / light / dark) to the Avalonia theme variant; the spelling renderer and the editor
+  selection take their colours from the tokens on every theme change.
+- Dialogs are built in code on one frame (`Dialogs.Frame`: heading, body, footer with buttons).
+- Windows 11: the main window asks for the Mica backdrop and keeps the solid chrome colour
+  whenever the system does not grant it (`MainWindow.UpdateBackdrop`).
 - Red wavy underlines are drawn by an `IBackgroundRenderer` from the current issue list (overlay;
   the document is never modified). Edits are debounced (≈250 ms) and checked on a background task
   with cancellation; results are marshalled to the UI thread.

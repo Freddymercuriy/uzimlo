@@ -41,6 +41,8 @@ Resources live in `src/UzImlo.App/Styles/` (`Theme.axaml` tokens, `Icons.axaml` 
 
 ### Colour tokens
 
+Each token is a brush resource named `Uz.<Token>Brush`.
+
 | Token | Light | Dark | Use |
 |---|---|---|---|
 | `Uz.Chrome` | `#F3F4F6` | `#202124` | window, command bar, status bar (transparent over Mica) |
@@ -54,6 +56,7 @@ Resources live in `src/UzImlo.App/Styles/` (`Theme.axaml` tokens, `Icons.axaml` 
 | `Uz.AccentSubtle` | `#E8EEFC` | `#1E2A44` | selected segment, stem chip |
 | `Uz.Error` | `#C42B1C` | `#FF8A80` | error text, error badge |
 | `Uz.ErrorSubtle` | `#FDECEA` | `#3A1F1D` | error badge background |
+| `Uz.AccentFill` | `#1D4ED8` | `#2F6BEA` | primary button background (white text) |
 | `Uz.Success` | `#0F7B3F` | `#6CCB8B` | "no errors" state |
 | `Uz.MarkSpelling` | `#D92D20` | `#FF6B5E` | wavy underline: spelling |
 | `Uz.MarkHomoglyph` | `#8E44AD` | `#C792EA` | wavy underline: mixed-script letters |
@@ -63,7 +66,7 @@ Text pairs meet WCAG AA (≥ 4.5:1), marks and icons ≥ 3:1 (`DesignSystemTests
 
 ### Type, spacing, shape
 
-- UI font: `Segoe UI Variable Text, Segoe UI` (system), fallbacks for Linux test runs. No font is bundled.
+- UI font: the system interface font (Segoe UI on Windows). No font is bundled.
 - Type scale: caption 12 · body 14 · subtitle 16 semibold · title 20 semibold. Editor default
   Segoe UI 16 px, zoom 50–300 % in 10 % steps (zoom no longer changes the saved font size).
 - Spacing on a 4 px grid: 4 · 8 · 12 · 16 · 24. Dialog padding 24, panel padding 12.
@@ -96,8 +99,8 @@ Text pairs meet WCAG AA (≥ 4.5:1), marks and icons ≥ 3:1 (`DesignSystemTests
 
 - **Command bar**: file (new, open, save, print) · undo/redo · check, next error · script switch
   (segmented: the document's script is highlighted, a click converts the text or the selection) ·
-  find · right side: Izoh, error list, settings. Below 760 px the script switch becomes a
-  drop-down and Print hides; labels on "Check" and "Izoh" appear from 1000 px.
+  find · right side: Izoh, error list, settings. Below 800 px the script switch becomes a
+  drop-down and Print hides; labels on "Check" and "Izoh" appear from 1040 px.
 - **Editor**: text column capped at about 44 em and centred, 28 px minimum margin, placeholder in an
   empty document, Ctrl+wheel / Ctrl+plus / Ctrl+minus / Ctrl+0 zoom.
 - **Status bar**: error badge (click opens and focuses the error list), transient message (5 s),
@@ -107,6 +110,8 @@ Text pairs meet WCAG AA (≥ 4.5:1), marks and icons ≥ 3:1 (`DesignSystemTests
   Error list: Up/Down shows the occurrence, Enter moves to the editor, the context-menu key offers
   the same suggestions as in the text. Izoh: the word split into chips (stem + suffixes), dictionary
   form, gloss, one row per suffix.
+- **Find and replace**: the editor's own panel, restyled with the tokens and translated
+  (`SearchPanelLocalizer`).
 - **Suggestions menu**: suggestions first (semibold), then replace all, ignore, add to dictionary,
   Izoh, clipboard; icons; opened by keyboard (Shift+F10, Menu key or Ctrl+.) it appears under the
   word with the first suggestion selected.

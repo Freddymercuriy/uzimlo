@@ -11,64 +11,82 @@ namespace UzImlo.App.Services;
 public sealed record AppSettings
 {
     /// <summary>Interface language: lat95, lat26, cyr or en.</summary>
-    public string UiLanguage { get; init; } = "lat95";
+    public string UiLanguage { get; set; } = "lat95";
 
     /// <summary>Editor font family.</summary>
-    public string FontFamily { get; init; } = "Segoe UI";
+    public string FontFamily { get; set; } = "Segoe UI";
 
     /// <summary>Editor font size in device-independent pixels.</summary>
-    public double FontSize { get; init; } = 16;
+    public double FontSize { get; set; } = 16;
 
     /// <summary>Report non-canonical apostrophes (F-15).</summary>
-    public bool StrictTypography { get; init; }
+    public bool StrictTypography { get; set; }
 
     /// <summary>Skip clearly Russian or English words (F-17).</summary>
-    public bool SkipForeignWords { get; init; } = true;
+    public bool SkipForeignWords { get; set; } = true;
 
     /// <summary>Do not check abbreviations.</summary>
-    public bool IgnoreAbbreviations { get; init; } = true;
+    public bool IgnoreAbbreviations { get; set; } = true;
 
     /// <summary>Flag rare words that are probably typos of frequent ones.</summary>
-    public bool FlagLikelyTypos { get; init; } = true;
+    public bool FlagLikelyTypos { get; set; } = true;
 
     /// <summary>Latin orthography of documents: auto, lat95 or lat26.</summary>
-    public string LatinOrthography { get; init; } = "auto";
+    public string LatinOrthography { get; set; } = "auto";
 
     /// <summary>Colour theme: system (follow the OS), light or dark.</summary>
-    public string Theme { get; init; } = "system";
+    public string Theme { get; set; } = "system";
 
     /// <summary>Editor zoom in percent (50–300); the font size itself is not changed by zooming.</summary>
-    public int ZoomPercent { get; init; } = 100;
+    public int ZoomPercent { get; set; } = 100;
 
     /// <summary>Show the error list panel.</summary>
-    public bool ShowErrorList { get; init; } = true;
+    public bool ShowErrorList { get; set; } = true;
 
     /// <summary>Show the Izoh panel.</summary>
-    public bool ShowIzoh { get; init; }
+    public bool ShowIzoh { get; set; }
 
     /// <summary>Error list collapsed to its header.</summary>
-    public bool ErrorListCollapsed { get; init; }
+    public bool ErrorListCollapsed { get; set; }
 
     /// <summary>Izoh panel collapsed to its header.</summary>
-    public bool IzohCollapsed { get; init; }
+    public bool IzohCollapsed { get; set; }
 
     /// <summary>Width of the side panel (0 = default).</summary>
-    public double SidePanelWidth { get; init; }
+    public double SidePanelWidth { get; set; }
 
     /// <summary>Wrap long lines.</summary>
-    public bool WordWrap { get; init; } = true;
+    public bool WordWrap { get; set; } = true;
 
     /// <summary>Recently opened files, newest first.</summary>
-    public IReadOnlyList<string> RecentFiles { get; init; } = [];
+    public IReadOnlyList<string> RecentFiles { get; set; } = [];
 
     /// <summary>Main window width (0 = default).</summary>
-    public double WindowWidth { get; init; }
+    public double WindowWidth { get; set; }
 
     /// <summary>Main window height (0 = default).</summary>
-    public double WindowHeight { get; init; }
+    public double WindowHeight { get; set; }
 
     /// <summary>Main window maximised.</summary>
-    public bool WindowMaximized { get; init; }
+    public bool WindowMaximized { get; set; }
+
+    /// <summary>
+    /// The same settings with every value in its valid range: a file written by an older version or
+    /// edited by hand may lack keys, hold nulls or hold values the program cannot use.
+    /// </summary>
+    public AppSettings Normalized() => this with
+    {
+        UiLanguage = UiLanguage is "lat95" or "lat26" or "cyr" or "en" ? UiLanguage : "lat95",
+        FontFamily = string.IsNullOrWhiteSpace(FontFamily) ? "Segoe UI" : FontFamily,
+        FontSize = FontSize is >= 8 and <= 72 ? FontSize : 16,
+        LatinOrthography = LatinOrthography is "auto" or "lat95" or "lat26" ? LatinOrthography : "auto",
+        Theme = Theme is "system" or "light" or "dark" ? Theme : "system",
+        ZoomPercent = ZoomPercent is >= 50 and <= 300 ? ZoomPercent : 100,
+        SidePanelWidth = SidePanelWidth is > 0 and < 10_000 ? SidePanelWidth : 0,
+        WindowWidth = WindowWidth is > 0 and < 100_000 ? WindowWidth : 0,
+        WindowHeight = WindowHeight is > 0 and < 100_000 ? WindowHeight : 0,
+        RecentFiles = RecentFiles is null ? [] : [.. RecentFiles.Where(f => !string.IsNullOrWhiteSpace(f)).Take(8)],
+    };
 
     /// <summary>The checker options these settings select.</summary>
     public CheckerOptions ToCheckerOptions() => new()
@@ -158,7 +176,10 @@ public sealed class UserDataStore
 
         try
         {
-            return JsonSerializer.Deserialize(File.ReadAllText(SettingsPath, Encoding.UTF8), SettingsJson.Default.AppSettings) ?? new AppSettings();
+            // Properties have setters (not init) on purpose: the source-generated reader then starts
+            // from new AppSettings() and assigns only the keys present in the file, so a file from an
+            // older version keeps the defaults of settings it does not know.
+            return (JsonSerializer.Deserialize(File.ReadAllText(SettingsPath, Encoding.UTF8), SettingsJson.Default.AppSettings) ?? new AppSettings()).Normalized();
         }
         catch (JsonException)
         {

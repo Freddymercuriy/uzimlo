@@ -17,6 +17,7 @@ given in the table. Data sources are listed in [docs/DATA_SOURCES.md](docs/DATA_
 | HarfBuzzSharp, libHarfBuzzSharp | 8.3.1.3 | MIT | © Microsoft Corporation — <https://github.com/mono/SkiaSharp> |
 | HarfBuzz (inside libHarfBuzzSharp) | — | MIT ("Old MIT") | © HarfBuzz authors — <https://github.com/harfbuzz/harfbuzz> |
 | ANGLE (`av_libglesv2.dll`) | — | BSD-3-Clause | © The ANGLE Project Authors — <https://chromium.googlesource.com/angle/angle> |
+| Fluent UI System Icons (37 icons, embedded as vector geometry in the interface) | 20 px regular | MIT | © 2020 Microsoft Corporation — <https://github.com/microsoft/fluentui-system-icons> |
 | MicroCom.Runtime | 0.11.7 | MIT | © MicroCom contributors — <https://github.com/kekekeks/MicroCom> |
 | Tmds.DBus.Protocol | 0.94.1 | MIT | © Tom Deseyn — <https://github.com/tmds/Tmds.DBus> |
 

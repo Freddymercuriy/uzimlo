@@ -90,14 +90,15 @@ M4 Lexicon & morphology · M5 Suggestions & performance · M6 Full application �
 ## M8 UI overhaul (v1.1.0)
 Brief: `.agent/UI_BRIEF.md`; design: [UI_DESIGN.md](UI_DESIGN.md).
 - [x] Audit: gallery test renders every screen (4 languages, light/dark); critique and plan in `UI_DESIGN.md`
-- [ ] Design system as resources: colour tokens (light/dark), type, spacing, radius, icons; theme follows the OS, switch in Settings
-- [ ] Main window: command bar, editor surface (margins, placeholder, zoom), status bar
-- [ ] Panels: resizable, collapsible, keyboard navigation; Izoh chips
-- [ ] Suggestions menu: restyled, keyboard-friendly
-- [ ] Dialogs: one frame for settings, dictionary, exceptions, about, messages, print
-- [ ] App icon redrawn per size (.ico 16–256) for window, taskbar, installer
-- [ ] Windows 11 Mica with fallback
-- [ ] Strings complete in lat95 / lat26 / cyr / en (checked by UzImlo); find panel localised
-- [ ] Accessibility: automation names, focus, F6, contrast test
-- [ ] Measurements before/after (start-up, memory, typing); Windows screenshot from CI
-- [ ] Docs, screenshots, CHANGELOG; release v1.1.0; Telegram messages
+- [x] Design system as resources: colour tokens (light/dark), type, spacing, radius, icons; theme follows the OS, switch in Settings; contrast test
+- [x] Main window: command bar, script switch, editor surface (margins, placeholder, zoom), status bar
+- [x] Panels: resizable, collapsible, remembered, keyboard navigation; Izoh chips
+- [x] Suggestions menu: icons, opens at the caret from the keyboard; same menu from the error list
+- [x] Dialogs: one frame for settings, dictionary, exceptions, about, messages, print
+- [x] App icon redrawn per size (.ico 16–256) for window, taskbar, installer
+- [x] Windows 11 Mica with solid fallback
+- [x] Strings complete in lat95 / lat26 / cyr / en (checked by UzImlo); find panel translated
+- [x] Accessibility: automation names, focus, F6, contrast test, 200 % render
+- [x] Measurements before/after (start-up, memory, typing); Windows screenshots from CI
+- [x] Docs, screenshots, CHANGELOG, release notes
+- [ ] Release v1.1.0 (tag, release workflow, smoke test, checksums); final Telegram message

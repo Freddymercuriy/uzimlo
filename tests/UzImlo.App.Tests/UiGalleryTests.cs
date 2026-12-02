@@ -63,6 +63,26 @@ public class UiGalleryTests
             Save(popup is null || ReferenceEquals(popup, window) ? window : popup, $"{tag}-3-suggestions.png");
             menu.Close();
 
+            foreach (int index in new[] { 2, 5 })
+            {
+                var top = (MenuItem)window.MainMenu.Items[index]!;
+                top.Open();
+                Dispatcher.UIThread.RunJobs();
+                Save(window, $"{tag}-12-menu-{index}.png");
+                top.Close();
+                window.MainMenu.Close();
+                Dispatcher.UIThread.RunJobs();
+            }
+
+            // 200 % scaling: the same layout rendered at 192 dpi (icons and marks are vector)
+            using (var hiDpi = new RenderTargetBitmap(new PixelSize(2200, 1440), new Vector(192, 192)))
+            {
+                hiDpi.Render(window);
+                string path = Path.Combine(Screenshots.Directory, "gallery", $"{tag}-11-scale-200.png");
+                hiDpi.Save(path, PngBitmapEncoderOptions.Default);
+                Assert.True(new FileInfo(path).Length > 20_000, path);
+            }
+
             window.OpenSearch(replace: true);
             Dispatcher.UIThread.RunJobs();
             Save(window, $"{tag}-9-find.png");

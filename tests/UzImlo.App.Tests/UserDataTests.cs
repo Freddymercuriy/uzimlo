@@ -23,6 +23,58 @@ public class UserDataTests
     }
 
     [Fact]
+    public void A_settings_file_without_some_keys_keeps_the_defaults_for_them()
+    {
+        // settings.json exactly as UzImlo 1.0.0 wrote it: no theme, zoom or panel keys (upgrade to 1.1).
+        var store = new UserDataStore(TestServices.NewUserDirectory());
+        File.WriteAllText(store.SettingsPath, """
+            {
+              "uiLanguage": "cyr",
+              "fontFamily": "Arial",
+              "fontSize": 18,
+              "strictTypography": false,
+              "skipForeignWords": false,
+              "ignoreAbbreviations": true,
+              "flagLikelyTypos": true,
+              "latinOrthography": "auto",
+              "showErrorList": true,
+              "wordWrap": true,
+              "recentFiles": [ "a.txt" ],
+              "windowWidth": 900,
+              "windowHeight": 600,
+              "windowMaximized": false
+            }
+            """);
+        var upgraded = store.LoadSettings();
+        Assert.Equal(new AppSettings { UiLanguage = "cyr", FontFamily = "Arial", FontSize = 18, SkipForeignWords = false, WindowWidth = 900, WindowHeight = 600 } with { RecentFiles = upgraded.RecentFiles }, upgraded);
+        Assert.Equal(("system", 100, false, 0d), (upgraded.Theme, upgraded.ZoomPercent, upgraded.ShowIzoh, upgraded.SidePanelWidth));
+        Assert.Equal(["a.txt"], upgraded.RecentFiles);
+
+        // a hand-written file with one key, and one with nulls and nonsense values
+        File.WriteAllText(store.SettingsPath, "{ \"theme\": \"dark\" }");
+        var partial = store.LoadSettings();
+        Assert.Equal(new AppSettings { Theme = "dark" } with { RecentFiles = partial.RecentFiles }, partial);
+        Assert.Empty(partial.RecentFiles);
+        Assert.True(partial is { FontSize: 16, ZoomPercent: 100, SkipForeignWords: true, ShowErrorList: true, WordWrap: true, UiLanguage: "lat95" });
+
+        File.WriteAllText(store.SettingsPath, "{ \"theme\": null, \"uiLanguage\": null, \"fontFamily\": \"\", \"latinOrthography\": null, \"recentFiles\": null, \"zoomPercent\": 0, \"fontSize\": -3 }");
+        var odd = store.LoadSettings();
+        Assert.Equal(("system", "lat95", "Segoe UI", "auto", 100, 16d), (odd.Theme, odd.UiLanguage, odd.FontFamily, odd.LatinOrthography, odd.ZoomPercent, odd.FontSize));
+        Assert.Empty(odd.RecentFiles);
+    }
+
+    [Avalonia.Headless.XUnit.AvaloniaFact]
+    public void The_window_opens_with_settings_written_by_version_1_0_0()
+    {
+        string dir = TestServices.NewUserDirectory();
+        File.WriteAllText(new UserDataStore(dir).SettingsPath, "{ \"uiLanguage\": \"lat95\", \"fontSize\": 16, \"showErrorList\": true }");
+        var window = TestServices.NewWindow(TestServices.Create(dir));
+        Assert.Equal(100, window.ZoomPercent);
+        Assert.Equal(16, window.Editor.FontSize);
+        Assert.False(window.ViewModel!.ShowIzoh);
+    }
+
+    [Fact]
     public void A_damaged_settings_file_is_kept_aside_and_defaults_are_used()
     {
         var store = new UserDataStore(TestServices.NewUserDirectory());

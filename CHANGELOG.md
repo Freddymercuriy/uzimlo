@@ -5,6 +5,45 @@ versions: [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.1.0] — 2026-12-02
+
+Interface overhaul (M8, [docs/UI_DESIGN.md](docs/UI_DESIGN.md)). The checker, the lexicon and the
+orthography data are unchanged.
+
+### Added
+- Light and dark themes: follow Windows by default, choice in Settings. All colours are design
+  tokens with a light and a dark value; a test checks WCAG AA contrast for every pair.
+- Command bar with icons and tooltips (file, undo/redo, check, next error, script switch, find,
+  panels, settings); narrow windows get a compact layout.
+- Script switch: the document's script is highlighted, one click converts the text or the selection.
+- Status bar: error badge that opens the error list, script menu, word count, position, zoom control.
+- Zoom 50–300 % (Ctrl+plus, Ctrl+minus, Ctrl+0, Ctrl+wheel), separate from the font size setting.
+- Panels: collapsible, resizable, width and state remembered; Izoh shows the word as chips
+  (stem + suffixes) with one row per suffix.
+- Keyboard: F6 moves between editor and panels; error list with Up/Down, Space, Enter, Esc and the
+  suggestions menu; Ctrl+. opens suggestions under the word with the first one selected.
+- Placeholder in an empty document; text column centred and capped at a readable width.
+- Find/replace panel translated into all four interface languages.
+- Windows 11: Mica backdrop behind menu, command bar and status bar (solid colour elsewhere).
+- Accessible names for every icon button, the editor, lists and dialog fields.
+
+### Changed
+- All dialogs (settings, personal dictionary, exceptions, about, print, messages) share one frame;
+  list actions sit under the list, so buttons are never clipped; Delete removes the selected rows.
+- Suggestions menu: icons, shortcuts, same menu from the error list.
+- Application icon redrawn for each size (16–256 px); the window and taskbar use the multi-size
+  .ico; the installer shows it in the wizard.
+- Underline colours adapt to the theme.
+
+### Fixed
+- With a dark Windows theme forced on, v1.0.0 mixed black and white areas (hard-coded colours).
+- `settings.json` without some keys (a file from an older version, or one edited by hand) lost the
+  defaults of the missing settings, and a file without `recentFiles` stopped the program at
+  start. Missing keys now keep their defaults and out-of-range values are replaced; the Windows
+  smoke test starts the installed program with such a file.
+- Status messages ("Saved…", "Converted…") were overwritten by the next check after 250 ms; they
+  now stay for five seconds next to the error badge.
+
 ## [1.0.0] — 2026-12-02
 
 ### Added (M7 — packaging)
