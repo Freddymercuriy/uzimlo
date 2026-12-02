@@ -101,4 +101,4 @@ Brief: `.agent/UI_BRIEF.md`; design: [UI_DESIGN.md](UI_DESIGN.md).
 - [x] Accessibility: automation names, focus, F6, contrast test, 200 % render
 - [x] Measurements before/after (start-up, memory, typing); Windows screenshots from CI (found and fixed: settings file with missing keys)
 - [x] Docs, screenshots, CHANGELOG, release notes
-- [ ] Release v1.1.0 (tag, release workflow, smoke test, checksums); final Telegram message
+- [x] Release v1.1.0 (tag, release workflow, smoke test, checksums); final Telegram message
