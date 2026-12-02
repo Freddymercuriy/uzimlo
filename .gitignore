@@ -38,3 +38,6 @@ eval/raw/
 # OS
 .DS_Store
 Thumbs.db
+
+# Compiled automata (uzimlo-cli build-data --out data/compiled)
+data/compiled/

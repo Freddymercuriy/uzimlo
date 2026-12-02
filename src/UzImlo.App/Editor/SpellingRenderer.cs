@@ -7,8 +7,10 @@ using UzImlo.Core.Checking;
 namespace UzImlo.App.Editor;
 
 /// <summary>
-/// Draws red wavy underlines under misspelled words (F-02). Pure overlay: the document is never
-/// modified. Homoglyph and old-alphabet issues are drawn in other colours.
+/// Draws wavy underlines under issues (F-02): red for spelling, purple for mixed-script letters,
+/// blue for notices (apostrophes, old alphabet). Pure overlay: the document is never modified.
+/// Issues are shifted immediately when the text is edited (an edit inside an issue removes it), so
+/// underlines stay on their words while the next background check is pending.
 /// </summary>
 public sealed class SpellingRenderer : IBackgroundRenderer
 {
@@ -16,7 +18,7 @@ public sealed class SpellingRenderer : IBackgroundRenderer
     private static readonly IPen HomoglyphPen = new Pen(new SolidColorBrush(Color.FromRgb(0x8E, 0x44, 0xAD)), 1.2);
     private static readonly IPen NoticePen = new Pen(new SolidColorBrush(Color.FromRgb(0x1C, 0x71, 0xD8)), 1.2);
 
-    private IReadOnlyList<Issue> _issues = [];
+    private List<Issue> _issues = [];
 
     /// <inheritdoc />
     public KnownLayer Layer => KnownLayer.Selection;
@@ -24,8 +26,44 @@ public sealed class SpellingRenderer : IBackgroundRenderer
     /// <summary>Number of issues currently drawn.</summary>
     public int Count => _issues.Count;
 
-    /// <summary>Replaces the issues to draw (UI thread); call <see cref="TextView.InvalidateLayer"/> afterwards.</summary>
-    public void SetIssues(IReadOnlyList<Issue> issues) => _issues = issues;
+    /// <summary>The issues currently drawn, in document order.</summary>
+    public IReadOnlyList<Issue> Issues => _issues;
+
+    /// <summary>Replaces the issues to draw (UI thread); invalidate the layer afterwards.</summary>
+    public void SetIssues(IReadOnlyList<Issue> issues) => _issues = [.. issues];
+
+    /// <summary>Moves the issues after an edit; drops those the edit touched.</summary>
+    public void OnDocumentChanged(DocumentChangeEventArgs e)
+    {
+        int end = e.Offset + e.RemovalLength;
+        int delta = e.InsertionLength - e.RemovalLength;
+        string inserted = e.RemovalLength == 0 ? e.InsertedText.Text : string.Empty;
+        bool joinsAfter = inserted.Length > 0 && IsWordChar(inserted[0]);
+        bool joinsBefore = inserted.Length > 0 && IsWordChar(inserted[^1]);
+        var kept = new List<Issue>(_issues.Count);
+        foreach (var i in _issues)
+        {
+            // An edit inside a word, or text that joins it (a letter typed at its edge), drops the
+            // underline until the word is checked again; anything else just moves it.
+            if (i.End < e.Offset || (e.RemovalLength == 0 && i.End == e.Offset && !joinsAfter))
+            {
+                kept.Add(i);
+            }
+            else if (i.Start > end || (e.RemovalLength == 0 && i.Start == e.Offset && !joinsBefore))
+            {
+                kept.Add(i with { Start = i.Start + delta });
+            }
+        }
+
+        _issues = kept;
+    }
+
+    /// <summary>The issue covering <paramref name="offset"/> (its end included), if any.</summary>
+    public Issue? IssueAt(int offset)
+    {
+        int i = FirstEndingAtOrAfter(offset);
+        return i < _issues.Count && _issues[i].Start <= offset ? _issues[i] : null;
+    }
 
     /// <inheritdoc />
     public void Draw(TextView textView, DrawingContext drawingContext)
@@ -38,10 +76,15 @@ public sealed class SpellingRenderer : IBackgroundRenderer
         int viewStart = textView.VisualLines[0].FirstDocumentLine.Offset;
         int viewEnd = textView.VisualLines[^1].LastDocumentLine.EndOffset;
         int docLength = textView.Document?.TextLength ?? 0;
-
-        foreach (var issue in _issues)
+        for (int k = FirstEndingAtOrAfter(viewStart); k < _issues.Count; k++)
         {
-            if (issue.End < viewStart || issue.Start > viewEnd || issue.End > docLength)
+            var issue = _issues[k];
+            if (issue.Start > viewEnd)
+            {
+                break;
+            }
+
+            if (issue.End > docLength)
             {
                 continue;
             }
@@ -58,6 +101,28 @@ public sealed class SpellingRenderer : IBackgroundRenderer
                 DrawWave(drawingContext, pen, rect.BottomLeft, rect.Right);
             }
         }
+    }
+
+    private static bool IsWordChar(char c) =>
+        char.IsLetterOrDigit(c) || c is '-' or '\'' or '`' or '\u2018' or '\u2019' or '\u02BB' or '\u02BC';
+
+    private int FirstEndingAtOrAfter(int offset)
+    {
+        int lo = 0, hi = _issues.Count;
+        while (lo < hi)
+        {
+            int mid = (lo + hi) / 2;
+            if (_issues[mid].End < offset)
+            {
+                lo = mid + 1;
+            }
+            else
+            {
+                hi = mid;
+            }
+        }
+
+        return lo;
     }
 
     private static void DrawWave(DrawingContext dc, IPen pen, Point start, double right)

@@ -1,8 +1,14 @@
 <Project>
-  <!-- Copies the runtime data (data/lexicon, data/orthography, …) next to the executable. -->
+  <!--
+    Copies the runtime data next to the executable (and into publish output):
+    lexicon and grammar sources (Izoh analyser, cache key), frequencies, the Izoh glossary
+    (CC BY-SA, separate file) and, when built, the precompiled automata in data/compiled
+    (uzimlo-cli build-data - -out data/compiled; build output, not in git).
+  -->
   <ItemGroup>
-    <None Include="$(UzImloRoot)data\lexicon\mini\*.txt"
-          Link="data\lexicon\mini\%(Filename)%(Extension)"
+    <UzImloData Include="$(UzImloRoot)data\lexicon\*.tsv;$(UzImloRoot)data\lexicon\mini\*.txt;$(UzImloRoot)data\morphology\*;$(UzImloRoot)data\frequency\*.tsv;$(UzImloRoot)data\izoh\*.tsv;$(UzImloRoot)data\compiled\*.dfa" />
+    <None Include="@(UzImloData)"
+          Link="data\$([MSBuild]::MakeRelative('$(UzImloRoot)data\', '%(FullPath)'))"
           CopyToOutputDirectory="PreserveNewest"
           CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>

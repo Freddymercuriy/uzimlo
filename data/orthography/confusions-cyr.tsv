@@ -18,6 +18,12 @@ ins	ь	0.3
 del	ь	0.3
 ins	й	0.6
 del	й	0.6
+# a vowel left out while typing (kitb → kitob); 0.9 = no regression on any eval set, 0.8 hurt real misspellings (M6)
+ins	а	0.9
+ins	о	0.9
+ins	и	0.9
+ins	у	0.9
+ins	е	0.9
 dbl		0.4
 case		0.1
 key		0.6

@@ -1,0 +1,134 @@
+# UzImlo interface strings (F-18). key	Uzbek (lat95)	English
+# lat26 and Cyrillic are generated from the Uzbek column by UzImlo's transliterator; text in `backticks` is never converted.
+# Every Uzbek string must pass UzImlo's own checker in all three scripts (LocalizationTests).
+app.title	`UzImlo` — imlo tekshiruvi	`UzImlo` — spell checker
+app.untitled	Nomsiz	Untitled
+menu.file	_Fayl	_File
+menu.file.new	_Yangi	_New
+menu.file.open	_Ochish…	_Open…
+menu.file.recent	Oxirgi fayllar	Recent files
+menu.file.save	_Saqlash	_Save
+menu.file.saveAs	Boshqa nom bilan saqlash…	Save _as…
+menu.file.print	_Chop etish…	_Print…
+menu.file.exit	_Chiqish	E_xit
+menu.edit	_Tahrir	_Edit
+menu.edit.undo	Bekor qilish	Undo
+menu.edit.redo	Qaytarish	Redo
+menu.edit.cut	Kesib olish	Cut
+menu.edit.copy	Nusxa olish	Copy
+menu.edit.paste	Qoʻyish	Paste
+menu.edit.selectAll	Hammasini belgilash	Select all
+menu.edit.find	Qidirish…	Find…
+menu.edit.replace	Almashtirish…	Replace…
+menu.check	_Imlo	_Spelling
+menu.check.now	Hozir tekshirish	Check now
+menu.check.next	Keyingi xato	Next error
+menu.check.izoh	Soʻz izohi	Explain word
+menu.check.dictionary	Shaxsiy lugʻat…	Personal dictionary…
+menu.script	_Alifbo	S_cript
+menu.script.toCyr	Kirillga oʻgirish	Convert to Cyrillic
+menu.script.toLat95	Lotinga oʻgirish (1995)	Convert to Latin (1995)
+menu.script.toLat26	Yangi lotinga oʻgirish (2026)	Convert to new Latin (2026)
+menu.script.exceptions	Istisnolar roʻyxati…	Exceptions…
+menu.tools	_Xizmat	_Tools
+menu.tools.spaces	Ortiqcha boʻshliqlarni olib tashlash	Remove extra spaces
+menu.tools.apostrophes	Apostroflarni tuzatish	Normalise apostrophes
+menu.tools.homoglyphs	Aralash harflarni tuzatish	Fix mixed-script letters
+menu.tools.settings	Sozlamalar…	Settings…
+menu.view	_Koʻrinish	_View
+menu.view.errorList	Xatolar roʻyxati	Error list
+menu.view.izoh	Izoh paneli	Izoh panel
+menu.view.wordWrap	Qatorlarni koʻchirish	Word wrap
+menu.view.zoomIn	Kattalashtirish	Zoom in
+menu.view.zoomOut	Kichiklashtirish	Zoom out
+menu.help	_Yordam	_Help
+menu.help.about	Dastur haqida	About `UzImlo`
+ctx.noSuggestions	Tavsiya yoʻq	No suggestions
+ctx.replaceAll	Hammasini almashtirish: {0}	Replace all: {0}
+ctx.ignore	Oʻtkazib yuborish	Ignore
+ctx.addToDictionary	Lugʻatga qoʻshish	Add to dictionary
+ctx.fix	Tuzatish: {0}	Fix: {0}
+ctx.izoh	Izoh	Explain
+panel.errors.title	Xatolar	Errors
+panel.errors.empty	Xato topilmadi	No errors found
+panel.close	Yopish	Close
+panel.izoh.title	Izoh	Izoh
+izoh.prompt	Soʻzni belgilang yoki kursorni uning ustiga qoʻying.	Select a word or put the cursor on it.
+izoh.unknown	Bu soʻz lugʻatda yoʻq.	This word is not in the dictionary.
+izoh.lemma	Asosiy shakli	Dictionary form
+izoh.pos	Soʻz turkumi	Part of speech
+izoh.parts	Tuzilishi	Structure
+izoh.gloss	Inglizcha	English
+izoh.glossSource	Inglizcha izohlar: `Wiktionary` (`CC BY-SA 4.0`)	English glosses: `Wiktionary` (`CC BY-SA 4.0`)
+izoh.loading	Yuklanmoqda…	Loading…
+status.ready	Tayyor	Ready
+status.checking	Tekshirilmoqda…	Checking…
+status.errors	Xatolar: {0}	Errors: {0}
+status.noErrors	Xato topilmadi	No errors
+status.words	Soʻzlar: {0}	Words: {0}
+status.script	Alifbo:	Script:
+status.converted	Matn oʻgirildi: {0}	Converted: {0}
+status.fixes	Tuzatishlar soni: {0}	Fixes: {0}
+status.saved	Saqlandi: {0}	Saved: {0}
+status.position	Qator {0}, ustun {1}	Line {0}, column {1}
+script.cyr	Kirill	Cyrillic
+script.lat95	Lotin (1995)	Latin (1995)
+script.lat26	Yangi lotin (2026)	New Latin (2026)
+script.none	—	—
+dlg.ok	Tayyor	OK
+dlg.cancel	Bekor qilish	Cancel
+dlg.save	Saqlash	Save
+dlg.dontSave	Saqlamaslik	Don't save
+dlg.unsaved.title	Saqlanmagan oʻzgarishlar	Unsaved changes
+dlg.unsaved.text	«{0}» hujjatidagi oʻzgarishlar saqlansinmi?	Save the changes to “{0}”?
+dlg.error.title	Xato	Error
+dlg.openFailed	Faylni ochib boʻlmadi: {0}	Could not open the file: {0}
+dlg.saveFailed	Faylni saqlab boʻlmadi: {0}	Could not save the file: {0}
+filter.documents	Barcha hujjatlar	All documents
+filter.txt	Matn fayli	Text file
+filter.docx	`Word` hujjati	`Word` document
+filter.rtf	`RTF` hujjati	`RTF` document
+filter.words	Soʻzlar roʻyxati	Word list
+filter.tsv	Jadval (`TSV`)	Table (`TSV`)
+dict.title	Shaxsiy lugʻat	Personal dictionary
+dict.hint	Atamalar, ismlar va qisqartmalar. Qoʻshilgan soʻz barcha alifbolarda va qoʻshimchali shakllarida ham toʻgʻri hisoblanadi.	Terms, names and abbreviations. An added word is accepted in every script.
+dict.add	Qoʻshish	Add
+dict.remove	Oʻchirish	Remove
+dict.import	Fayldan olish…	Import…
+dict.export	Faylga saqlash…	Export…
+dict.count	Soʻzlar soni: {0}	Words: {0}
+exc.title	Transliteratsiya istisnolari	Transliteration exceptions
+exc.hint	Kirill va lotin yozuvidagi juftliklar. Ular ikki yoʻnalishda ham, qoʻshimchali shakllarga ham qoʻllanadi.	Cyrillic–Latin pairs, applied in both directions and to inflected forms.
+exc.cyr	Kirill	Cyrillic
+exc.lat	Lotin	Latin
+set.title	Sozlamalar	Settings
+set.language	Interfeys tili	Interface language
+lang.lat95	Oʻzbekcha (lotin)	Uzbek (Latin)
+lang.lat26	Oʻzbekcha (yangi lotin)	Uzbek (new Latin)
+lang.cyr	Oʻzbekcha (kirill)	Uzbek (Cyrillic)
+lang.en	`English`	English
+set.font	Shrift	Font
+set.fontSize	Shrift oʻlchami	Font size
+set.wordWrap	Uzun qatorlarni koʻchirish	Wrap long lines
+set.checking	Tekshirish	Checking
+set.strict	Apostroflarni qatʼiy tekshirish	Strict apostrophe typography
+set.skipForeign	Ruscha va inglizcha soʻzlarni tekshirmaslik	Skip Russian and English words
+set.ignoreAbbr	Qisqartmalarni tekshirmaslik	Skip abbreviations
+set.likelyTypos	Ehtimoliy xatolarni belgilash (hol → xol)	Mark probable typos (hol → xol)
+set.latin	Lotin imlosi	Latin orthography
+set.latin.auto	Matndan aniqlash	Detect from the text
+set.latin.lat95	1995-yilgi alifbo	1995 alphabet
+set.latin.lat26	2026-yilgi yangi alifbo	2026 new alphabet
+set.dataFolder	Foydalanuvchi fayllari: {0}	User files: {0}
+about.title	Dastur haqida	About `UzImlo`
+about.text	Oʻzbek tili uchun imlo tekshiruvi: kirill, lotin (1995) va yangi lotin (2026) alifbolari. Dastur internetsiz ishlaydi va hech qanday maʼlumot yubormaydi.	Spell checker for Uzbek in Cyrillic, Latin (1995) and new Latin (2026). Works offline and sends no data.
+about.version	Versiya: {0}	Version: {0}
+about.licences	Uchinchi tomon dasturlari va maʼlumotlari litsenziyalari dastur papkasidagi `THIRD_PARTY_NOTICES.md` faylida.	Third-party licences are in `THIRD_PARTY_NOTICES.md` in the program folder.
+print.title	Chop etish	Print
+print.printer	Printer	Printer
+print.copies	Nusxalar soni	Copies
+print.print	Chop etish	Print
+print.unavailable	Chop etish faqat `Windows` tizimida ishlaydi.	Printing is available on `Windows` only.
+print.noPrinters	Printer topilmadi.	No printer found.
+print.failed	Chop etib boʻlmadi: {0}	Printing failed: {0}
+print.done	Chop etishga yuborildi: {0} bet	Sent to the printer: {0} pages

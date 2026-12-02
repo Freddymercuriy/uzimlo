@@ -27,6 +27,12 @@ ins	y	0.6
 del	y	0.6
 ins	h	0.6
 del	h	0.6
+# a vowel left out while typing (kitb → kitob); 0.9 = no regression on any eval set, 0.8 hurt real misspellings (M6)
+ins	a	0.9
+ins	o	0.9
+ins	i	0.9
+ins	u	0.9
+ins	e	0.9
 dbl		0.4
 case		0.1
 key		0.6

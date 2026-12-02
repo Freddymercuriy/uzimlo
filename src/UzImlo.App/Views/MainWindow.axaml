@@ -2,31 +2,159 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:ae="https://github.com/avaloniaui/avaloniaedit"
         xmlns:vm="using:UzImlo.App.ViewModels"
+        xmlns:loc="using:UzImlo.App.Localization"
         x:Class="UzImlo.App.Views.MainWindow"
         x:DataType="vm:MainViewModel"
-        Title="UzImlo — imlo tekshiruvi"
-        Width="1000" Height="680" MinWidth="560" MinHeight="360">
+        Title="{Binding Title}"
+        Width="1100" Height="720" MinWidth="560" MinHeight="360"
+        WindowStartupLocation="CenterScreen">
+  <Window.Styles>
+    <Style Selector="TextBlock.panelTitle">
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="ListBox#ErrorList ListBoxItem">
+      <Setter Property="Padding" Value="8,3" />
+      <Setter Property="MinHeight" Value="0" />
+    </Style>
+    <Style Selector="Button.close">
+      <Setter Property="Padding" Value="6,0" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="FontSize" Value="14" />
+    </Style>
+  </Window.Styles>
   <DockPanel>
-    <Menu DockPanel.Dock="Top">
-      <MenuItem Header="_Fayl">
-        <MenuItem Header="_Yangi" Click="OnNewClick" InputGesture="Ctrl+N" />
+    <Menu DockPanel.Dock="Top" x:Name="MainMenu">
+      <MenuItem Header="{loc:Tr menu.file}">
+        <MenuItem x:Name="NewItem" Header="{loc:Tr menu.file.new}" InputGesture="Ctrl+N" Click="OnNew" />
+        <MenuItem Header="{loc:Tr menu.file.open}" InputGesture="Ctrl+O" Click="OnOpen" />
+        <MenuItem x:Name="RecentMenu" Header="{loc:Tr menu.file.recent}" />
         <Separator />
-        <MenuItem Header="_Chiqish" Click="OnExitClick" />
+        <MenuItem Header="{loc:Tr menu.file.save}" InputGesture="Ctrl+S" Click="OnSave" />
+        <MenuItem Header="{loc:Tr menu.file.saveAs}" InputGesture="Ctrl+Shift+S" Click="OnSaveAs" />
+        <Separator />
+        <MenuItem Header="{loc:Tr menu.file.print}" InputGesture="Ctrl+P" Click="OnPrint" />
+        <Separator />
+        <MenuItem Header="{loc:Tr menu.file.exit}" Click="OnExit" />
+      </MenuItem>
+      <MenuItem Header="{loc:Tr menu.edit}">
+        <MenuItem Header="{loc:Tr menu.edit.undo}" InputGesture="Ctrl+Z" Click="OnUndo" />
+        <MenuItem Header="{loc:Tr menu.edit.redo}" InputGesture="Ctrl+Y" Click="OnRedo" />
+        <Separator />
+        <MenuItem Header="{loc:Tr menu.edit.cut}" InputGesture="Ctrl+X" Click="OnCut" />
+        <MenuItem Header="{loc:Tr menu.edit.copy}" InputGesture="Ctrl+C" Click="OnCopy" />
+        <MenuItem Header="{loc:Tr menu.edit.paste}" InputGesture="Ctrl+V" Click="OnPaste" />
+        <MenuItem Header="{loc:Tr menu.edit.selectAll}" InputGesture="Ctrl+A" Click="OnSelectAll" />
+        <Separator />
+        <MenuItem Header="{loc:Tr menu.edit.find}" InputGesture="Ctrl+F" Click="OnFind" />
+        <MenuItem Header="{loc:Tr menu.edit.replace}" InputGesture="Ctrl+H" Click="OnReplace" />
+      </MenuItem>
+      <MenuItem Header="{loc:Tr menu.check}">
+        <MenuItem Header="{loc:Tr menu.check.now}" InputGesture="F7" Click="OnCheckNow" />
+        <MenuItem Header="{loc:Tr menu.check.next}" InputGesture="F8" Click="OnNextError" />
+        <MenuItem Header="{loc:Tr menu.check.izoh}" InputGesture="Ctrl+I" Click="OnIzoh" />
+        <Separator />
+        <MenuItem Header="{loc:Tr menu.check.dictionary}" Click="OnDictionary" />
+      </MenuItem>
+      <MenuItem Header="{loc:Tr menu.script}">
+        <MenuItem Header="{loc:Tr menu.script.toCyr}" InputGesture="Ctrl+Shift+K" Click="OnToCyrillic" />
+        <MenuItem Header="{loc:Tr menu.script.toLat95}" InputGesture="Ctrl+Shift+L" Click="OnToLatin95" />
+        <MenuItem Header="{loc:Tr menu.script.toLat26}" InputGesture="Ctrl+Shift+Y" Click="OnToLatin26" />
+        <Separator />
+        <MenuItem Header="{loc:Tr menu.script.exceptions}" Click="OnExceptions" />
+      </MenuItem>
+      <MenuItem Header="{loc:Tr menu.tools}">
+        <MenuItem Header="{loc:Tr menu.tools.spaces}" Click="OnRemoveSpaces" />
+        <MenuItem Header="{loc:Tr menu.tools.apostrophes}" Click="OnNormalizeApostrophes" />
+        <MenuItem Header="{loc:Tr menu.tools.homoglyphs}" Click="OnFixHomoglyphs" />
+        <Separator />
+        <MenuItem Header="{loc:Tr menu.tools.settings}" Click="OnSettings" />
+      </MenuItem>
+      <MenuItem Header="{loc:Tr menu.view}">
+        <MenuItem Header="{loc:Tr menu.view.errorList}" ToggleType="CheckBox" IsChecked="{Binding ShowErrorList}" />
+        <MenuItem Header="{loc:Tr menu.view.izoh}" ToggleType="CheckBox" IsChecked="{Binding ShowIzoh}" />
+        <MenuItem x:Name="WordWrapItem" Header="{loc:Tr menu.view.wordWrap}" ToggleType="CheckBox" Click="OnToggleWordWrap" />
+        <Separator />
+        <MenuItem Header="{loc:Tr menu.view.zoomIn}" InputGesture="Ctrl+OemPlus" Click="OnZoomIn" />
+        <MenuItem Header="{loc:Tr menu.view.zoomOut}" InputGesture="Ctrl+OemMinus" Click="OnZoomOut" />
+      </MenuItem>
+      <MenuItem Header="{loc:Tr menu.help}">
+        <MenuItem Header="{loc:Tr menu.help.about}" Click="OnAbout" />
       </MenuItem>
     </Menu>
+
     <Border DockPanel.Dock="Bottom" Background="#F3F4F6" BorderBrush="#D1D5DB" BorderThickness="0,1,0,0" Padding="10,4">
-      <Grid ColumnDefinitions="*,Auto,Auto">
-        <TextBlock Grid.Column="0" x:Name="StatusText" Text="{Binding Status}" VerticalAlignment="Center" />
-        <TextBlock Grid.Column="1" Text="Alifbo:" Margin="16,0,6,0" Foreground="#6B7280" VerticalAlignment="Center" />
-        <TextBlock Grid.Column="2" x:Name="ScriptText" Text="{Binding ScriptIndicator}" FontWeight="SemiBold" VerticalAlignment="Center" />
+      <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto">
+        <TextBlock Grid.Column="0" x:Name="StatusText" Text="{Binding Status}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+        <TextBlock Grid.Column="1" Text="{Binding WordsText}" Margin="16,0,0,0" Foreground="#4B5563" VerticalAlignment="Center" />
+        <TextBlock Grid.Column="2" Text="{Binding PositionText}" Margin="16,0,0,0" Foreground="#4B5563" VerticalAlignment="Center" />
+        <TextBlock Grid.Column="3" Text="{loc:Tr status.script}" Margin="16,0,6,0" Foreground="#6B7280" VerticalAlignment="Center" />
+        <TextBlock Grid.Column="4" x:Name="ScriptText" Text="{Binding ScriptIndicator}" FontWeight="SemiBold" VerticalAlignment="Center" />
       </Grid>
     </Border>
-    <ae:TextEditor x:Name="Editor"
-                   FontFamily="Segoe UI, Arial, DejaVu Sans, Noto Sans"
-                   FontSize="16"
-                   WordWrap="True"
-                   ShowLineNumbers="False"
-                   Padding="12"
-                   Background="White" />
+
+    <Grid x:Name="BodyGrid" ColumnDefinitions="*,Auto,300">
+      <ae:TextEditor x:Name="Editor" Grid.Column="0"
+                     FontFamily="Segoe UI, Arial, DejaVu Sans, Noto Sans"
+                     FontSize="16"
+                     WordWrap="True"
+                     ShowLineNumbers="False"
+                     Padding="12"
+                     Background="White" />
+      <GridSplitter x:Name="SideSplitter" Grid.Column="1" Width="4" Background="#E5E7EB" ResizeDirection="Columns" IsVisible="{Binding SidePanelVisible}" />
+      <Grid x:Name="SidePanel" Grid.Column="2" RowDefinitions="*,Auto,*" Background="#FAFAFA" IsVisible="{Binding SidePanelVisible}">
+        <DockPanel Grid.Row="0" x:Name="ErrorPanel" IsVisible="{Binding ShowErrorList}" Margin="8,6,8,4">
+          <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,4">
+            <TextBlock Classes="panelTitle" Text="{loc:Tr panel.errors.title}" />
+            <Button Grid.Column="1" Classes="close" Content="×" Click="OnCloseErrorList" ToolTip.Tip="{loc:Tr panel.close}" />
+          </Grid>
+          <TextBlock DockPanel.Dock="Top" Text="{loc:Tr panel.errors.empty}" Foreground="#6B7280" Margin="2,4"
+                     IsVisible="{Binding !ErrorItems.Count}" />
+          <ListBox x:Name="ErrorList" ItemsSource="{Binding ErrorItems}" SelectionMode="Single" Background="Transparent">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:ErrorItem">
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Text="{Binding Word}" Foreground="#B91C1C" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Grid.Column="1" Text="{Binding CountText}" Foreground="#6B7280" Margin="8,0,0,0" />
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </DockPanel>
+        <GridSplitter Grid.Row="1" Height="4" Background="#E5E7EB" ResizeDirection="Rows" IsVisible="{Binding ShowIzoh}" />
+        <DockPanel Grid.Row="2" x:Name="IzohPanel" IsVisible="{Binding ShowIzoh}" Margin="8,6,8,6">
+          <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,4">
+            <TextBlock Classes="panelTitle" Text="{loc:Tr panel.izoh.title}" />
+            <Button Grid.Column="1" Classes="close" Content="×" Click="OnCloseIzoh" ToolTip.Tip="{loc:Tr panel.close}" />
+          </Grid>
+          <TextBlock DockPanel.Dock="Bottom" Text="{loc:Tr izoh.glossSource}" FontSize="11" Foreground="#6B7280" TextWrapping="Wrap"
+                     IsVisible="{Binding IzohHasGloss}" Margin="0,6,0,0" />
+          <ScrollViewer>
+            <StackPanel>
+              <SelectableTextBlock Text="{Binding IzohWord}" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding IzohMessage}" Foreground="#4B5563" TextWrapping="Wrap" Margin="0,4,0,0" />
+              <ItemsControl x:Name="IzohList" ItemsSource="{Binding IzohReadings}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:IzohReading">
+                    <StackPanel Margin="0,8,0,4">
+                      <SelectableTextBlock Text="{Binding Segmented}" FontFamily="Cascadia Mono, Consolas, DejaVu Sans Mono, monospace" Foreground="#1D4ED8" TextWrapping="Wrap" />
+                      <SelectableTextBlock Text="{Binding LemmaLine}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                      <SelectableTextBlock Text="{Binding Gloss}" IsVisible="{Binding HasGloss}" FontStyle="Italic" Foreground="#374151" TextWrapping="Wrap" />
+                      <ItemsControl ItemsSource="{Binding Suffixes}" Margin="8,2,0,0">
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="x:String">
+                            <SelectableTextBlock Text="{Binding}" FontSize="13" Foreground="#4B5563" TextWrapping="Wrap" />
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </StackPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </ScrollViewer>
+        </DockPanel>
+      </Grid>
+    </Grid>
   </DockPanel>
 </Window>

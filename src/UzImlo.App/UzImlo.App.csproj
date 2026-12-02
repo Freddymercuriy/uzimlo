@@ -13,12 +13,14 @@
     <PackageReference Include="Avalonia.Themes.Fluent" />
     <PackageReference Include="Avalonia.AvaloniaEdit" />
     <PackageReference Include="CommunityToolkit.Mvvm" />
+    <PackageReference Include="System.Drawing.Common" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\UzImlo.Core\UzImlo.Core.csproj" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="UzImlo.App.Tests" />
+    <EmbeddedResource Include="Resources\strings.tsv" LogicalName="UzImlo.App.strings.tsv" />
   </ItemGroup>
   <Import Project="..\..\build\Data.targets" />
 </Project>

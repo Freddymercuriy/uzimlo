@@ -19,7 +19,17 @@ public sealed class App : Application
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             var services = AppServices.Create();
-            desktop.MainWindow = new MainWindow { DataContext = new MainViewModel(services) };
+            var window = new MainWindow { DataContext = new MainViewModel(services) };
+            desktop.MainWindow = window;
+            string? file = desktop.Args?.FirstOrDefault(a => !a.StartsWith('-') && File.Exists(a));
+            if (file is not null)
+            {
+                window.Opened += async (_, _) => await window.OpenAsync(file).ConfigureAwait(true);
+            }
+            else
+            {
+                window.Opened += async (_, _) => await window.CheckNowAsync().ConfigureAwait(true);
+            }
         }
 
         base.OnFrameworkInitializationCompleted();
