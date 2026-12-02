@@ -282,3 +282,19 @@ Hermes channel: `hermes send --list telegram` shows the home channel; test messa
   the owner was alerted on Telegram); the machine rebooted at 04:05 UTC while waiting for the release
   workflow — the workflow was unaffected and finished 04:06 UTC.
 - Smoke-test fix: the PowerShell step inherited the CLI's intended exit code 1 (same trap as M2).
+
+#### 2026-12-02T04:29:24Z · notification · delivered via hermes
+
+> ✅ [UzImlo] 7/7 tayyor: UzImlo 1.0.0 chiqdi.
+> https://github.com/Freddymercuriy/uzimlo/releases/tag/v1.0.0
+> • UzImlo-Setup-1.0.0.exe (admin huquqi kerak emas), portable zip, SHA256SUMS.
+> • Windowsda sinaldi: ishga tushish 1,2–1,6 s, xotira ~170 MB, oʻrnatish va oʻchirish toza.
+> • Notoʻgʻri belgilash: qonun matnlarida 0,15 %, yangiliklarda lotin 1,5 %, kirill 2,1 % (maqsad 2 %).
+> • Xatoni topish: kirill 90,9 %, lotin 89,9 %, yangi lotin 89,0 % (maqsad 90 %, lotinda biroz yetmadi). Toʻgʻri tuzatish 1-oʻrinda 94–96 %.
+> • Transliteratsiya 99,98–100 %.
+> Sizning qaroringiz kerak: uzmorph litsenziyasi, dastur litsenziyasi, kod imzosi (pullik).
+> Toʻliq hisobot: docs/FINAL_REPORT.md
+
+#### 2026-12-02T04:29:47Z · notification · delivered via hermes
+
+> MEDIA:/home/pc/projects/uzimlo/docs/screenshots/m6-main-window.png UzImlo 1.0.0 — asosiy oyna
