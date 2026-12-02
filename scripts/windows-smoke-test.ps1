@@ -53,6 +53,7 @@ Get-Content "$work\selftest.txt"
 if ($p.ExitCode -ne 0) { throw "installed UzImlo.exe --selftest exited with $($p.ExitCode)" }
 "Bu kitb yaxshi." | & (Join-Path $dir "uzimlo-cli.exe") check
 if ($LASTEXITCODE -ne 1) { throw "uzimlo-cli check should report one issue (exit 1), got $LASTEXITCODE" }
+$global:LASTEXITCODE = 0  # the expected exit code 1 above must not fail the CI step
 
 # 5. Cold start (window shown + first check), measured twice; informational if no desktop is available
 foreach ($run in 1..2) {
@@ -81,3 +82,4 @@ $left = if (Test-Path $dir) { @(Get-ChildItem -Recurse -File $dir).Count } else 
 if ($left -gt 0) { throw "$left file(s) left in $dir after uninstall" }
 Step "uninstalled cleanly"
 Write-Host "windows smoke test: OK"
+exit 0

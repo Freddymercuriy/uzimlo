@@ -80,9 +80,9 @@ M4 Lexicon & morphology · M5 Suggestions & performance · M6 Full application �
 - [x] UI tests + screenshots
 
 ## M7 Package and release
-- [ ] Self-contained win-x64 publish; portable zip
-- [ ] Inno Setup per-user installer + uninstaller
-- [ ] `release.yml`: publish, installer, SHA256SUMS, GitHub Release
-- [ ] Windows smoke test in CI (silent install, `UzImlo.exe --selftest`)
-- [ ] README (uz + en), user guide (uz, screenshots), CHANGELOG
+- [x] Self-contained win-x64 publish; portable zip
+- [x] Inno Setup per-user installer + uninstaller
+- [x] `release.yml`: publish, installer, SHA256SUMS, GitHub Release
+- [x] Windows smoke test in CI (silent install, `UzImlo.exe --selftest`)
+- [x] README (uz + en), user guide (uz, screenshots), CHANGELOG
 - [ ] `docs/FINAL_REPORT.md`; tag `v1.0.0`; final Telegram message
