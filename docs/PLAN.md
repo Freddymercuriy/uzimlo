@@ -40,7 +40,7 @@ M4 Lexicon & morphology · M5 Suggestions & performance · M6 Full application �
 - [x] Transliteration cyr↔lat95↔lat26 with context rules, case patterns, exceptions (system + user, inflected/derived forms, hyphenated)
 - [x] Clean-up commands as minimal edits: remove extra spaces, normalise apostrophes, fix homoglyphs
 - [x] Golden tests: 12 545 word pairs from lex.uz parallel text, 300 paragraphs, round trip, 131 lat95↔lat26 pairs
-- [ ] (M4) Latin → Cyrillic lexicon hints for the 49 remaining golden types (`ICyrillicSpeller`)
+- [x] (M4) Latin → Cyrillic lexicon hints for the 49 remaining golden types (`LexiconCyrillicSpeller`: 31/49 solved, rest missing from the lexicon)
 
 ## M4 Lexicon and morphology
 - [x] Python env (`.venv`), `tools/` pipeline (`corpus_freq`, `build_lexicon`, `discover_stems`, `build_frequencies`)
