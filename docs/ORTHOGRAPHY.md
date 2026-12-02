@@ -125,6 +125,23 @@ aligned paragraphs, and 131 hand-verified `lat95`–`lat26` pairs.
 | paragraphs `cyr` → `lat95` | 300 / 300 exact |
 | `lat95` ↔ `lat26` | 131 / 131, only documented difference *sʼh → sh* |
 
+#### Lexicon-based Latin → Cyrillic (M5)
+
+`LexiconCyrillicSpeller` (L-07) consults the Cyrillic automaton: when the rule spelling is not a
+dictionary word it searches for the nearest one reachable by orthographic alternations only (с→ц,
+тс→ц, е↔э, а/у/о→я/ю/ё after a consonant, йо→ё …, ъ↔ь, inserted ь; at most 3, words of 4+
+letters); when both spellings are in the lexicon (*факултет / факультет*) the one with ь or ц wins
+only if the Cyrillic corpus uses it more often. Words it cannot place keep the rule spelling.
+
+| `lat95` → `cyr` on the golden set (86 source-error pairs excluded) | Tokens | Types | Pairs marked *lexicon* |
+|---|---|---|---|
+| rules only | 99.93 % | 99.57 % | 0 / 49 |
+| rules + lexicon | **99.98 %** | **99.84 %** | 31 / 49 |
+
+The 18 unsolved *lexicon* pairs are missing from the lexicon in their Cyrillic spelling
+(*принципал, акцепт, рельеф, кабель, цивилизация* — the lexicon has only the rule-derived
+*сивилизация*) or are corpus-preferred variants (*фестивал* 208 × vs *фестиваль* 161 ×).
+
 The aligned text also contains defects of the source itself (excluded from the golden set and
 reported here): Latin *p* typed instead of Cyrillic *р* (*шаpт*, so lex.uz's own Latin shows
 *shapt*), Cyrillic letters inside Latin examples of the 1995 rules, and typos such as *таьминоти*.

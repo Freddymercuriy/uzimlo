@@ -21,7 +21,13 @@ internal static class TestData
     private static readonly Lazy<MorphAnalyzer> AnalyzerData = new(() =>
         new MorphAnalyzer(SourceData.Value.ReadGrammar(), SourceData.Value.ReadEntries()));
 
+    private static readonly Lazy<Suggestions.FrequencyTable?> FrequencyData = new(() =>
+        Suggestions.FrequencyTable.Load(Path.Combine(DataDirectory, "frequency")));
+
     public static LanguageData Mini => MiniData.Value;
+
+    /// <summary>Corpus word frequencies (data/frequency).</summary>
+    public static Suggestions.FrequencyTable? Frequencies => FrequencyData.Value;
 
     /// <summary>The full compiled data (compiled on first use into the cache).</summary>
     public static LanguageData Full => FullData.Value;

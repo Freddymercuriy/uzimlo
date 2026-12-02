@@ -22,9 +22,9 @@ public static class Program
               --format text|tsv             output format (default: text)
           uzimlo-cli suggest [--script cyr|lat95|lat26] WORD...
                                             correction suggestions (best first)
-          uzimlo-cli translit --to cyr|lat95|lat26 [FILE|-]
+          uzimlo-cli translit --to cyr|lat95|lat26 [FILE|-] [--no-lexicon]
                                             convert text to Cyrillic, Latin 1995 or Latin 2026
-          uzimlo-cli eval-translit PAIRS.tsv [--show N] [--dump OUT.tsv]
+          uzimlo-cli eval-translit PAIRS.tsv [--show N] [--dump OUT.tsv] [--no-lexicon]
                                             accuracy on Cyrillic/Latin word pairs (golden set)
           uzimlo-cli build-data [--out DIR] compile grammar + lexicon into data/compiled (or DIR)
           uzimlo-cli eval-clean FILE... [--out DIR]
@@ -187,7 +187,13 @@ public static class Program
         }
 
         string text = ReadInput(opts, stdin);
-        stdout.Write(new UzImlo.Core.Orthography.Transliterator().Convert(text, opts.To));
+        var t = new UzImlo.Core.Orthography.Transliterator();
+        if (opts.To == Script.Cyrillic && !opts.NoLexicon && LoadData(stderr) is { } data)
+        {
+            t.UseLexicon(data.Acceptor(Script.Cyrillic), LoadFrequencies()); // ц, ь, э from the lexicon
+        }
+
+        stdout.Write(t.Convert(text, opts.To));
         return 0;
     }
 
@@ -200,7 +206,15 @@ public static class Program
         }
 
         var t = new UzImlo.Core.Orthography.Transliterator();
+        if (!opts.NoLexicon && LoadData(stderr) is { } lexicon)
+        {
+            t.UseLexicon(lexicon.Acceptor(Script.Cyrillic), LoadFrequencies());
+            stderr.WriteLine("uzimlo-cli: Latin → Cyrillic uses the lexicon (--no-lexicon: rules only)");
+        }
+
         var pairs = new List<(string Cyr, string Lat, int Count)>();
+        var lexiconRows = new List<(string Cyr, string Lat, int Count)>();
+        int sourceErrors = 0;
         foreach (string line in File.ReadLines(opts.File, Encoding.UTF8))
         {
             if (line.Length == 0 || line[0] == '#')
@@ -212,6 +226,18 @@ public static class Program
             if (c.Length < 2)
             {
                 continue;
+            }
+
+            // Golden files mark defects of the source text (Latin p for Cyrillic р …): not scored.
+            if (c.Length > 3 && c[3] == "source-error")
+            {
+                sourceErrors++;
+                continue;
+            }
+
+            if (c.Length > 3 && c[3] == "lexicon")
+            {
+                lexiconRows.Add((c[0], WordNormalizer.Normalize(c[1]), 1));
             }
 
             int count = c.Length > 2 && int.TryParse(c[2], System.Globalization.CultureInfo.InvariantCulture, out int n) ? n : 1;
@@ -226,6 +252,17 @@ public static class Program
             {
                 w.WriteLine($"{cyr}\t{lat}\t{count}\t{t.ConvertWord(cyr, Script.Cyrillic, Script.Latin95)}\t{t.ConvertWord(lat, Script.Latin95, Script.Cyrillic)}");
             }
+        }
+
+        if (sourceErrors > 0)
+        {
+            stdout.WriteLine($"skipped {sourceErrors} pairs marked source-error");
+        }
+
+        if (lexiconRows.Count > 0)
+        {
+            int fixedByLexicon = lexiconRows.Count(r => t.ConvertWord(r.Lat, Script.Latin95, Script.Cyrillic) == r.Cyr);
+            stdout.WriteLine($"pairs marked 'lexicon' (rules alone cannot spell them): {fixedByLexicon}/{lexiconRows.Count} correct lat95 → cyr");
         }
 
         foreach (var (name, from, to) in new[] { ("cyr → lat95", Script.Cyrillic, Script.Latin95), ("lat95 → cyr", Script.Latin95, Script.Cyrillic) })
@@ -323,7 +360,7 @@ public static class Program
 
         var sw = Stopwatch.StartNew();
         var analyzer = new MorphAnalyzer(sources.ReadGrammar(), sources.ReadEntries());
-        var explainer = new WordExplainer(analyzer, new Transliterator(), GlossTable.Load(Path.Combine(dir!, "izoh", "glosses-en.tsv")));
+        var explainer = new WordExplainer(analyzer, new UzImlo.Core.Orthography.Transliterator(), GlossTable.Load(Path.Combine(dir!, "izoh", "glosses-en.tsv")));
         stderr.WriteLine($"uzimlo-cli: analyser ready ({analyzer.SurfaceCount} stem surfaces, {sw.ElapsedMilliseconds} ms)");
         foreach (string word in opts.Files)
         {
@@ -579,6 +616,7 @@ public static class Program
         public Script Script { get; init; }
         public Script To { get; init; }
         public bool Strict { get; init; }
+        public bool NoLexicon { get; init; }
         public string Format { get; init; } = "text";
         public int Show { get; init; } = 20;
         public string? Dump { get; init; }
@@ -596,6 +634,9 @@ public static class Program
                 {
                     case "--strict":
                         o = o with { Strict = true };
+                        break;
+                    case "--no-lexicon":
+                        o = o with { NoLexicon = true };
                         break;
                     case "--out":
                         if (!e.MoveNext())

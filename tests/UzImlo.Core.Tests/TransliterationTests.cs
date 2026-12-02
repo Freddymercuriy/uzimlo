@@ -264,3 +264,38 @@ public class TextTransliterationTests
         Assert.Equal("Bu «Общество» degani", T.Convert("Бу «Общество» дегани", Script.Latin95));
     }
 }
+
+public sealed class LexiconCyrillicSpellerTests
+{
+    private static readonly Lazy<UzImlo.Core.Orthography.Transliterator> WithLexicon = new(() =>
+        new UzImlo.Core.Orthography.Transliterator().UseLexicon(TestData.Full.Acceptor(Script.Cyrillic), TestData.Frequencies));
+
+    [Theory]
+    [InlineData("konferensiya", "конференция")]
+    [InlineData("Konferensiyasining", "Конференциясининг")]
+    [InlineData("yetgan", "етган")]
+    [InlineData("etgan", "этган")]
+    [InlineData("fakultet", "факультет")]
+    [InlineData("kitob", "китоб")]
+    [InlineData("sen-la", "сен-ла")]
+    [InlineData("kitb", "китб")]
+    public void UsesTheLexiconForLatinToCyrillic(string latin, string cyrillic) =>
+        Assert.Equal(cyrillic, WithLexicon.Value.ConvertWord(latin, Script.Latin95, Script.Cyrillic));
+
+    [Fact]
+    public void GoldenPairsWithLexicon()
+    {
+        var rows = TestData.ReadTsv("tests/golden/translit-pairs.tsv").Where(c => c.Length > 3).ToList();
+        var t = WithLexicon.Value;
+        string Cyr(string[] r) => t.ConvertWord(UzImlo.Core.Text.WordNormalizer.Normalize(r[1]), Script.Latin95, Script.Cyrillic);
+        var regressions = rows.Where(r => r[3] == "ok" && Cyr(r) != r[0]).Select(r => $"{r[1]}→{Cyr(r)} (expected {r[0]})").ToList();
+        Assert.True(regressions.Count == 0, string.Join(", ", regressions.Take(20)));
+        var lexicon = rows.Where(r => r[3] == "lexicon").ToList();
+        int solved = lexicon.Count(r => Cyr(r) == r[0]);
+        Assert.True(solved >= 30, $"lexicon pairs solved: {solved}/{lexicon.Count}");
+    }
+
+    [Fact]
+    public void RulesAloneCannotTell() =>
+        Assert.Equal("конференсия", new UzImlo.Core.Orthography.Transliterator().ConvertWord("konferensiya", Script.Latin95, Script.Cyrillic));
+}

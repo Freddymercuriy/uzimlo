@@ -70,6 +70,13 @@ public sealed class Transliterator
     /// <summary>Optional lexicon-based Latin → Cyrillic speller (set once the lexicon is loaded).</summary>
     public ICyrillicSpeller? CyrillicSpeller { get; set; }
 
+    /// <summary>Uses the Cyrillic acceptor for Latin → Cyrillic choices (ц, ь, э …; <see cref="LexiconCyrillicSpeller"/>).</summary>
+    public Transliterator UseLexicon(Automata.Dfa? cyrillic, Suggestions.FrequencyTable? frequencies = null)
+    {
+        CyrillicSpeller = cyrillic is null ? null : new LexiconCyrillicSpeller(cyrillic, _latToCyr, frequencies);
+        return this;
+    }
+
     /// <summary>Converts a single word from <paramref name="from"/> to <paramref name="to"/>.</summary>
     public string ConvertWord(string word, Script from, Script to)
     {
