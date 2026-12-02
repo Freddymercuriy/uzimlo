@@ -34,6 +34,7 @@ MinVersion=10.0
 OutputDir={#OutputDir}
 OutputBaseFilename=UzImlo-Setup-{#AppVersion}
 SetupIconFile=..\src\UzImlo.App\Assets\uzimlo.ico
+WizardSmallImageFile=wizard-small-55.bmp,wizard-small-110.bmp
 UninstallDisplayIcon={app}\UzImlo.exe
 UninstallDisplayName={#AppName} {#AppVersion}
 Compression=lzma2/max

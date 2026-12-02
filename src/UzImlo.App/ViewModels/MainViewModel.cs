@@ -17,7 +17,23 @@ public sealed record ErrorItem(string Word, int Count, IssueKind Kind)
 {
     /// <summary>Count shown in the list.</summary>
     public string CountText => Count > 1 ? "×" + Count : string.Empty;
+
+    /// <summary>True for a word that mixes Cyrillic and Latin letters (purple mark).</summary>
+    public bool IsHomoglyph => Kind == IssueKind.Homoglyph;
+
+    /// <summary>True for a notice such as an apostrophe variant or the old alphabet (blue mark).</summary>
+    public bool IsNotice => Kind is not IssueKind.Spelling and not IssueKind.Homoglyph;
 }
+
+/// <summary>One morph of a word in the Izoh panel.</summary>
+/// <param name="Text">The morph as written.</param>
+/// <param name="IsStem">True for the stem, false for a suffix.</param>
+public sealed record IzohMorph(string Text, bool IsStem);
+
+/// <summary>One suffix of a word in the Izoh panel.</summary>
+/// <param name="Text">The suffix with its hyphen.</param>
+/// <param name="Description">What it means.</param>
+public sealed record IzohSuffix(string Text, string Description);
 
 /// <summary>One reading of a word in the Izoh panel, ready to display.</summary>
 /// <param name="Segmented">The word split into morphs.</param>
@@ -28,6 +44,17 @@ public sealed record IzohReading(string Segmented, string LemmaLine, string? Glo
 {
     /// <summary>True if there is a gloss.</summary>
     public bool HasGloss => Gloss is not null;
+
+    /// <summary>The morphs of <see cref="Segmented"/> as chips: the stem first, then the suffixes.</summary>
+    public IReadOnlyList<IzohMorph> Morphs { get; } =
+        [.. Segmented.Split(" + ", StringSplitOptions.RemoveEmptyEntries).Select((m, i) => new IzohMorph(m, i == 0))];
+
+    /// <summary>The suffix lines split into suffix and description.</summary>
+    public IReadOnlyList<IzohSuffix> SuffixRows { get; } =
+        [.. Suffixes.Select(s => s.Split(" — ", 2)).Select(p => new IzohSuffix(p[0], p.Length > 1 ? p[1] : string.Empty))];
+
+    /// <summary>True if the word has suffixes.</summary>
+    public bool HasSuffixes => Suffixes.Count > 0;
 }
 
 /// <summary>State of the main window: document, check results, panels and status bar.</summary>
@@ -40,6 +67,9 @@ public sealed partial class MainViewModel : ObservableObject
     {
         Services = services;
         _showErrorList = services.Settings.ShowErrorList;
+        _showIzoh = services.Settings.ShowIzoh;
+        _errorListCollapsed = services.Settings.ErrorListCollapsed;
+        _izohCollapsed = services.Settings.IzohCollapsed;
         _l.LanguageChanged += (_, _) =>
         {
             OnPropertyChanged(nameof(Title));
@@ -63,9 +93,49 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty]
     private string _scriptIndicator = "—";
 
-    /// <summary>Status bar message.</summary>
+    /// <summary>Result of the latest check shown on the status bar button ("Errors: 4").</summary>
     [ObservableProperty]
     private string _status = string.Empty;
+
+    /// <summary>Transient status bar message (saved, converted, fixes); cleared by the window after a few seconds.</summary>
+    [ObservableProperty]
+    private string _notice = string.Empty;
+
+    /// <summary>True if the latest check found issues.</summary>
+    [ObservableProperty]
+    private bool _hasErrors;
+
+    /// <summary>Number of issues, shown as a badge on the error list header.</summary>
+    [ObservableProperty]
+    private string _errorCountText = string.Empty;
+
+    /// <summary>True if the document has no text (placeholder shown).</summary>
+    [ObservableProperty]
+    private bool _isDocumentEmpty = true;
+
+    /// <summary>Editor zoom shown in the status bar ("100 %").</summary>
+    [ObservableProperty]
+    private string _zoomText = "100 %";
+
+    /// <summary>The document contains Cyrillic words (script switch).</summary>
+    [ObservableProperty]
+    private bool _hasCyrillic;
+
+    /// <summary>The document contains Latin (1995) words (script switch).</summary>
+    [ObservableProperty]
+    private bool _hasLatin95;
+
+    /// <summary>The document contains new Latin (2026) words (script switch).</summary>
+    [ObservableProperty]
+    private bool _hasLatin26;
+
+    /// <summary>Error list collapsed to its header.</summary>
+    [ObservableProperty]
+    private bool _errorListCollapsed;
+
+    /// <summary>Izoh panel collapsed to its header.</summary>
+    [ObservableProperty]
+    private bool _izohCollapsed;
 
     /// <summary>Word count shown in the status bar.</summary>
     [ObservableProperty]
@@ -140,6 +210,11 @@ public sealed partial class MainViewModel : ObservableObject
             : doc.IsMixed ? (doc.CyrillicWords >= doc.LatinWords ? $"{_l["script.cyr"]} + {latin}" : $"{latin} + {_l["script.cyr"]}")
             : doc.CyrillicWords > 0 ? _l["script.cyr"] : latin;
         Status = result.Issues.Count == 0 ? _l["status.noErrors"] : _l.Format("status.errors", result.Issues.Count);
+        HasErrors = result.Issues.Count > 0;
+        ErrorCountText = result.Issues.Count.ToString(System.Globalization.CultureInfo.CurrentCulture);
+        HasCyrillic = doc.CyrillicWords > 0;
+        HasLatin95 = doc.LatinWords > 0 && doc.Latin != Script.Latin26;
+        HasLatin26 = doc.LatinWords > 0 && doc.Latin == Script.Latin26;
         WordsText = _l.Format("status.words", result.Words);
 
         var items = result.Issues

@@ -14,9 +14,10 @@ namespace UzImlo.App.Editor;
 /// </summary>
 public sealed class SpellingRenderer : IBackgroundRenderer
 {
-    private static readonly IPen SpellingPen = new Pen(new SolidColorBrush(Color.FromRgb(0xE0, 0x1B, 0x24)), 1.2);
-    private static readonly IPen HomoglyphPen = new Pen(new SolidColorBrush(Color.FromRgb(0x8E, 0x44, 0xAD)), 1.2);
-    private static readonly IPen NoticePen = new Pen(new SolidColorBrush(Color.FromRgb(0x1C, 0x71, 0xD8)), 1.2);
+    private const double Thickness = 1.25;
+    private IPen _spellingPen = NewPen(Color.FromRgb(0xD9, 0x2D, 0x20));
+    private IPen _homoglyphPen = NewPen(Color.FromRgb(0x8E, 0x44, 0xAD));
+    private IPen _noticePen = NewPen(Color.FromRgb(0x1C, 0x71, 0xD8));
 
     private List<Issue> _issues = [];
 
@@ -28,6 +29,14 @@ public sealed class SpellingRenderer : IBackgroundRenderer
 
     /// <summary>The issues currently drawn, in document order.</summary>
     public IReadOnlyList<Issue> Issues => _issues;
+
+    /// <summary>Sets the colours of the three kinds of marks (theme change); null keeps the current one.</summary>
+    public void SetColors(IBrush? spelling, IBrush? homoglyph, IBrush? notice)
+    {
+        _spellingPen = spelling is null ? _spellingPen : NewPen(spelling);
+        _homoglyphPen = homoglyph is null ? _homoglyphPen : NewPen(homoglyph);
+        _noticePen = notice is null ? _noticePen : NewPen(notice);
+    }
 
     /// <summary>Replaces the issues to draw (UI thread); invalidate the layer afterwards.</summary>
     public void SetIssues(IReadOnlyList<Issue> issues) => _issues = [.. issues];
@@ -91,9 +100,9 @@ public sealed class SpellingRenderer : IBackgroundRenderer
 
             var pen = issue.Kind switch
             {
-                IssueKind.Spelling => SpellingPen,
-                IssueKind.Homoglyph => HomoglyphPen,
-                _ => NoticePen,
+                IssueKind.Spelling => _spellingPen,
+                IssueKind.Homoglyph => _homoglyphPen,
+                _ => _noticePen,
             };
             var segment = new TextSegment { StartOffset = issue.Start, Length = issue.Length };
             foreach (var rect in BackgroundGeometryBuilder.GetRectsForSegment(textView, segment))
@@ -102,6 +111,10 @@ public sealed class SpellingRenderer : IBackgroundRenderer
             }
         }
     }
+
+    private static Pen NewPen(Color color) => NewPen(new SolidColorBrush(color));
+
+    private static Pen NewPen(IBrush brush) => new(brush, Thickness, lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round);
 
     private static bool IsWordChar(char c) =>
         char.IsLetterOrDigit(c) || c is '-' or '\'' or '`' or '\u2018' or '\u2019' or '\u02BB' or '\u02BC';

@@ -132,3 +132,37 @@ print.unavailable	Chop etish faqat `Windows` tizimida ishlaydi.	Printing is avai
 print.noPrinters	Printer topilmadi.	No printer found.
 print.failed	Chop etib boʻlmadi: {0}	Printing failed: {0}
 print.done	Chop etishga yuborildi: {0} bet	Sent to the printer: {0} pages
+tool.check	Tekshirish	Check
+script.short.cyr	Kirill	Cyrillic
+script.short.lat95	Lotin	Latin
+script.short.lat26	Yangi lotin	New Latin
+script.switch	Alifboni almashtirish	Switch script
+menu.edit.suggest	Tuzatish takliflari	Suggestions
+menu.view.zoomReset	Asl oʻlcham	Actual size
+menu.view.nextPane	Keyingi panelga oʻtish	Go to the next pane
+status.zoom	Kattalik	Zoom
+status.errors.tip	Xatolar roʻyxatini ochish	Open the error list
+panel.collapse	Yigʻish	Collapse
+panel.expand	Yoyish	Expand
+panel.side	Yon panel	Side panel
+editor.name	Matn	Text
+editor.placeholder	Matnni shu yerga yozing yoki qoʻying	Type or paste your text here
+editor.placeholder.hint	Xato soʻzlar yozish paytida belgilanadi. Fayl ochish: `Ctrl+O`	Misspelled words are marked as you type. Open a file: `Ctrl+O`
+set.appearance	Koʻrinish	Appearance
+set.text	Matn	Text
+set.theme	Mavzu	Theme
+theme.system	Tizim mavzusi	Same as system
+theme.light	Yorugʻ	Light
+theme.dark	Qorongʻi	Dark
+dict.word	Yangi soʻz	New word
+dict.empty	Lugʻat hozircha boʻsh	The dictionary is empty
+exc.empty	Istisnolar hozircha yoʻq	No exceptions yet
+search.next	Keyingisi	Find next
+search.previous	Oldingisi	Find previous
+search.matchCase	Katta va kichik harflarni farqlash	Match case
+search.wholeWords	Faqat butun soʻzlar	Match whole words
+search.regex	Muntazam ifoda	Use regular expressions
+search.toggleReplace	Almashtirishni koʻrsatish	Show replace
+search.replaceNext	Almashtirish	Replace
+search.replaceAll	Hammasini almashtirish	Replace all
+search.noMatches	Topilmadi	No matches found

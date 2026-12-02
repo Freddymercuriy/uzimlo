@@ -105,7 +105,7 @@ public partial class LocalizationTests
         return dir?.FullName ?? throw new DirectoryNotFoundException("repository root");
     }
 
-    [GeneratedRegex(@"\{loc:Tr ([a-zA-Z0-9.]+)\}")]
+    [GeneratedRegex(@"\{loc:(?:Tr|Tip) ([a-zA-Z0-9.]+)[,}]")]
     private static partial Regex XamlKey();
 
     [GeneratedRegex(@"(?:_l|L)(?:\[|\.Format\()""([a-zA-Z0-9.]+)""")]

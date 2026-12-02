@@ -13,6 +13,24 @@ public sealed class App : Application
     /// <inheritdoc />
     public override void Initialize() => AvaloniaXamlLoader.Load(this);
 
+    /// <summary>Selects the colour theme: "light", "dark", anything else follows the system.</summary>
+    public static void ApplyTheme(string? theme)
+    {
+        if (Current is { } app)
+        {
+            var variant = theme switch
+            {
+                "light" => Avalonia.Styling.ThemeVariant.Light,
+                "dark" => Avalonia.Styling.ThemeVariant.Dark,
+                _ => Avalonia.Styling.ThemeVariant.Default,
+            };
+            if (app.RequestedThemeVariant != variant)
+            {
+                app.RequestedThemeVariant = variant;
+            }
+        }
+    }
+
     /// <inheritdoc />
     public override void OnFrameworkInitializationCompleted()
     {

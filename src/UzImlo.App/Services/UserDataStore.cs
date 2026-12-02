@@ -34,8 +34,26 @@ public sealed record AppSettings
     /// <summary>Latin orthography of documents: auto, lat95 or lat26.</summary>
     public string LatinOrthography { get; init; } = "auto";
 
+    /// <summary>Colour theme: system (follow the OS), light or dark.</summary>
+    public string Theme { get; init; } = "system";
+
+    /// <summary>Editor zoom in percent (50–300); the font size itself is not changed by zooming.</summary>
+    public int ZoomPercent { get; init; } = 100;
+
     /// <summary>Show the error list panel.</summary>
     public bool ShowErrorList { get; init; } = true;
+
+    /// <summary>Show the Izoh panel.</summary>
+    public bool ShowIzoh { get; init; }
+
+    /// <summary>Error list collapsed to its header.</summary>
+    public bool ErrorListCollapsed { get; init; }
+
+    /// <summary>Izoh panel collapsed to its header.</summary>
+    public bool IzohCollapsed { get; init; }
+
+    /// <summary>Width of the side panel (0 = default).</summary>
+    public double SidePanelWidth { get; init; }
 
     /// <summary>Wrap long lines.</summary>
     public bool WordWrap { get; init; } = true;

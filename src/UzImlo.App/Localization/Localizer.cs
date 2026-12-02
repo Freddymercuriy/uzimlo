@@ -130,6 +130,50 @@ public sealed class Localizer : INotifyPropertyChanged
         _translit.Convert(text, to, new TransliterationOptions { SkipForeignWords = false, FixHomoglyphs = false, SourceLatin = Script.Latin95 });
 }
 
+/// <summary>
+/// XAML: <c>{loc:Tip menu.file.open, Gesture=Ctrl+O}</c> — the interface string as a tooltip or an
+/// accessible name: access-key underscores and the trailing ellipsis are removed and the shortcut,
+/// if given, is appended in brackets. Updated on language change.
+/// </summary>
+public sealed class TipExtension : MarkupExtension
+{
+    /// <summary>Creates the extension.</summary>
+    public TipExtension()
+    {
+    }
+
+    /// <summary>Creates the extension for <paramref name="key"/>.</summary>
+    public TipExtension(string key) => Key = key;
+
+    /// <summary>The string key.</summary>
+    public string Key { get; set; } = string.Empty;
+
+    /// <summary>Keyboard shortcut shown after the text, e.g. <c>Ctrl+O</c>.</summary>
+    public string? Gesture { get; set; }
+
+    /// <summary>Plain label of <paramref name="text"/>: no access-key marker, no trailing ellipsis or colon.</summary>
+    public static string Clean(string text) =>
+        text.Replace("_", string.Empty, StringComparison.Ordinal).TrimEnd('…', ':', ' ');
+
+    /// <summary>Label with the shortcut in brackets.</summary>
+    public static string WithGesture(string text, string? gesture) =>
+        string.IsNullOrEmpty(gesture)
+            ? Clean(text)
+            : $"{Clean(text)} ({gesture.Replace("Plus", "+", StringComparison.Ordinal).Replace("Minus", "−", StringComparison.Ordinal)})";
+
+    /// <inheritdoc />
+    public override object ProvideValue(IServiceProvider serviceProvider) =>
+        new ReflectionBinding($"[{Key}]") { Source = Localizer.Instance, Mode = BindingMode.OneWay, Converter = new TipConverter(Gesture) };
+
+    private sealed class TipConverter(string? gesture) : Avalonia.Data.Converters.IValueConverter
+    {
+        public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+            value is string s ? WithGesture(s, gesture) : value;
+
+        public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => value;
+    }
+}
+
 /// <summary>XAML: <c>{loc:Tr menu.file}</c> — a binding to the interface string, updated on language change.</summary>
 public sealed class TrExtension : MarkupExtension
 {

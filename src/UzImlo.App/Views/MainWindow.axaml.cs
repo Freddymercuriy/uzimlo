@@ -1,9 +1,12 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Controls.Primitives;
 using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
+using Avalonia.Markup.Xaml.MarkupExtensions;
 using Avalonia.Media;
+using Avalonia.Platform;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using AvaloniaEdit.Document;
@@ -25,14 +28,26 @@ namespace UzImlo.App.Views;
 public sealed partial class MainWindow : Window
 {
     private readonly SpellingRenderer _renderer = new();
+    private readonly SearchPanelLocalizer _searchLocalizer = new();
     private readonly DispatcherTimer _debounce;
     private readonly DispatcherTimer _izohDebounce;
     private readonly Localizer _l = Localizer.Instance;
     private CancellationTokenSource? _pending;
     private LoadedDocument? _loaded;
     private int _version;
+    private readonly DispatcherTimer _noticeTimer;
     private bool _closeConfirmed;
     private bool _settingText;
+    private bool _jumpedBySelection;
+    private bool _focusingList;
+    private double _baseFontSize = 16;
+    private double _sideWidth = DefaultSideWidth;
+    private int _zoom = 100;
+
+    private const double DefaultSideWidth = 320;
+    private const double MinSideWidth = 220;
+    private const double MaxSideWidth = 640;
+    private const double MinPageMargin = 28;
 
     /// <summary>Creates the window.</summary>
     public MainWindow()
@@ -51,6 +66,17 @@ public sealed partial class MainWindow : Window
             _ = ExplainAtCaretAsync();
         };
 
+        _noticeTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
+        _noticeTimer.Tick += (_, _) =>
+        {
+            _noticeTimer.Stop();
+            if (ViewModel is { } vm)
+            {
+                vm.Notice = string.Empty;
+            }
+        };
+
+        Icon = LoadIcon();
         Editor.Options.EnableHyperlinks = false;
         Editor.Options.EnableEmailHyperlinks = false;
         Editor.Options.HighlightCurrentLine = false;
@@ -59,9 +85,13 @@ public sealed partial class MainWindow : Window
         Editor.TextChanged += (_, _) =>
         {
             _version++;
-            if (!_settingText && ViewModel is { } vm)
+            if (ViewModel is { } vm)
             {
-                vm.IsModified = true;
+                vm.IsDocumentEmpty = Editor.Document.TextLength == 0;
+                if (!_settingText)
+                {
+                    vm.IsModified = true;
+                }
             }
 
             _debounce.Stop();
@@ -70,11 +100,24 @@ public sealed partial class MainWindow : Window
         Editor.TextArea.Caret.PositionChanged += (_, _) => OnCaretMoved();
         Editor.TextArea.AddHandler(KeyDownEvent, OnTextAreaKeyDown, RoutingStrategies.Tunnel);
         Editor.ContextRequested += OnEditorContextRequested;
+        Editor.AddHandler(PointerWheelChangedEvent, OnEditorWheel, RoutingStrategies.Tunnel);
+        Editor.SizeChanged += (_, _) => UpdateEditorMargins();
+        Editor.Document.UndoStack.PropertyChanged += (_, _) => UpdateUndoButtons();
         ErrorList.SelectionChanged += OnErrorListSelection;
+        ErrorList.Tapped += OnErrorListTapped;
+        ErrorList.AddHandler(KeyDownEvent, OnErrorListKeyDown, RoutingStrategies.Tunnel);
+        ErrorList.ContextRequested += OnErrorListContextRequested;
+        SizeChanged += (_, _) => UpdateResponsiveLayout();
+        ActualThemeVariantChanged += (_, _) => ApplyThemeColors();
+        ApplyThemeColors();
+        UpdateUndoButtons();
+        InitializeBackdrop();
         _l.LanguageChanged += (_, _) =>
         {
             RebuildRecentMenu();
             OnCaretMoved();
+            UpdateSidePanel();
+            _searchLocalizer.Apply(Editor.SearchPanel);
         };
 
         AddKey(Key.N, KeyModifiers.Control, () => _ = NewDocumentAsync());
@@ -94,6 +137,10 @@ public sealed partial class MainWindow : Window
         AddKey(Key.Add, KeyModifiers.Control, () => Zoom(+1));
         AddKey(Key.OemMinus, KeyModifiers.Control, () => Zoom(-1));
         AddKey(Key.Subtract, KeyModifiers.Control, () => Zoom(-1));
+        AddKey(Key.D0, KeyModifiers.Control, () => SetZoom(100));
+        AddKey(Key.NumPad0, KeyModifiers.Control, () => SetZoom(100));
+        AddKey(Key.OemPeriod, KeyModifiers.Control, OpenSuggestionsAtCaret);
+        AddKey(Key.F6, KeyModifiers.None, FocusNextPane);
     }
 
     /// <summary>The view model.</summary>
@@ -104,6 +151,12 @@ public sealed partial class MainWindow : Window
 
     /// <summary>The issues currently underlined (tests).</summary>
     public IReadOnlyList<Issue> UnderlinedIssues => _renderer.Issues;
+
+    /// <summary>Number of find-panel texts translated last time (tests).</summary>
+    public int SearchTextsTranslated => _searchLocalizer.Translated;
+
+    /// <summary>Editor zoom in percent (tests).</summary>
+    public int ZoomPercent => _zoom;
 
     /// <summary>The editor text.</summary>
     public string Text => Editor.Text ?? string.Empty;
@@ -136,7 +189,8 @@ public sealed partial class MainWindow : Window
             vm.Status = _l["status.ready"];
             vm.PropertyChanged += (_, args) =>
             {
-                if (args.PropertyName is nameof(MainViewModel.ShowErrorList) or nameof(MainViewModel.ShowIzoh))
+                if (args.PropertyName is nameof(MainViewModel.ShowErrorList) or nameof(MainViewModel.ShowIzoh)
+                    or nameof(MainViewModel.ErrorListCollapsed) or nameof(MainViewModel.IzohCollapsed))
                 {
                     UpdateSidePanel();
                     if (args.PropertyName == nameof(MainViewModel.ShowIzoh) && vm.ShowIzoh)
@@ -145,8 +199,10 @@ public sealed partial class MainWindow : Window
                     }
                 }
             };
+            vm.IsDocumentEmpty = Editor.Document.TextLength == 0;
             UpdateSidePanel();
             RebuildRecentMenu();
+            UpdateResponsiveLayout();
         }
     }
 
@@ -216,17 +272,167 @@ public sealed partial class MainWindow : Window
         }
     }
 
+    // Error list (F-04). Mouse: every click on a word shows its next occurrence and moves to the
+    // editor. Keyboard: Up/Down show the occurrence and stay in the list, Space shows the next one,
+    // Enter moves to the editor, Esc returns without moving, the menu key offers the suggestions.
     private void OnErrorListSelection(object? sender, SelectionChangedEventArgs e)
     {
-        if (ErrorList.SelectedItem is ErrorItem item && ViewModel?.NextIssue(Editor.SelectionStart + Editor.SelectionLength, item.Word) is { } issue)
+        if (ErrorList.SelectedItem is not ErrorItem item)
         {
-            SelectRange(issue.Start, issue.Length);
+            return;
+        }
+
+        bool keyboard = _focusingList || ErrorList.IsKeyboardFocusWithin;
+        JumpToWord(item.Word, focusEditor: !keyboard);
+        if (keyboard)
+        {
+            _jumpedBySelection = true;
+        }
+        else
+        {
             ErrorList.SelectedItem = null; // a second click jumps to the next occurrence
         }
     }
 
+    private void OnErrorListTapped(object? sender, TappedEventArgs e)
+    {
+        if (_jumpedBySelection)
+        {
+            _jumpedBySelection = false;
+        }
+        else if (ErrorList.SelectedItem is ErrorItem item)
+        {
+            JumpToWord(item.Word, focusEditor: false);
+        }
+
+        Editor.TextArea.Focus();
+    }
+
+    private void OnErrorListKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.KeyModifiers != KeyModifiers.None)
+        {
+            return;
+        }
+
+        switch (e.Key)
+        {
+            case Key.Enter:
+                if (!_jumpedBySelection && ErrorList.SelectedItem is ErrorItem current)
+                {
+                    JumpToWord(current.Word, focusEditor: false);
+                }
+
+                _jumpedBySelection = false;
+                Editor.TextArea.Focus();
+                e.Handled = true;
+                break;
+            case Key.Space when ErrorList.SelectedItem is ErrorItem item:
+                JumpToWord(item.Word, focusEditor: false);
+                _jumpedBySelection = true;
+                e.Handled = true;
+                break;
+            case Key.Escape:
+                Editor.TextArea.Focus();
+                e.Handled = true;
+                break;
+        }
+    }
+
+    private void OnErrorListContextRequested(object? sender, ContextRequestedEventArgs e)
+    {
+        var item = (e.Source as Control)?.DataContext as ErrorItem ?? ErrorList.SelectedItem as ErrorItem;
+        if (item is null || ViewModel is not { } vm)
+        {
+            return;
+        }
+
+        // Prefer the occurrence that is selected in the editor, otherwise the first one.
+        var issue = _renderer.IssueAt(Editor.SelectionStart) is { } selected && selected.Word == item.Word
+            ? selected
+            : vm.NextIssue(0, item.Word);
+        if (issue is { } target)
+        {
+            e.Handled = true;
+            Control anchor = ErrorList.ContainerFromItem(item) ?? ErrorList;
+            var menu = BuildContextMenu(target.Start, clipboard: false);
+            if (!e.TryGetPosition(anchor, out _))
+            {
+                menu.Placement = PlacementMode.Bottom;
+                menu.Opened += (_, _) => SelectFirst(menu);
+            }
+
+            menu.Open(anchor);
+        }
+    }
+
+    private bool JumpToWord(string word, bool focusEditor)
+    {
+        if (ViewModel?.NextIssue(Editor.SelectionStart + Editor.SelectionLength, word) is not { } issue)
+        {
+            return false;
+        }
+
+        SelectRange(issue.Start, issue.Length, focusEditor);
+        return true;
+    }
+
+    /// <summary>Moves keyboard focus to the error list and selects its first word if none is selected.</summary>
+    public void FocusErrorList()
+    {
+        if (ViewModel is not { } vm)
+        {
+            return;
+        }
+
+        vm.ShowErrorList = true;
+        vm.ErrorListCollapsed = false;
+        if (vm.ErrorItems.Count == 0)
+        {
+            return;
+        }
+
+        _focusingList = true;
+        try
+        {
+            if (ErrorList.SelectedIndex < 0)
+            {
+                ErrorList.SelectedIndex = 0;
+            }
+
+            ErrorList.UpdateLayout(); // the rows exist only after a layout pass
+            (ErrorList.ContainerFromIndex(ErrorList.SelectedIndex) ?? ErrorList).Focus(NavigationMethod.Tab);
+        }
+        finally
+        {
+            _focusingList = false;
+        }
+    }
+
+    /// <summary>F6: editor → error list → Izoh → editor (panels that are open and not collapsed).</summary>
+    public void FocusNextPane()
+    {
+        var vm = ViewModel;
+        bool inErrors = ErrorPanel.IsKeyboardFocusWithin;
+        bool inIzoh = IzohPanel.IsKeyboardFocusWithin;
+        bool errors = vm is { ShowErrorList: true, ErrorListCollapsed: false, HasErrors: true };
+        bool izoh = vm is { ShowIzoh: true, IzohCollapsed: false };
+        if (!inErrors && !inIzoh && errors)
+        {
+            FocusErrorList();
+        }
+        else if (!inIzoh && izoh)
+        {
+            IzohScroll.Focus(NavigationMethod.Tab);
+        }
+        else
+        {
+            Editor.TextArea.Focus();
+        }
+    }
+
     /// <summary>Selects a range and scrolls it into view (error list, next error, tests).</summary>
-    public void SelectRange(int start, int length)
+    public void SelectRange(int start, int length, bool focusEditor = true)
     {
         if (start < 0 || start + length > Editor.Document.TextLength)
         {
@@ -236,35 +442,72 @@ public sealed partial class MainWindow : Window
         Editor.Select(start, length);
         var loc = Editor.Document.GetLocation(start);
         Editor.ScrollTo(loc.Line, loc.Column);
-        Editor.TextArea.Focus();
+        if (focusEditor)
+        {
+            Editor.TextArea.Focus();
+        }
     }
 
     // ─────────────────────────── context menu ───────────────────────────
 
     private void OnEditorContextRequested(object? sender, ContextRequestedEventArgs e)
     {
-        int offset = Editor.CaretOffset;
-        if (e.TryGetPosition(Editor, out var point) && Editor.GetPositionFromPoint(point) is { } pos)
+        e.Handled = true;
+        if (!e.TryGetPosition(Editor, out var point))
         {
-            offset = Editor.Document.GetOffset(pos.Location);
+            OpenSuggestionsAtCaret(); // Shift+F10 or the menu key
+            return;
         }
 
-        var menu = BuildContextMenu(offset);
-        e.Handled = true;
+        int offset = Editor.GetPositionFromPoint(point) is { } pos ? Editor.Document.GetOffset(pos.Location) : Editor.CaretOffset;
+        BuildContextMenu(offset).Open(Editor);
+    }
+
+    /// <summary>
+    /// Opens the suggestions menu under the word at the caret with its first item selected
+    /// (Ctrl+., Shift+F10, menu key), so a correction needs only Enter.
+    /// </summary>
+    public void OpenSuggestionsAtCaret()
+    {
+        var menu = BuildContextMenu(Editor.CaretOffset);
+        var view = Editor.TextArea.TextView;
+        var caret = Editor.TextArea.Caret.CalculateCaretRectangle();
+        var origin = view.TranslatePoint(new Point(caret.X - view.ScrollOffset.X, caret.Y - view.ScrollOffset.Y), Editor) ?? default;
+        menu.Placement = PlacementMode.AnchorAndGravity;
+        menu.PlacementRect = new Rect(origin, new Size(Math.Max(1, caret.Width), Math.Max(1, caret.Height)));
+        menu.PlacementAnchor = Avalonia.Controls.Primitives.PopupPositioning.PopupAnchor.BottomLeft;
+        menu.PlacementGravity = Avalonia.Controls.Primitives.PopupPositioning.PopupGravity.BottomRight;
+        menu.Opened += (_, _) => SelectFirst(menu);
+        LastContextMenu = menu;
         menu.Open(Editor);
     }
 
-    /// <summary>Builds the context menu for <paramref name="offset"/> (F-03); public for tests.</summary>
-    public ContextMenu BuildContextMenu(int offset)
+    /// <summary>The menu opened last by <see cref="OpenSuggestionsAtCaret"/> (tests).</summary>
+    public ContextMenu? LastContextMenu { get; private set; }
+
+    private static void SelectFirst(ContextMenu menu)
     {
-        var menu = new ContextMenu();
+        if (menu.Items.OfType<MenuItem>().FirstOrDefault(i => i.IsEffectivelyEnabled) is { } first)
+        {
+            first.IsSelected = true;
+            first.Focus(NavigationMethod.Directional);
+        }
+    }
+
+    /// <summary>
+    /// Builds the context menu for <paramref name="offset"/> (F-03); public for tests. Without
+    /// <paramref name="clipboard"/> the cut/copy/paste items are left out (error list).
+    /// </summary>
+    public ContextMenu BuildContextMenu(int offset, bool clipboard = true)
+    {
+        var menu = new ContextMenu { MinWidth = 220 };
         var vm = ViewModel;
         if (vm is not null && _renderer.IssueAt(offset) is { } issue)
         {
             var suggestions = vm.Suggest(issue);
             if (issue.Kind != IssueKind.Spelling && issue.Fix is { } fix)
             {
-                menu.Items.Add(Item(_l.Format("ctx.fix", fix), () => ReplaceIssue(issue, fix), bold: true));
+                menu.Items.Add(Item(_l.Format("ctx.fix", fix), () => ReplaceIssue(issue, fix), bold: true, icon: "Icon.Check"));
             }
             else if (suggestions.Count == 0)
             {
@@ -277,7 +520,7 @@ public sealed partial class MainWindow : Window
                     menu.Items.Add(Item(s, () => ReplaceIssue(issue, s), bold: true));
                 }
 
-                var all = new MenuItem { Header = _l.Format("ctx.replaceAll", string.Empty).TrimEnd(' ', ':') };
+                var all = new MenuItem { Header = _l.Format("ctx.replaceAll", string.Empty).TrimEnd(' ', ':'), Icon = IconOf("Icon.ReplaceAll") };
                 foreach (string s in suggestions)
                 {
                     all.Items.Add(Item(s, () => ReplaceAll(issue.Word, s)));
@@ -287,10 +530,10 @@ public sealed partial class MainWindow : Window
             }
 
             menu.Items.Add(new Separator());
-            menu.Items.Add(Item(_l["ctx.ignore"], () => IgnoreWord(issue.Word)));
+            menu.Items.Add(Item(_l["ctx.ignore"], () => IgnoreWord(issue.Word), icon: "Icon.Ignore"));
             if (issue.Kind == IssueKind.Spelling)
             {
-                menu.Items.Add(Item(_l["ctx.addToDictionary"], () => AddToDictionary(issue.Word)));
+                menu.Items.Add(Item(_l["ctx.addToDictionary"], () => AddToDictionary(issue.Word), icon: "Icon.Dictionary"));
             }
 
             menu.Items.Add(new Separator());
@@ -298,26 +541,47 @@ public sealed partial class MainWindow : Window
 
         if (WordAt(offset) is { Length: > 0 } word)
         {
-            menu.Items.Add(Item(_l["ctx.izoh"], () => _ = ShowIzohAsync(word)));
-            menu.Items.Add(new Separator());
+            menu.Items.Add(Item(_l["ctx.izoh"], () => _ = ShowIzohAsync(word), icon: "Icon.Izoh", gesture: new KeyGesture(Key.I, KeyModifiers.Control)));
+            if (clipboard)
+            {
+                menu.Items.Add(new Separator());
+            }
         }
 
-        menu.Items.Add(Item(_l["menu.edit.cut"], () => Editor.Cut()));
-        menu.Items.Add(Item(_l["menu.edit.copy"], () => Editor.Copy()));
-        menu.Items.Add(Item(_l["menu.edit.paste"], () => _ = PasteSanitizedAsync()));
+        if (clipboard)
+        {
+            menu.Items.Add(Item(_l["menu.edit.cut"], () => Editor.Cut(), icon: "Icon.Cut", gesture: new KeyGesture(Key.X, KeyModifiers.Control)));
+            menu.Items.Add(Item(_l["menu.edit.copy"], () => Editor.Copy(), icon: "Icon.Copy", gesture: new KeyGesture(Key.C, KeyModifiers.Control)));
+            menu.Items.Add(Item(_l["menu.edit.paste"], () => _ = PasteSanitizedAsync(), icon: "Icon.Paste", gesture: new KeyGesture(Key.V, KeyModifiers.Control)));
+        }
+        else if (menu.Items.Count > 0 && menu.Items[^1] is Separator)
+        {
+            menu.Items.RemoveAt(menu.Items.Count - 1);
+        }
+
         return menu;
     }
 
-    private static MenuItem Item(string header, Action action, bool bold = false)
+    private static MenuItem Item(string header, Action action, bool bold = false, string? icon = null, KeyGesture? gesture = null)
     {
-        var item = new MenuItem { Header = header, Command = new RelayCommand(action) };
+        var item = new MenuItem { Header = header, Command = new RelayCommand(action), InputGesture = gesture };
         if (bold)
         {
             item.FontWeight = FontWeight.SemiBold;
         }
 
+        if (icon is not null)
+        {
+            item.Icon = IconOf(icon);
+        }
+
         return item;
     }
+
+    private static Controls.Icon? IconOf(string key) =>
+        Application.Current is { } app && app.TryFindResource(key, out object? data) && data is Geometry geometry
+            ? new Controls.Icon { Data = geometry }
+            : null;
 
     /// <summary>Replaces one flagged word (context menu).</summary>
     public void ReplaceIssue(Issue issue, string replacement)
@@ -439,25 +703,84 @@ public sealed partial class MainWindow : Window
 
     private void UpdateSidePanel()
     {
-        bool visible = ViewModel?.SidePanelVisible ?? false;
-        BodyGrid.ColumnDefinitions[2].Width = visible ? new GridLength(Math.Max(240, BodyGrid.ColumnDefinitions[2].ActualWidth > 0 ? BodyGrid.ColumnDefinitions[2].ActualWidth : 300)) : new GridLength(0);
-        bool both = ViewModel is { ShowErrorList: true, ShowIzoh: true };
-        SidePanel.RowDefinitions[0].Height = ViewModel?.ShowErrorList == true ? GridLength.Star : new GridLength(0);
-        SidePanel.RowDefinitions[2].Height = ViewModel?.ShowIzoh == true ? (both ? new GridLength(1.2, GridUnitType.Star) : GridLength.Star) : new GridLength(0);
-        if (ViewModel is { } vm && vm.Services.Settings.ShowErrorList != vm.ShowErrorList)
+        var vm = ViewModel;
+        bool visible = vm?.SidePanelVisible ?? false;
+        var column = BodyGrid.ColumnDefinitions[2];
+        if (visible)
         {
-            vm.Services.UpdateSettings(vm.Services.Settings with { ShowErrorList = vm.ShowErrorList });
+            if (column.Width.Value <= 0)
+            {
+                column.MinWidth = MinSideWidth;
+                column.MaxWidth = MaxSideWidth;
+                column.Width = new GridLength(Math.Clamp(_sideWidth, MinSideWidth, MaxSideWidth));
+            }
         }
+        else
+        {
+            if (column.ActualWidth >= MinSideWidth)
+            {
+                _sideWidth = column.ActualWidth;
+            }
+
+            column.MinWidth = 0;
+            column.Width = new GridLength(0);
+        }
+
+        bool errors = vm?.ShowErrorList == true;
+        bool izoh = vm?.ShowIzoh == true;
+        bool errorsOpen = errors && !vm!.ErrorListCollapsed;
+        bool izohOpen = izoh && !vm!.IzohCollapsed;
+        SidePanel.RowDefinitions[0].Height = !errors ? new GridLength(0) : errorsOpen ? GridLength.Star : GridLength.Auto;
+        SidePanel.RowDefinitions[2].Height = !izoh ? new GridLength(0)
+            : !izohOpen ? GridLength.Auto
+            : errorsOpen ? new GridLength(1.2, GridUnitType.Star) : GridLength.Star;
+        PanelSplitter.IsVisible = errors && izoh;
+        PanelSplitter.IsEnabled = errorsOpen && izohOpen;
+        string collapse = _l["panel.collapse"], expand = _l["panel.expand"];
+        SetTip(ErrorCollapseButton, vm?.ErrorListCollapsed == true ? expand : collapse);
+        SetTip(IzohCollapseButton, vm?.IzohCollapsed == true ? expand : collapse);
+        if (vm is not null)
+        {
+            var s = vm.Services.Settings;
+            var updated = s with
+            {
+                ShowErrorList = vm.ShowErrorList,
+                ShowIzoh = vm.ShowIzoh,
+                ErrorListCollapsed = vm.ErrorListCollapsed,
+                IzohCollapsed = vm.IzohCollapsed,
+            };
+            if (updated != s)
+            {
+                vm.Services.UpdateSettings(updated);
+            }
+        }
+    }
+
+    private static void SetTip(Control control, string text)
+    {
+        ToolTip.SetTip(control, text);
+        Avalonia.Automation.AutomationProperties.SetName(control, text);
     }
 
     /// <summary>Applies settings to the editor and the interface.</summary>
     public void ApplySettings(AppSettings s)
     {
         _l.SetLanguage(s.UiLanguage);
+        App.ApplyTheme(s.Theme);
         Editor.FontFamily = new FontFamily($"{s.FontFamily}, Segoe UI, Arial, DejaVu Sans, Noto Sans");
-        Editor.FontSize = Math.Clamp(s.FontSize, 8, 72);
+        _baseFontSize = Math.Clamp(s.FontSize, 8, 72);
         Editor.WordWrap = s.WordWrap;
         WordWrapItem.IsChecked = s.WordWrap;
+        SetZoom(s.ZoomPercent, save: false);
+        if (s.SidePanelWidth >= MinSideWidth)
+        {
+            _sideWidth = Math.Min(s.SidePanelWidth, MaxSideWidth);
+            if (BodyGrid.ColumnDefinitions[2].Width.Value > 0)
+            {
+                BodyGrid.ColumnDefinitions[2].Width = new GridLength(_sideWidth);
+            }
+        }
+
         if (s.WindowWidth > 300 && s.WindowHeight > 200)
         {
             Width = s.WindowWidth;
@@ -478,21 +801,146 @@ public sealed partial class MainWindow : Window
         }
 
         bool max = WindowState == WindowState.Maximized;
+        double side = BodyGrid.ColumnDefinitions[2].ActualWidth;
         vm.Services.UpdateSettings(vm.Services.Settings with
         {
             WindowMaximized = max,
             WindowWidth = max ? vm.Services.Settings.WindowWidth : Bounds.Width,
             WindowHeight = max ? vm.Services.Settings.WindowHeight : Bounds.Height,
-            FontSize = Editor.FontSize,
+            SidePanelWidth = side >= MinSideWidth ? side : _sideWidth,
         });
     }
 
-    private void Zoom(int direction)
+    // ───────────────────────── zoom, layout and theme ─────────────────────────
+
+    /// <summary>Sets the editor zoom (50–300 %, steps of 10); the font size setting is not changed.</summary>
+    public void SetZoom(int percent, bool save = true)
     {
-        Editor.FontSize = Math.Clamp(Editor.FontSize + (direction * 2), 8, 72);
+        _zoom = Math.Clamp((int)Math.Round(percent / 10.0) * 10, 50, 300);
+        Editor.FontSize = _baseFontSize * _zoom / 100.0;
+        UpdateEditorMargins();
         if (ViewModel is { } vm)
         {
-            vm.Services.UpdateSettings(vm.Services.Settings with { FontSize = Editor.FontSize });
+            vm.ZoomText = $"{_zoom} %";
+            if (save && vm.Services.Settings.ZoomPercent != _zoom)
+            {
+                vm.Services.UpdateSettings(vm.Services.Settings with { ZoomPercent = _zoom });
+            }
+        }
+    }
+
+    private void Zoom(int direction) => SetZoom(_zoom + (direction * 10));
+
+    private void OnEditorWheel(object? sender, PointerWheelEventArgs e)
+    {
+        if (e.KeyModifiers == KeyModifiers.Control && e.Delta.Y != 0)
+        {
+            Zoom(e.Delta.Y > 0 ? +1 : -1);
+            e.Handled = true;
+        }
+    }
+
+    // The text column is capped at about 44 em and centred so that lines stay readable in a wide
+    // window; the scroll bar stays at the window edge because only the padding changes.
+    private void UpdateEditorMargins()
+    {
+        double width = Editor.Bounds.Width;
+        if (width <= 0)
+        {
+            return;
+        }
+
+        double side = Editor.WordWrap ? Math.Max(MinPageMargin, Math.Floor((width - (Editor.FontSize * 44)) / 2)) : MinPageMargin;
+        var padding = new Thickness(side, 20, side, 20);
+        if (Editor.Padding != padding)
+        {
+            Editor.Padding = padding;
+            EmptyHint.Margin = new Thickness(side + 2, 20, side, 0);
+        }
+    }
+
+    // Narrow windows: the script switch becomes a drop-down, Print and the labels hide, the status
+    // bar keeps the error badge, the script and the zoom.
+    private void UpdateResponsiveLayout()
+    {
+        double width = Bounds.Width > 0 ? Bounds.Width : Width;
+        bool compact = width < 800;
+        bool labels = width >= 1040;
+        ScriptSwitch.IsVisible = !compact;
+        ScriptDropDown.IsVisible = compact;
+        PrintButton.IsVisible = !compact;
+        CheckLabel.IsVisible = labels;
+        IzohLabel.IsVisible = labels;
+        PositionTextBlock.IsVisible = width >= 760;
+        WordsText.IsVisible = width >= 640;
+    }
+
+    private void ApplyThemeColors()
+    {
+        _renderer.SetColors(ThemeBrush("Uz.MarkSpellingBrush"), ThemeBrush("Uz.MarkHomoglyphBrush"), ThemeBrush("Uz.MarkNoticeBrush"));
+        Editor.TextArea.SelectionBrush = ThemeBrush("Uz.SelectionBrush");
+        Editor.TextArea.SelectionForeground = null;
+        Editor.TextArea.SelectionCornerRadius = 2;
+        Editor.TextArea.TextView.InvalidateLayer(KnownLayer.Selection);
+    }
+
+    private IBrush? ThemeBrush(string key) =>
+        this.TryFindResource(key, ActualThemeVariant, out object? value) ? value as IBrush : null;
+
+    // Windows 11: Mica behind the menu, command bar and status bar. Anywhere Mica is not available
+    // (Windows 10, remote sessions, other systems) the chrome keeps its solid colour.
+    private void InitializeBackdrop()
+    {
+        if (!OperatingSystem.IsWindows())
+        {
+            return;
+        }
+
+        TransparencyLevelHint = [WindowTransparencyLevel.Mica, WindowTransparencyLevel.None];
+        PropertyChanged += (_, e) =>
+        {
+            if (e.Property == ActualTransparencyLevelProperty)
+            {
+                UpdateBackdrop();
+            }
+        };
+        UpdateBackdrop();
+    }
+
+    private void UpdateBackdrop()
+    {
+        if (ActualTransparencyLevel == WindowTransparencyLevel.Mica)
+        {
+            Background = Brushes.Transparent;
+        }
+        else
+        {
+            this[!BackgroundProperty] = new DynamicResourceExtension("Uz.ChromeBrush");
+        }
+    }
+
+    private static WindowIcon LoadIcon()
+    {
+        // Windows picks the right size from the .ico (title bar 16–24 px, taskbar 24–48 px).
+        string name = OperatingSystem.IsWindows() ? "uzimlo.ico" : "uzimlo.png";
+        using var stream = AssetLoader.Open(new Uri($"avares://UzImlo/Assets/{name}"));
+        return new WindowIcon(stream);
+    }
+
+    private void UpdateUndoButtons()
+    {
+        UndoButton.IsEnabled = Editor.CanUndo;
+        RedoButton.IsEnabled = Editor.CanRedo;
+    }
+
+    /// <summary>Shows a short message in the status bar for a few seconds.</summary>
+    public void Notify(string message)
+    {
+        if (ViewModel is { } vm)
+        {
+            vm.Notice = message;
+            _noticeTimer.Stop();
+            _noticeTimer.Start();
         }
     }
 
@@ -545,11 +993,13 @@ public sealed partial class MainWindow : Window
         Editor.CaretOffset = Math.Min(Editor.Document.TextLength, Editor.SelectionStart + clean.Length);
     }
 
-    private void OpenSearch(bool replace)
+    /// <summary>Opens the find panel (or find and replace), translated into the interface language.</summary>
+    public void OpenSearch(bool replace)
     {
         var panel = Editor.SearchPanel;
         panel.IsReplaceMode = replace;
         panel.Open();
+        Dispatcher.UIThread.Post(() => _searchLocalizer.Apply(panel), DispatcherPriority.Loaded);
         if (Editor.SelectionLength is > 0 and < 100)
         {
             panel.SearchPattern = Editor.SelectedText;
@@ -581,7 +1031,7 @@ public sealed partial class MainWindow : Window
             Editor.CaretOffset = Math.Min(caret, Editor.Document.TextLength);
         }
 
-        vm.Status = _l.Format("status.converted", _l[to switch { Script.Cyrillic => "script.cyr", Script.Latin26 => "script.lat26", _ => "script.lat95" }]);
+        Notify(_l.Format("status.converted", _l[to switch { Script.Cyrillic => "script.cyr", Script.Latin26 => "script.lat26", _ => "script.lat95" }]));
     }
 
     /// <summary>Applies a clean-up (F-10, F-15, F-16) as one undo step; returns the number of edits.</summary>
@@ -602,11 +1052,7 @@ public sealed partial class MainWindow : Window
             doc.EndUpdate();
         }
 
-        if (ViewModel is { } vm)
-        {
-            vm.Status = _l.Format("status.fixes", edits.Count);
-        }
-
+        Notify(_l.Format("status.fixes", edits.Count));
         return edits.Count;
     }
 
@@ -716,7 +1162,7 @@ public sealed partial class MainWindow : Window
             await Task.Run(() => DocumentFile.Save(target, text, options)).ConfigureAwait(true);
             vm.FilePath = path;
             vm.IsModified = false;
-            vm.Status = _l.Format("status.saved", Path.GetFileName(path));
+            Notify(_l.Format("status.saved", Path.GetFileName(path)));
             vm.Services.UpdateSettings(vm.Services.Settings.WithRecent(path));
             RebuildRecentMenu();
             return true;
@@ -816,6 +1262,30 @@ public sealed partial class MainWindow : Window
 
     private void OnZoomOut(object? sender, RoutedEventArgs e) => Zoom(-1);
 
+    private void OnZoomReset(object? sender, RoutedEventArgs e) => SetZoom(100);
+
+    private void OnNextPane(object? sender, RoutedEventArgs e) => FocusNextPane();
+
+    private void OnSuggest(object? sender, RoutedEventArgs e) => OpenSuggestionsAtCaret();
+
+    private void OnStatusErrors(object? sender, RoutedEventArgs e) => FocusErrorList();
+
+    private void OnCollapseErrorList(object? sender, RoutedEventArgs e)
+    {
+        if (ViewModel is { } vm)
+        {
+            vm.ErrorListCollapsed = !vm.ErrorListCollapsed;
+        }
+    }
+
+    private void OnCollapseIzoh(object? sender, RoutedEventArgs e)
+    {
+        if (ViewModel is { } vm)
+        {
+            vm.IzohCollapsed = !vm.IzohCollapsed;
+        }
+    }
+
     private void OnCloseErrorList(object? sender, RoutedEventArgs e)
     {
         if (ViewModel is { } vm)
@@ -836,6 +1306,7 @@ public sealed partial class MainWindow : Window
     {
         Editor.WordWrap = !Editor.WordWrap;
         WordWrapItem.IsChecked = Editor.WordWrap;
+        UpdateEditorMargins();
         if (ViewModel is { } vm)
         {
             vm.Services.UpdateSettings(vm.Services.Settings with { WordWrap = Editor.WordWrap });

@@ -2,10 +2,16 @@ using System.Collections.ObjectModel;
 using System.Reflection;
 using System.Text;
 using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Controls.Templates;
+using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Media.Imaging;
+using Avalonia.Platform;
 using Avalonia.Platform.Storage;
+using UzImlo.App.Controls;
 using UzImlo.App.Localization;
 using UzImlo.App.Printing;
 using UzImlo.App.Services;
@@ -26,7 +32,11 @@ public enum SaveAnswer
     DontSave,
 }
 
-/// <summary>Dialog windows built in code (localised through <see cref="Localizer"/>).</summary>
+/// <summary>
+/// Dialog windows built in code (localised through <see cref="Localizer"/>). All of them share one
+/// frame (docs/UI_DESIGN.md §4): heading and body on the surface colour, a footer with the buttons,
+/// the primary button first and accented; Enter is the primary button, Esc closes.
+/// </summary>
 public static class Dialogs
 {
     private static Localizer L => Localizer.Instance;
@@ -34,10 +44,10 @@ public static class Dialogs
     /// <summary>A message with an OK button.</summary>
     public static async Task ShowMessageAsync(Window owner, string title, string message)
     {
-        var w = NewDialog(title, 440);
-        var ok = Button(L["dlg.ok"], isDefault: true);
+        var w = NewDialog(owner, title, 460);
+        var ok = Button(L["dlg.ok"], primary: true, isDefault: true, isCancel: true);
         ok.Click += (_, _) => w.Close();
-        w.Content = Layout(new TextBlock { Text = message, TextWrapping = TextWrapping.Wrap }, ok);
+        w.Content = Frame(title, new SelectableTextBlock { Text = message, TextWrapping = TextWrapping.Wrap }, null, ok);
         await w.ShowDialog(owner).ConfigureAwait(true);
     }
 
@@ -45,14 +55,17 @@ public static class Dialogs
     public static async Task<SaveAnswer> AskSaveAsync(Window owner, string documentName)
     {
         var answer = SaveAnswer.Cancel;
-        var w = NewDialog(L["dlg.unsaved.title"], 460);
-        var save = Button(L["dlg.save"], isDefault: true);
+        var w = NewDialog(owner, L["dlg.unsaved.title"], 480);
+        var save = Button(L["dlg.save"], primary: true, isDefault: true);
         var dont = Button(L["dlg.dontSave"]);
         var cancel = Button(L["dlg.cancel"], isCancel: true);
         save.Click += (_, _) => { answer = SaveAnswer.Save; w.Close(); };
         dont.Click += (_, _) => { answer = SaveAnswer.DontSave; w.Close(); };
         cancel.Click += (_, _) => w.Close();
-        w.Content = Layout(new TextBlock { Text = L.Format("dlg.unsaved.text", documentName), TextWrapping = TextWrapping.Wrap }, save, dont, cancel);
+        w.Content = Frame(
+            L["dlg.unsaved.title"],
+            new TextBlock { Text = L.Format("dlg.unsaved.text", documentName), TextWrapping = TextWrapping.Wrap },
+            null, save, dont, cancel);
         await w.ShowDialog(owner).ConfigureAwait(true);
         return answer;
     }
@@ -61,16 +74,21 @@ public static class Dialogs
     public static async Task ShowDictionaryAsync(Window owner, AppServices services)
     {
         var dictionary = services.Checker.UserDictionary;
-        var words = new ObservableCollection<string>(dictionary.Words.OrderBy(x => x, StringComparer.Ordinal));
-        var w = NewDialog(L["dict.title"], 460);
+        var words = new ObservableCollection<string>();
+        var w = NewDialog(owner, L["dict.title"], 500);
         w.Name = "DictionaryWindow";
-        var input = new TextBox { Name = "WordInput", PlaceholderText = L["dict.add"] };
-        var add = Button(L["dict.add"], isDefault: true);
-        var list = new ListBox { Name = "WordList", ItemsSource = words, Height = 260 };
-        var count = new TextBlock { Foreground = Brushes.Gray };
-        var remove = Button(L["dict.remove"]);
-        var import = Button(L["dict.import"]);
-        var export = Button(L["dict.export"]);
+        var input = new TextBox { Name = "WordInput", PlaceholderText = L["dict.word"] };
+        AutomationProperties.SetName(input, L["dict.word"]);
+        var add = Button(L["dict.add"], primary: true, isDefault: true, icon: "Icon.Add");
+        var list = new ListBox { Name = "WordList", ItemsSource = words, Height = 260, SelectionMode = SelectionMode.Multiple };
+        list.Classes.Add("rows");
+        list.Classes.Add("boxed");
+        AutomationProperties.SetName(list, L["dict.title"]);
+        var empty = EmptyText(L["dict.empty"]);
+        var count = Caption(string.Empty);
+        var remove = Button(L["dict.remove"], icon: "Icon.Delete");
+        var import = Button(L["dict.import"], icon: "Icon.Import");
+        var export = Button(L["dict.export"], icon: "Icon.Export");
         var close = Button(L["panel.close"], isCancel: true);
         void Refresh()
         {
@@ -81,6 +99,19 @@ public static class Dialogs
             }
 
             count.Text = L.Format("dict.count", words.Count);
+            empty.IsVisible = words.Count == 0;
+            export.IsEnabled = words.Count > 0;
+            remove.IsEnabled = list.SelectedItems?.Count > 0;
+        }
+
+        void RemoveSelected()
+        {
+            foreach (string word in list.SelectedItems?.Cast<string>().ToList() ?? [])
+            {
+                dictionary.Remove(word);
+            }
+
+            Refresh();
         }
 
         add.Click += (_, _) =>
@@ -91,15 +122,17 @@ public static class Dialogs
             }
 
             input.Text = string.Empty;
+            input.Focus();
         };
-        remove.Click += (_, _) =>
+        remove.Click += (_, _) => RemoveSelected();
+        list.SelectionChanged += (_, _) => remove.IsEnabled = list.SelectedItems?.Count > 0;
+        list.KeyDown += (_, e) =>
         {
-            foreach (string word in list.SelectedItems?.Cast<string>().ToList() ?? [])
+            if (e.Key == Key.Delete)
             {
-                dictionary.Remove(word);
+                RemoveSelected();
+                e.Handled = true;
             }
-
-            Refresh();
         };
         import.Click += async (_, _) =>
         {
@@ -122,24 +155,21 @@ public static class Dialogs
         };
         close.Click += (_, _) => w.Close();
         Refresh();
-        var addRow = new DockPanel { Margin = new Thickness(0, 0, 0, 8) };
-        DockPanel.SetDock(add, Dock.Right);
-        add.Margin = new Thickness(8, 0, 0, 0);
-        addRow.Children.Add(add);
-        addRow.Children.Add(input);
-        w.Content = Layout(
+        w.Content = Frame(
+            L["dict.title"],
             new StackPanel
             {
-                Spacing = 6,
+                Spacing = 12,
                 Children =
                 {
-                    new TextBlock { Text = L["dict.hint"], TextWrapping = TextWrapping.Wrap, Foreground = Brushes.DimGray },
-                    addRow,
-                    list,
-                    count,
+                    Hint(L["dict.hint"]),
+                    InputRow(add, input),
+                    new Panel { Children = { list, empty } },
+                    ActionRow(remove, import, export),
                 },
             },
-            remove, import, export, close);
+            count, close);
+        w.Opened += (_, _) => input.Focus();
         await w.ShowDialog(owner).ConfigureAwait(true);
         services.SaveDictionary();
     }
@@ -148,22 +178,59 @@ public static class Dialogs
     public static async Task ShowExceptionsAsync(Window owner, AppServices services)
     {
         var list = services.Transliterator.UserExceptions;
-        var rows = new ObservableCollection<string>();
-        var w = NewDialog(L["exc.title"], 520);
-        var cyr = new TextBox { PlaceholderText = L["exc.cyr"], Width = 180 };
-        var lat = new TextBox { PlaceholderText = L["exc.lat"], Width = 180 };
-        var add = Button(L["dict.add"], isDefault: true);
-        var view = new ListBox { ItemsSource = rows, Height = 260 };
-        var remove = Button(L["dict.remove"]);
-        var import = Button(L["dict.import"]);
-        var export = Button(L["dict.export"]);
+        var rows = new ObservableCollection<ExceptionRow>();
+        var w = NewDialog(owner, L["exc.title"], 540);
+        w.Name = "ExceptionsWindow";
+        var cyr = new TextBox { Name = "CyrillicInput", PlaceholderText = L["exc.cyr"] };
+        var lat = new TextBox { Name = "LatinInput", PlaceholderText = L["exc.lat"] };
+        AutomationProperties.SetName(cyr, L["exc.cyr"]);
+        AutomationProperties.SetName(lat, L["exc.lat"]);
+        var add = Button(L["dict.add"], primary: true, isDefault: true, icon: "Icon.Add");
+        var view = new ListBox
+        {
+            Name = "ExceptionList",
+            ItemsSource = rows,
+            Height = 260,
+            ItemTemplate = new FuncDataTemplate<ExceptionRow>((_, _) =>
+            {
+                var left = new TextBlock { [!TextBlock.TextProperty] = new Avalonia.Data.Binding(nameof(ExceptionRow.Cyrillic)), TextTrimming = TextTrimming.CharacterEllipsis };
+                var arrow = new Icon { Data = Geometry("Icon.Replace"), Width = 16, Height = 16, Margin = new Thickness(8, 0) };
+                arrow.Classes.Add("muted");
+                var right = new TextBlock { [!TextBlock.TextProperty] = new Avalonia.Data.Binding(nameof(ExceptionRow.Latin)), TextTrimming = TextTrimming.CharacterEllipsis };
+                Grid.SetColumn(arrow, 1);
+                Grid.SetColumn(right, 2);
+                return new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,*"), Children = { left, arrow, right } };
+            }),
+        };
+        view.Classes.Add("rows");
+        view.Classes.Add("boxed");
+        AutomationProperties.SetName(view, L["exc.title"]);
+        var empty = EmptyText(L["exc.empty"]);
+        var count = Caption(string.Empty);
+        var remove = Button(L["dict.remove"], icon: "Icon.Delete");
+        var import = Button(L["dict.import"], icon: "Icon.Import");
+        var export = Button(L["dict.export"], icon: "Icon.Export");
         var close = Button(L["panel.close"], isCancel: true);
         void Refresh()
         {
             rows.Clear();
             foreach (var e in list.Entries)
             {
-                rows.Add($"{e.Cyrillic}  ↔  {e.Latin}");
+                rows.Add(new ExceptionRow(e.Cyrillic, e.Latin));
+            }
+
+            count.Text = L.Format("dict.count", rows.Count);
+            empty.IsVisible = rows.Count == 0;
+            export.IsEnabled = rows.Count > 0;
+            remove.IsEnabled = view.SelectedIndex >= 0;
+        }
+
+        void RemoveSelected()
+        {
+            if (view.SelectedIndex >= 0 && view.SelectedIndex < list.Entries.Count)
+            {
+                list.Remove(list.Entries[view.SelectedIndex].Cyrillic);
+                Refresh();
             }
         }
 
@@ -174,14 +241,17 @@ public static class Dialogs
                 list.Add(cyr.Text.Trim(), lat.Text.Trim());
                 cyr.Text = lat.Text = string.Empty;
                 Refresh();
+                cyr.Focus();
             }
         };
-        remove.Click += (_, _) =>
+        remove.Click += (_, _) => RemoveSelected();
+        view.SelectionChanged += (_, _) => remove.IsEnabled = view.SelectedIndex >= 0;
+        view.KeyDown += (_, e) =>
         {
-            if (view.SelectedIndex >= 0 && view.SelectedIndex < list.Entries.Count)
+            if (e.Key == Key.Delete)
             {
-                list.Remove(list.Entries[view.SelectedIndex].Cyrillic);
-                Refresh();
+                RemoveSelected();
+                e.Handled = true;
             }
         };
         import.Click += async (_, _) =>
@@ -207,18 +277,25 @@ public static class Dialogs
         };
         close.Click += (_, _) => w.Close();
         Refresh();
-        w.Content = Layout(
+        var inputs = new Grid { ColumnDefinitions = new ColumnDefinitions("*,8,*") };
+        Grid.SetColumn(lat, 2);
+        inputs.Children.Add(cyr);
+        inputs.Children.Add(lat);
+        w.Content = Frame(
+            L["exc.title"],
             new StackPanel
             {
-                Spacing = 6,
+                Spacing = 12,
                 Children =
                 {
-                    new TextBlock { Text = L["exc.hint"], TextWrapping = TextWrapping.Wrap, Foreground = Brushes.DimGray },
-                    new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { cyr, lat, add } },
-                    view,
+                    Hint(L["exc.hint"]),
+                    InputRow(add, inputs),
+                    new Panel { Children = { view, empty } },
+                    ActionRow(remove, import, export),
                 },
             },
-            remove, import, export, close);
+            count, close);
+        w.Opened += (_, _) => cyr.Focus();
         await w.ShowDialog(owner).ConfigureAwait(true);
         services.SaveExceptions();
     }
@@ -228,25 +305,29 @@ public static class Dialogs
     {
         var s = services.Settings;
         AppSettings? result = null;
-        var w = NewDialog(L["set.title"], 520);
-        var language = new ComboBox { ItemsSource = Localizer.Languages.Select(id => L["lang." + id]).ToList(), SelectedIndex = Math.Max(0, Array.IndexOf(Localizer.Languages, s.UiLanguage)), MinWidth = 240 };
+        var w = NewDialog(owner, L["set.title"], 560);
+        w.Name = "SettingsWindow";
+        var language = Combo("LanguageBox", Localizer.Languages.Select(id => L["lang." + id]), Array.IndexOf(Localizer.Languages, s.UiLanguage));
+        var theme = Combo("ThemeBox", Themes.Select(id => L["theme." + id]), Array.IndexOf(Themes, s.Theme));
         var fonts = FontManager.Current.SystemFonts.Select(f => f.Name).Distinct().OrderBy(n => n, StringComparer.CurrentCulture).ToList();
-        var font = new ComboBox { ItemsSource = fonts, SelectedItem = fonts.Contains(s.FontFamily) ? s.FontFamily : null, MinWidth = 240, MaxDropDownHeight = 320 };
-        var size = new NumericUpDown { Minimum = 8, Maximum = 72, Increment = 1, Value = (decimal)s.FontSize, FormatString = "0", MinWidth = 120 };
+        var font = new ComboBox { Name = "FontBox", ItemsSource = fonts, SelectedItem = fonts.Contains(s.FontFamily) ? s.FontFamily : null, PlaceholderText = s.FontFamily, HorizontalAlignment = HorizontalAlignment.Stretch, MaxDropDownHeight = 320 };
+        var size = new NumericUpDown { Name = "FontSizeBox", Minimum = 8, Maximum = 72, Increment = 1, Value = (decimal)s.FontSize, FormatString = "0", Width = 140, HorizontalAlignment = HorizontalAlignment.Left };
         var wrap = new CheckBox { Content = L["set.wordWrap"], IsChecked = s.WordWrap };
         var strict = new CheckBox { Content = L["set.strict"], IsChecked = s.StrictTypography };
         var foreign = new CheckBox { Content = L["set.skipForeign"], IsChecked = s.SkipForeignWords };
         var abbr = new CheckBox { Content = L["set.ignoreAbbr"], IsChecked = s.IgnoreAbbreviations };
         var typos = new CheckBox { Content = L["set.likelyTypos"], IsChecked = s.FlagLikelyTypos };
         string[] latinIds = ["auto", "lat95", "lat26"];
-        var latin = new ComboBox { ItemsSource = latinIds.Select(id => L["set.latin." + id]).ToList(), SelectedIndex = Math.Max(0, Array.IndexOf(latinIds, s.LatinOrthography)), MinWidth = 240 };
-        var ok = Button(L["dlg.ok"], isDefault: true);
+        var latin = Combo("LatinBox", latinIds.Select(id => L["set.latin." + id]), Array.IndexOf(latinIds, s.LatinOrthography));
+        var ok = Button(L["dlg.ok"], primary: true, isDefault: true);
+        ok.Name = "OkButton";
         var cancel = Button(L["dlg.cancel"], isCancel: true);
         ok.Click += (_, _) =>
         {
             result = s with
             {
                 UiLanguage = Localizer.Languages[Math.Max(0, language.SelectedIndex)],
+                Theme = Themes[Math.Max(0, theme.SelectedIndex)],
                 FontFamily = font.SelectedItem as string ?? s.FontFamily,
                 FontSize = (double)(size.Value ?? (decimal)s.FontSize),
                 WordWrap = wrap.IsChecked == true,
@@ -259,49 +340,60 @@ public static class Dialogs
             w.Close();
         };
         cancel.Click += (_, _) => w.Close();
-        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), RowDefinitions = new RowDefinitions("Auto,Auto,Auto,Auto"), RowSpacing = 8, ColumnSpacing = 12 };
-        AddRow(grid, 0, L["set.language"], language);
-        AddRow(grid, 1, L["set.font"], font);
-        AddRow(grid, 2, L["set.fontSize"], size);
-        AddRow(grid, 3, L["set.latin"], latin);
-        w.Content = Layout(
+        var folder = new SelectableTextBlock { Text = L.Format("set.dataFolder", services.Store.Directory), TextWrapping = TextWrapping.Wrap };
+        folder.Classes.Add("caption");
+        w.Content = Frame(
+            L["set.title"],
             new StackPanel
             {
                 Spacing = 8,
                 Children =
                 {
-                    grid,
-                    wrap,
-                    new TextBlock { Text = L["set.checking"], FontWeight = FontWeight.SemiBold, Margin = new Thickness(0, 8, 0, 0) },
-                    strict, foreign, abbr, typos,
-                    new TextBlock { Text = L.Format("set.dataFolder", services.Store.Directory), Foreground = Brushes.Gray, FontSize = 11, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 0) },
+                    Section(L["set.appearance"], first: true),
+                    Group(Field(L["set.language"], language), Field(L["set.theme"], theme)),
+                    Section(L["set.text"]),
+                    Group(Field(L["set.font"], font), Field(L["set.fontSize"], size), wrap),
+                    Section(L["set.checking"]),
+                    Group(Field(L["set.latin"], latin), strict, foreign, abbr, typos),
+                    folder,
                 },
             },
-            ok, cancel);
+            null, ok, cancel);
         await w.ShowDialog(owner).ConfigureAwait(true);
         return result;
     }
+
+    /// <summary>Theme ids, in the order shown in settings.</summary>
+    internal static readonly string[] Themes = ["system", "light", "dark"];
 
     /// <summary>About UzImlo.</summary>
     public static async Task ShowAboutAsync(Window owner)
     {
         string version = typeof(Dialogs).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+')[0] ?? "?";
-        var w = NewDialog(L["about.title"], 480);
-        var ok = Button(L["dlg.ok"], isDefault: true);
+        var w = NewDialog(owner, L["about.title"], 500);
+        w.Name = "AboutWindow";
+        var ok = Button(L["dlg.ok"], primary: true, isDefault: true, isCancel: true);
         ok.Click += (_, _) => w.Close();
-        w.Content = Layout(
-            new StackPanel
+        var name = new TextBlock { Text = "UzImlo" };
+        name.Classes.Add("title");
+        using var stream = AssetLoader.Open(new Uri("avares://UzImlo/Assets/uzimlo.png"));
+        var logo = new Image { Source = new Bitmap(stream), Width = 64, Height = 64, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 2, 20, 0) };
+        AutomationProperties.SetName(logo, "UzImlo");
+        var text = new StackPanel
+        {
+            Spacing = 8,
+            Children =
             {
-                Spacing = 8,
-                Children =
-                {
-                    new TextBlock { Text = "UzImlo", FontSize = 22, FontWeight = FontWeight.SemiBold },
-                    new TextBlock { Text = L.Format("about.version", version), Foreground = Brushes.DimGray },
-                    new TextBlock { Text = L["about.text"], TextWrapping = TextWrapping.Wrap },
-                    new TextBlock { Text = L["about.licences"], TextWrapping = TextWrapping.Wrap, Foreground = Brushes.DimGray, FontSize = 12 },
-                },
+                new StackPanel { Children = { name, Caption(L.Format("about.version", version)) } },
+                new TextBlock { Text = L["about.text"], TextWrapping = TextWrapping.Wrap },
+                Hint(L["about.licences"]),
             },
-            ok);
+        };
+        var row = new DockPanel();
+        DockPanel.SetDock(logo, Dock.Left);
+        row.Children.Add(logo);
+        row.Children.Add(text);
+        w.Content = Frame(null, row, null, ok);
         await w.ShowDialog(owner).ConfigureAwait(true);
     }
 
@@ -323,10 +415,10 @@ public static class Dialogs
 
         string? printer = null;
         int copies = 1;
-        var w = NewDialog(L["print.title"], 440);
-        var printerBox = new ComboBox { ItemsSource = printers, SelectedItem = TextPrinter.DefaultPrinter() ?? printers[0], MinWidth = 260 };
-        var copiesBox = new NumericUpDown { Minimum = 1, Maximum = 99, Value = 1, FormatString = "0", MinWidth = 120 };
-        var print = Button(L["print.print"], isDefault: true);
+        var w = NewDialog(owner, L["print.title"], 480);
+        var printerBox = new ComboBox { ItemsSource = printers, SelectedItem = TextPrinter.DefaultPrinter() ?? printers[0], HorizontalAlignment = HorizontalAlignment.Stretch };
+        var copiesBox = new NumericUpDown { Minimum = 1, Maximum = 99, Value = 1, FormatString = "0", Width = 140, HorizontalAlignment = HorizontalAlignment.Left };
+        var print = Button(L["print.print"], primary: true, isDefault: true, icon: "Icon.Print");
         var cancel = Button(L["dlg.cancel"], isCancel: true);
         print.Click += (_, _) =>
         {
@@ -335,10 +427,7 @@ public static class Dialogs
             w.Close();
         };
         cancel.Click += (_, _) => w.Close();
-        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), RowDefinitions = new RowDefinitions("Auto,Auto"), RowSpacing = 8, ColumnSpacing = 12 };
-        AddRow(grid, 0, L["print.printer"], printerBox);
-        AddRow(grid, 1, L["print.copies"], copiesBox);
-        w.Content = Layout(grid, print, cancel);
+        w.Content = Frame(L["print.title"], Group(Field(L["print.printer"], printerBox), Field(L["print.copies"], copiesBox)), null, print, cancel);
         await w.ShowDialog(owner).ConfigureAwait(true);
         if (printer is null)
         {
@@ -378,37 +467,174 @@ public static class Dialogs
         return file?.TryGetLocalPath();
     }
 
-    private static Window NewDialog(string title, double width) => new()
-    {
-        Title = title,
-        Width = width,
-        SizeToContent = SizeToContent.Height,
-        CanResize = false,
-        ShowInTaskbar = false,
-        WindowStartupLocation = WindowStartupLocation.CenterOwner,
-    };
+    // ───────────────────────────── dialog frame ─────────────────────────────
 
-    private static Button Button(string text, bool isDefault = false, bool isCancel = false) =>
-        new() { Content = text, IsDefault = isDefault, IsCancel = isCancel, MinWidth = 90, HorizontalContentAlignment = HorizontalAlignment.Center };
+    private sealed record ExceptionRow(string Cyrillic, string Latin);
 
-    private static Control Layout(Control body, params Button[] buttons)
+    private static Window NewDialog(Window owner, string title, double width)
     {
-        var bar = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 16, 0, 0) };
-        foreach (var b in buttons)
+        var w = new Window
         {
-            bar.Children.Add(b);
-        }
-
-        return new StackPanel { Margin = new Thickness(20), Children = { body, bar } };
+            Title = title,
+            Width = width,
+            SizeToContent = SizeToContent.Height,
+            CanResize = false,
+            ShowInTaskbar = false,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            Icon = owner.Icon,
+        };
+        w.Classes.Add("dialog");
+        w.KeyDown += (_, e) =>
+        {
+            if (e.Key == Key.Escape && !e.Handled)
+            {
+                e.Handled = true;
+                w.Close();
+            }
+        };
+        return w;
     }
 
-    private static void AddRow(Grid grid, int row, string label, Control control)
+    /// <summary>Heading and body above a footer: <paramref name="footerLeft"/> on the left, buttons on the right.</summary>
+    private static Control Frame(string? heading, Control body, Control? footerLeft, params Button[] buttons)
     {
-        var text = new TextBlock { Text = label, VerticalAlignment = VerticalAlignment.Center };
-        Grid.SetRow(text, row);
-        Grid.SetRow(control, row);
+        var bar = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, HorizontalAlignment = HorizontalAlignment.Right };
+        bar.Children.AddRange(buttons);
+        var footerGrid = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
+        if (footerLeft is not null)
+        {
+            footerLeft.VerticalAlignment = VerticalAlignment.Center;
+            footerGrid.Children.Add(footerLeft);
+        }
+
+        Grid.SetColumn(bar, 1);
+        footerGrid.Children.Add(bar);
+        var footer = new Border { Child = footerGrid };
+        footer.Classes.Add("dialogFooter");
+
+        var content = new StackPanel { Margin = new Thickness(24, 20, 24, 24), Spacing = 12 };
+        if (heading is not null)
+        {
+            var title = new TextBlock { Text = heading, TextWrapping = TextWrapping.Wrap };
+            title.Classes.Add("title");
+            content.Children.Add(title);
+        }
+
+        content.Children.Add(body);
+        var root = new DockPanel();
+        DockPanel.SetDock(footer, Dock.Bottom);
+        root.Children.Add(footer);
+        root.Children.Add(content);
+        return root;
+    }
+
+    private static Button Button(string text, bool primary = false, bool isDefault = false, bool isCancel = false, string? icon = null)
+    {
+        var button = new Button { IsDefault = isDefault, IsCancel = isCancel };
+        button.Classes.Add("dialog");
+        if (primary)
+        {
+            button.Classes.Add("accent");
+        }
+
+        if (icon is null)
+        {
+            button.Content = text;
+        }
+        else
+        {
+            button.Content = new StackPanel
+            {
+                Orientation = Orientation.Horizontal,
+                Spacing = 6,
+                Children =
+                {
+                    new Icon { Data = Geometry(icon), Width = 16, Height = 16 },
+                    new TextBlock { Text = text, VerticalAlignment = VerticalAlignment.Center },
+                },
+            };
+            AutomationProperties.SetName(button, text);
+        }
+
+        return button;
+    }
+
+    private static Geometry? Geometry(string key) =>
+        Application.Current is { } app && app.TryFindResource(key, out object? data) ? data as Geometry : null;
+
+    private static TextBlock Caption(string text)
+    {
+        var t = new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap };
+        t.Classes.Add("caption");
+        return t;
+    }
+
+    private static TextBlock Hint(string text)
+    {
+        var t = new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap };
+        t.Classes.Add("secondary");
+        return t;
+    }
+
+    private static TextBlock EmptyText(string text)
+    {
+        var t = Hint(text);
+        t.HorizontalAlignment = HorizontalAlignment.Center;
+        t.VerticalAlignment = VerticalAlignment.Center;
+        t.IsHitTestVisible = false;
+        return t;
+    }
+
+    private static TextBlock Section(string text, bool first = false)
+    {
+        var t = new TextBlock { Text = text };
+        t.Classes.Add("sectionTitle");
+        if (first)
+        {
+            t.Margin = default;
+        }
+
+        return t;
+    }
+
+    /// <summary>A bordered block of fields and check boxes.</summary>
+    private static Border Group(params Control[] rows)
+    {
+        var panel = new StackPanel { Spacing = 10 };
+        panel.Children.AddRange(rows);
+        var border = new Border { Child = panel };
+        border.Classes.Add("fieldGroup");
+        return border;
+    }
+
+    /// <summary>A label on the left, the control on the right; the label is the control's accessible name.</summary>
+    private static Grid Field(string label, Control control)
+    {
+        var text = new TextBlock { Text = label, VerticalAlignment = VerticalAlignment.Center, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 12, 0) };
+        AutomationProperties.SetName(control, label);
         Grid.SetColumn(control, 1);
-        grid.Children.Add(text);
-        grid.Children.Add(control);
+        return new Grid { ColumnDefinitions = new ColumnDefinitions("170,*"), Children = { text, control } };
+    }
+
+    private static ComboBox Combo(string name, IEnumerable<string> items, int selected) =>
+        new() { Name = name, ItemsSource = items.ToList(), SelectedIndex = Math.Max(0, selected), HorizontalAlignment = HorizontalAlignment.Stretch };
+
+    /// <summary>An input that fills the row with its button on the right.</summary>
+    private static DockPanel InputRow(Button button, Control input)
+    {
+        var row = new DockPanel();
+        DockPanel.SetDock(button, Dock.Right);
+        button.Margin = new Thickness(8, 0, 0, 0);
+        row.Children.Add(button);
+        row.Children.Add(input);
+        return row;
+    }
+
+    /// <summary>Actions on a list, left-aligned directly under it.</summary>
+    private static StackPanel ActionRow(params Button[] buttons)
+    {
+        var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+        row.Children.AddRange(buttons);
+        return row;
     }
 }
