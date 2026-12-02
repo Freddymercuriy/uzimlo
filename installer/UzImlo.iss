@@ -1,11 +1,11 @@
 ; UzImlo — per-user installer (F-13, F-21). No administrator rights: installs under
 ; %LOCALAPPDATA%\Programs\UzImlo, Start menu entry, optional desktop icon, uninstaller.
-; Build: iscc /DAppVersion=1.0.0 /DSourceDir=<publish folder> installer\UzImlo.iss
+; Build: iscc /DAppVersion=1.1.0 /DSourceDir=<publish folder> installer\UzImlo.iss
 ; The user's files in %APPDATA%\UzImlo (personal dictionary, settings) are kept on uninstall.
 
 #define AppName "UzImlo"
 #ifndef AppVersion
-  #define AppVersion "1.0.0"
+  #define AppVersion "1.1.0"
 #endif
 #ifndef SourceDir
   #define SourceDir "..\artifacts\stage\win-x64\UzImlo"

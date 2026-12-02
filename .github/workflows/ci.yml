@@ -87,4 +87,5 @@ jobs:
           path: |
             artifacts/dist/*.exe
             artifacts/dist/*.zip
+            artifacts/dist/screenshots/*.png
           retention-days: 7

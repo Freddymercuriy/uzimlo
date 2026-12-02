@@ -60,7 +60,7 @@ public sealed class App : Application
                     using var p = System.Diagnostics.Process.GetCurrentProcess();
                     double ms = (DateTime.Now - p.StartTime).TotalMilliseconds;
                     File.WriteAllText(report, string.Create(System.Globalization.CultureInfo.InvariantCulture,
-                        $"startup_ms={ms:F0}\nworking_set_mb={p.WorkingSet64 / 1048576}\ndata_load_ms={services.LoadTime.TotalMilliseconds:F0}\n"));
+                        $"startup_ms={ms:F0}\nworking_set_mb={p.WorkingSet64 / 1048576}\ndata_load_ms={services.LoadTime.TotalMilliseconds:F0}\nbackdrop={window.ActualTransparencyLevel}\ntheme={window.ActualThemeVariant}\n"));
                     desktop.Shutdown();
                 }
             };

@@ -1,6 +1,7 @@
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:ui="using:UzImlo.App.Controls">
+        xmlns:ui="using:UzImlo.App.Controls"
+        xmlns:search="clr-namespace:AvaloniaEdit.Search;assembly=AvaloniaEdit">
   <!-- Component styles (docs/UI_DESIGN.md §3–4). Colours come from Theme.axaml tokens only. -->
 
   <!-- Text -->
@@ -230,6 +231,20 @@
   <Style Selector="Border.chip.stem > TextBlock">
     <Setter Property="Foreground" Value="{DynamicResource Uz.AccentBrush}" />
     <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+
+  <!-- Find and replace panel of the editor -->
+  <Style Selector="search|SearchPanel">
+    <Setter Property="Background" Value="{DynamicResource Uz.PanelBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Uz.BorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Margin" Value="0,8,20,0" />
+  </Style>
+  <Style Selector="search|SearchPanel :is(Button)">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="CornerRadius" Value="4" />
   </Style>
 
   <!-- Status bar -->

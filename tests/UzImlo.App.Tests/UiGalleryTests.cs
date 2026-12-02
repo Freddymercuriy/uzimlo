@@ -5,6 +5,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Media.Imaging;
 using Avalonia.Styling;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using UzImlo.App.Localization;
 using UzImlo.App.Views;
 
@@ -53,15 +54,27 @@ public class UiGalleryTests
             Dispatcher.UIThread.RunJobs();
             Save(window, $"{tag}-2-errors-izoh.png");
 
-            var menu = window.BuildContextMenu(4);
-            menu.Open(window.Editor);
+            window.Editor.TextArea.Focus();
+            window.Editor.CaretOffset = 5;
+            window.OpenSuggestionsAtCaret();
             Dispatcher.UIThread.RunJobs();
-            if (TopLevel.GetTopLevel(menu) is { } popup && !ReferenceEquals(popup, window))
-            {
-                Save(popup, $"{tag}-3-context-menu.png");
-            }
-
+            var menu = window.LastContextMenu!;
+            var popup = menu.GetVisualAncestors().OfType<TopLevel>().FirstOrDefault();
+            Save(popup is null || ReferenceEquals(popup, window) ? window : popup, $"{tag}-3-suggestions.png");
             menu.Close();
+
+            window.OpenSearch(replace: true);
+            Dispatcher.UIThread.RunJobs();
+            Save(window, $"{tag}-9-find.png");
+            window.Editor.SearchPanel.Close();
+
+            window.Width = 560;
+            window.Height = 420;
+            Dispatcher.UIThread.RunJobs();
+            Save(window, $"{tag}-10-narrow.png");
+            window.Width = 1100;
+            window.Height = 720;
+            Dispatcher.UIThread.RunJobs();
 
             await Dialog(window, () => Dialogs.ShowSettingsAsync(window, services), $"{tag}-4-settings.png");
             services.Checker.UserDictionary.Add("Zarnigorbonu");

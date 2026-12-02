@@ -298,3 +298,11 @@ Hermes channel: `hermes send --list telegram` shows the home channel; test messa
 #### 2026-12-02T04:29:47Z · notification · delivered via hermes
 
 > MEDIA:/home/pc/projects/uzimlo/docs/screenshots/m6-main-window.png UzImlo 1.0.0 — asosiy oyna
+
+#### 2026-12-02T05:41:41Z · notification · delivered via hermes
+
+> MEDIA:/home/pc/projects/uzimlo/docs/screenshots/v1.1-main-light.png UzImlo yangi koʻrinishi: tugmalar paneli, alifbo almashtirgich, xatolar va Izoh paneli, yangi belgi. Barcha sinovlar oʻtdi. Endi Windowsda tekshirib, 1.1.0 ni chiqaraman.
+
+#### 2026-12-02T05:42:06Z · notification · delivered via hermes
+
+> MEDIA:/home/pc/projects/uzimlo/docs/screenshots/v1.1-main-dark.png Qorongʻi mavzu ham bor (Sozlamalarda tanlanadi, odatda Windows mavzusiga ergashadi).

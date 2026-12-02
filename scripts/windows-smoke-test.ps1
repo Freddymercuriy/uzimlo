@@ -63,6 +63,34 @@ foreach ($run in 1..2) {
     if (Test-Path $report) { Write-Host "start-up run ${run}: $((Get-Content $report) -join ' ')" } else { Write-Warning "start-up run $run wrote no report" }
 }
 
+# 5b. Screenshots of the installed program on the real desktop, light and dark (informational:
+#     they show fonts, title bar and backdrop as Windows draws them; never fail the test)
+try {
+    Add-Type -AssemblyName System.Drawing, System.Windows.Forms
+    try { Set-DisplayResolution -Width 1920 -Height 1080 -Force | Out-Null } catch { }
+    $shots = Join-Path $dist "screenshots"
+    New-Item -ItemType Directory -Force $shots | Out-Null
+    $sample = Join-Path $PSScriptRoot "smoke-sample.txt"
+    $userData = Join-Path $env:APPDATA "UzImlo"
+    $hadUserData = Test-Path $userData
+    foreach ($theme in @("light", "dark")) {
+        New-Item -ItemType Directory -Force $userData | Out-Null
+        Set-Content -Path (Join-Path $userData "settings.json") -Value "{ `"theme`": `"$theme`", `"showIzoh`": true }" -Encoding utf8
+        $p = Start-Process -FilePath $exe -ArgumentList "`"$sample`"" -PassThru
+        Start-Sleep -Seconds 8
+        $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+        $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+        $g = [System.Drawing.Graphics]::FromImage($bmp)
+        $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+        $bmp.Save((Join-Path $shots "windows-$theme.png"), [System.Drawing.Imaging.ImageFormat]::Png)
+        $g.Dispose(); $bmp.Dispose()
+        if (-not $p.HasExited) { $p.Kill() }
+        $p.WaitForExit(10000) | Out-Null
+    }
+    if (-not $hadUserData) { Remove-Item $userData -Recurse -Force -ErrorAction SilentlyContinue }
+    Step "screenshots saved to $shots ($($b.Width)x$($b.Height))"
+} catch { Write-Warning "screenshots skipped: $_" }
+
 # 6. Portable zip
 $zip = Join-Path $dist "UzImlo-$Version-portable-$Rid.zip"
 Expand-Archive -Path $zip -DestinationPath (Join-Path $work "portable") -Force

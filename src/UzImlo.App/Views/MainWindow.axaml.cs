@@ -710,9 +710,8 @@ public sealed partial class MainWindow : Window
         {
             if (column.Width.Value <= 0)
             {
-                column.MinWidth = MinSideWidth;
-                column.MaxWidth = MaxSideWidth;
                 column.Width = new GridLength(Math.Clamp(_sideWidth, MinSideWidth, MaxSideWidth));
+                UpdateResponsiveLayout();
             }
         }
         else
@@ -873,6 +872,14 @@ public sealed partial class MainWindow : Window
         IzohLabel.IsVisible = labels;
         PositionTextBlock.IsVisible = width >= 760;
         WordsText.IsVisible = width >= 640;
+
+        // The side panel never takes more than the window can spare for the text.
+        var column = BodyGrid.ColumnDefinitions[2];
+        if (column.Width.Value > 0)
+        {
+            column.MaxWidth = Math.Clamp(width - 300, 200, MaxSideWidth);
+            column.MinWidth = Math.Min(MinSideWidth, column.MaxWidth);
+        }
     }
 
     private void ApplyThemeColors()
