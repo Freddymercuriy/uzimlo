@@ -64,13 +64,13 @@ public sealed class WordExplainer
             _ => trimmed,
         };
 
-        var analyses = _analyzer.Analyze(lat95);
+        var analyses = _analyzer.Analyze(lat95, script == Script.Unknown ? Script.Latin95 : script);
         if (analyses.Count == 0 && lat95.Contains('-', StringComparison.Ordinal))
         {
             // Hyphenated pair (asta-sekin): explain the first part that is known.
             foreach (string part in lat95.Split('-', StringSplitOptions.RemoveEmptyEntries))
             {
-                analyses = _analyzer.Analyze(part);
+                analyses = _analyzer.Analyze(part, script == Script.Unknown ? Script.Latin95 : script);
                 if (analyses.Count > 0)
                 {
                     break;

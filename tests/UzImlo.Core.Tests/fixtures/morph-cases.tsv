@@ -320,3 +320,12 @@ kitobki	lat95	+
 kattalash	lat95	-	no productive -lash on adjectives (overgeneration)
 yozinglar	lat95	+
 yozarlar	lat95	+
+# -dir on function words; Latin writes the connective -u/-yu with a hyphen (rule 55), never attached
+kechayu	lat95	-
+kitobu	lat95	-
+keldiyu	lat95	-
+kechayu	lat26	-
+кечау	cyr	-
+shudir	lat95	+
+uchundir	lat95	+
+учундир	cyr	+

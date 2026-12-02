@@ -123,3 +123,29 @@ public class MorphologyTests(ITestOutputHelper output)
         Assert.Equal(["медал(SoftSign)"], compiler.StemSurfaces(medal, Script.Cyrillic));
     }
 }
+
+public sealed class MorphGrammarScriptTests
+{
+    [Fact]
+    public void EdgesCanBeLimitedToOneScript()
+    {
+        const string text = "class N final\n  PL lar > E\n  CONJ@cyr C:u > E\nclass E final\n";
+        var g = MorphGrammar.Parse(new StringReader(text));
+        var conj = g.Classes[0].Edges.Single(e => e.Tag == "CONJ");
+        Assert.Equal(Script.Cyrillic, conj.Only);
+        Assert.True(conj.AppliesTo(Script.Cyrillic));
+        Assert.False(conj.AppliesTo(Script.Latin95));
+        Assert.True(g.Classes[0].Edges.Single(e => e.Tag == "PL").AppliesTo(Script.Latin26));
+
+        var c = new MorphCompiler(g);
+        var entries = new[] { new LexiconEntry("kitob", "N", new HashSet<string>(), null, "test") };
+        Assert.True(c.Compile(entries, Script.Cyrillic, out _).Accepts("китобу"));
+        Assert.False(c.Compile(entries, Script.Latin95, out _).Accepts("kitobu"));
+        Assert.Contains(new MorphAnalyzer(g, entries).Analyze("kitobu", Script.Cyrillic), a => a.Suffixes.Single().Tag == "CONJ");
+        Assert.Empty(new MorphAnalyzer(g, entries).Analyze("kitobu", Script.Latin95));
+    }
+
+    [Fact]
+    public void UnknownScriptIsAnError() =>
+        Assert.Throws<InvalidDataException>(() => MorphGrammar.Parse(new StringReader("class N final\n  X@xx a > N2\nclass N2 final\n")));
+}

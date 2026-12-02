@@ -1,0 +1,202 @@
+# 200 flagged tokens sampled uniformly (seed 20261202) from eval/clean/news.lat95.txt for manual classification.
+# n	word	class (E=error in source, N=non-standard but common spelling, F=false alarm: correct Uzbek word or name, X=foreign or non-Uzbek text)	context
+1	o‘rinbosai	E	larda Rossiya tomonidan tashqi ishlar vaziri [o‘rinbosai] Sergey Rabkov va mudofaa vaziri o‘
+2	Novosolkadan	F	, Janubiy Donesk yo‘nalishi bo‘ylab Velikaya [Novosolkadan] Mariupolga Azov dengiziga chiqishn
+3	Sirskiyning	F	i. Quruqlikdagi kuchlar qo‘mondoni Aleksandr [Sirskiyning] hisob-kitobi mobil guruhlarning mu
+4	Zemledelie	X	n shug‘ullangan: qo‘lda va masofadan turib, "[Zemledelie]" majmualari yordamida.
+5	mar	F	TOShKENT, 15 [mar] — Sputnik. "O‘zulgurjisavdoinvest"
+6	O‘zulgurjisavdoinvest	F	"[O‘zulgurjisavdoinvest]" assotsiatsiyasi milliy ishlab chi
+7	Altmed	F	lomali Nuraliyev; Event — Shoxruxxon Umarov; [Altmed] — Maxmudjon Sodiqov; Worklance — B
+8	Delivera	F	jon Sodiqov; Worklance — Bekzodxon Maxkamov; [Delivera] — Aziz Qurbonov, Spherra — Rustam 
+9	Patient	X	tam Yuldashev, AydaTuda — Vladislav Vavilov; [Patient] Monitor — Murod Axunov; LockerPost
+10	keshbek	F	 ro‘yxatga olingan cheklar uchun hisoblangan [keshbek] summasi bekor qilingan.
+11	gi	E	lq vakillari &ldquo;Sudlar to‘g‘risida&rdquo;[gi] qonun loyihasini ikkinchi o‘qishda
+12	sud’yalarning	N	iplari qayta ko‘rib chiqilyapti. Shuningdek, [sud’yalarning] maqomi, ularning mustaqilligi kafo
+13	sud’yalik	N	alar bilan sud’yalik lavozimiga nomzodlar va [sud’yalik] lavozimiga tayinlanadigan, saylana
+14	MUSAYEVToshkent	E	uchga kiradi.Davlat mulki qo‘mitasi raisi D. [MUSAYEVToshkent] sh., 2006-yil 28-noyabr,01/19-40-s
+15	XAMKORLIK	E	OTLAR VA JAMG‘ARMALAR HAMDA ILMIY TEXNIKAVIY [XAMKORLIK] BO‘YIChA XALQARO BITIMLAR DOIRASID
+16	NURMURODOVToshkent	E	sonO‘zbekiston Respublikasi Moliya vaziri M. [NURMURODOVToshkent] sh.,2001-yil 28-avgust, 89-sonO‘zb
+17	xandag‘ining	F	olgan holda aniqlanishi; ko‘rikdan o‘tkazish [xandag‘ining] kengligi 0,9 metrdan kam bo‘lmasli
+18	fevralAT	E	lishilgan.Moliya vaziri R. AZIMOV2016-yil 16-[fevralAT] Xalq banki Boshqaruvi raisi A. ABD
+19	sharhiMazkur	E	 qaroriga o‘zgartirish kiritish haqida LexUZ [sharhiMazkur] qaror O‘zbekiston Respublikasi Pre
+20	MIRZIYOYEVToshkent	E	O‘zbekiston Respublikasining Bosh vaziri Sh. [MIRZIYOYEVToshkent] sh.,2016-yil 19-avgust,270-son(O‘z
+21	Uzbekistan	X	a IT Park, Cisco va digital operator Beeline [Uzbekistan] tomonidan tashkil etiladi.
+22	Uskanboy	F	adaryo viloyati Muborak tumani hokimi;Atemov [Uskanboy] – Toshkent viloyati Yuqori-Chirchi
+23	Pastdo‘rg‘om	F	aisi;Ishmurotova Ziyoda – Samarqand viloyati [Pastdo‘rg‘om] tumani hokimi o‘rinbosari, ayollar
+24	Kunsulu	F	nbosari, ayollar qo‘mitasi raisi;Normurotova [Kunsulu] – Navoiy viloyati Konimex tumani h
+25	Eduards	F	oqning O‘zbekistondagi delegatsiyasi rahbari [Eduards] Stiprays ishtirok etdi.
+26	Hospodarske	X	 qizil ichki kiyimni ilib ketishdi. Bu haqda [Hospodarske] Noviny (HN) xabar bermoqda.
+27	gradi	F	uzra “hilpiragan”. Shu munosabat bilan Praga [gradi] ma’muriyati ichki tergovlarni bosh
+28	Plakvenil	F	Tibbiyot fanlari nomzodi «[Plakvenil]» dori vositasiga ham to‘xtalib o‘t
+29	Plakvenil	F	sni davolash protokollarining dastlabkisiga «[Plakvenil]» kiritilgan edi. Lekin hozirgi pro
+30	Hamroboyeva	F	 davlatlarida bu dori ishlatilgan, – degandi [Hamroboyeva].
+31	abakavir	F	, entekavir, oksolin, umifenovir, lamivudin, [abakavir], rutan kabi ta’sir etuvchi moddala
+32	Stalinobod	F	da, ya’ni oz emas ko‘p emas 32 yil mobaynida [Stalinobod] deb nomlanganini ko‘pchilik unutib
+33	Pishpek	F	Qirg‘iziston poytaxti dastlab [Pishpek] deb nomlangan. Ammo 1926 yilda, in
+34	Edo	F	biladi. Lekin Parij nomi Lyutetsiya, Tokio – [Edo] (1868 yilga qadar), Pekin – Peypin
+35	Baytaun	F	o – Kristianiya, Kopengagen – Gavn, Ottava – [Baytaun], Kinshasa – Leopoldvil, Xelsinki –
+36	Tropikamid	F	na “Gerika”, 400 dona “Selofen” va 198 dona “[Tropikamid]” kuchli ta’sir qiluvchi dori vosit
+37	Pear	X	Kompaniya [Pear] Technologies o‘z logotipida tishla
+38	Technologies	X	, nok — olma singari yaxshi meva, mana, Pear [Technologies] o‘z iste’molchilariga nimani sha’m
+39	Forta	F	“ [Forta] Business Education ” trening marka
+40	Sishuanbann	F	lanuvchi jonivorlar hisoblanadi. Ular asosan [Sishuanbann] okrugi, shuningdek Pauer va Lintsa
+41	Air	X	Lion Air, Finlyandiyaning Finnair, Makaoning [Air] Macau, Singapurning Cathay Pacific
+42	Di	F	Italiyalik insayder va jurnalist Janluka [Di] Marsioga ko‘ra, «Kalyari» Shomurod
+43	Liverani	F	tishidan umidlarini uzishgandi. Sababi Fabio [Liverani] murabbiyligida elitaga qaytishni m
+44	Raneri	F	iqarilgach, rahbariyat ishsiz yurgan Klaudio [Raneri] bilan mavsumni yakunlashga qaror q
+45	Spetsiya	F	«Roma» va «[Spetsiya]» bilan taqqoslaganda, Eldor Shomur
+46	Umala	F	qda ushlab turilgan sobiq prezidenti Olyanta [Umala] va uning rafiqasi Nadin Erediya 30
+47	Umala	F	iltimosini qondirishga qaror qildi. Natijada [Umala] va uning rafiqasi turmada 9 oy o‘t
+48	markirovkalashning	F	ikasi prezidenti “Alohida turdagi tovarlarni [markirovkalashning] zamonaviy usullarini joriy etishga
+49	markirovkalashga	F	‘rsatilgan, shu jumladan, aksizli tovarlarni [markirovkalashga] doir xizmatlarni bevosita markirov
+50	markirovkalash	F	i markirovkalashga doir xizmatlarni bevosita [markirovkalash] bo‘yicha xizmatlar yagona yetkazib
+51	markirovkalash	F	[markirovkalash] bo‘yicha xizmatlar yetkazib beruvc
+52	Cristiano	X	— Cristiano Ronaldo (@[Cristiano]) 5 fevralya 2016
+53	fevralya	X	— Cristiano Ronaldo (@Cristiano) 5 [fevralya] 2016
+54	Express	X	ikaning Chikago shahriga tegishli, deb yozdi [Express].
+55	Ris	F	aku tezkor goli bilan hisobni ochgan bo‘lsa, [Ris] Jyeyms farqni ikkitaga yetkazdi.
+56	Mendi	F	Chelsi – [Mendi], Jyeyms, Aspilikueta, Ryudiger, Kr
+57	Valeri	F	a Papon parlament deputatiga aylanadi, keyin [Valeri] Jiskar-d-Esten prezidentligi davri
+58	Papon	F	lanmadi. Biz ko‘prog‘ini kutgandik. Bu ishni [Papon] yolg‘iz o‘zi qilmagan. Parij marka
+59	Frans-press	F	chasidan yaxshi xabardor bo‘lishgan», deydi «[Frans-press]» agentligiga irqchilikka qarshi Af
+60	Reuters	F	ida e’lon qilishi mumkin, deb xabar bermoqda [Reuters].
+61	Akbaba	F	– 49 Klasson, 2:1 – 51 Chalxanoglu, 2:2 – 88 [Akbaba], 2:3 – 90 Akbaba.
+62	Shvetsiya	F	[Shvetsiya] – Olsen, Yansson, Augustinsson, Ly
+63	Xilemark	F	nsson, Lyustig (Kraft, 79), Lindelef, Ekdal ([Xilemark], 56), Durmaz (Roden, 71), Klasson,
+64	Chelik	F	Turkiya – Bolat, Seyundjyu, Ayxan, [Chelik], Bayram, Topal (Akbaba, 62), Yokus
+65	Tsukudyan	F	enalti Stanchu, 2:1 – 63 Mitrovich, 2:2 – 68 [Tsukudyan].
+66	Muhammadkaliy	F	ishi doirasida Qirg‘iziston hukumati rahbari [Muhammadkaliy] Abilg‘oziyev bilan uchrashdi.
+67	Empresariales	X	 manbalari bilan shug‘ullanuvchi Inversiones [Empresariales] Vapat kompaniyasi milliy komissiya
+68	Vapat	F	an shug‘ullanuvchi Inversiones Empresariales [Vapat] kompaniyasi milliy komissiyaga ari
+69	o‘o‘tizga	E	. Sohil xavfsizligi xizmati xodimlari suvdan [o‘o‘tizga] yaqin jasadni olib chiqishdi. Ular
+70	kimyoviyterapiya	E	ydi va eng samarali ta’sir etuvchi vosita bu [kimyoviyterapiya] va hujayralarning ko‘chirib o‘tkaz
+71	mepesutstsinat	F	 o‘tkazilishi hisoblanadi. Ammo omatsetaksin [mepesutstsinat] moddasi saratoni o‘simtalarining o
+72	Images	X	Donald Tramp va Megan Rapino. Foto: Getty [Images]
+73	Rapino	F	ir necha kishi uchungina sozdir”, deb aytgan [Rapino] taklifga javoban.
+74	oktyabrda	N	Bloger Umid G‘afurov ham 9 [oktyabrda] yuz bergan, insonlar o‘limiga saba
+75	ketayotib	F	r xil holat bo‘lishi mumkin. Haydovchi rulda [ketayotib] infarkt bo‘lishi, yuragi to‘xtab q
+76	Jyetisu	F	a, Olmaota, Chimkent, Abay, Oqmo‘la, Jambil, [Jyetisu], Qarag‘anda, Qo‘stanoy, Pavlodar, 
+77	Qo‘stanoy	F	 Abay, Oqmo‘la, Jambil, Jyetisu, Qarag‘anda, [Qo‘stanoy], Pavlodar, Shimoliy Qozog‘iston, T
+78	ga	F	Unda fuqaro X.A. fuqaro S.R.[ga] o‘zini “F” MChJ xodimi deb tanisht
+79	Uzbekistan	X	amarqand – Olmaota – Samarqand yo‘nalishida “[Uzbekistan] Airways” va “Air Astana” aviakompa
+80	farmasevtika	N	h, qurilish, qishloq xo‘jaligi, baliqchilik, [farmasevtika], elektrotexnika, kimyo va engil sa
+81	so‘mSabzi	E	g) 3000 – 7000 so‘m Piyoz (1 kg) 1000 – 4000 [so‘mSabzi] (1 kg) 1000 – 5500 so‘mTuxum (10 d
+82	The	X	 yilgi futbol mavsumiga tegishli, deb yozadi [The] Sun gazetasi.
+83	oktyabrdagi	N	noatlantirilib, tuman hokimining 2018 yil 15 [oktyabrdagi] qarorining 2-bandi, ya’ni “Bog‘ish
+84	daxliz	E	dan 40,75 kv. metr 3 ta yashash xonasi, 2 ta [daxliz] hammom, hojatxona, ayvon, hammom-h
+85	etirof	E	hammom-hojatxona va soyabonlarga mulk huquqi [etirof] etilsin” deb o‘zgartirish kiritilg
+86	sentyabrdagi	N	Shuningdek, tuman hokimining 2021 yil 18 [sentyabrdagi] qarori bilan tuman hokimining 2021
+87	sentyabrdagi	N	gi qarori bilan tuman hokimining 2021 yil 10 [sentyabrdagi] qarori o‘zgartirish kiritilib, ya’
+88	oktyabrdagi	N	 ko‘rinishicha, tuman hokimining 2018 yil 15 [oktyabrdagi] qaroriga bilan Mirobod tumani, Bog
+89	inootlarga	E	gan, ya’ni arizachi S.A. ning mazkur bino va [inootlarga] nisbatan mulk huquqi bekor qilinga
+90	sentyabrdagi	N	g 2021 yil 10 sentyabrdagi hamda 2021 yil 18 [sentyabrdagi] qarorlarini haqiqiy emas deb topis
+91	oktyabrdagi	N	Jumladan, 2018 yil 22 [oktyabrdagi] O‘RQ-503 – sonli Qonun bilan MJtKn
+92	Mamadaliev	N	daryo viloyat sudi raisining o‘rinbosari O‘. [Mamadaliev]
+93	videoma’lumotlar	F	ing markaziga avtomatik tarzda geo, audio va [videoma’lumotlar] yopiq (himoyalangan) aloqa kanalla
+94	Frida	F	ksika sudi butun dunyoga mashhur rassom ayol [Frida] Kalo shaklidagi Barbi qo‘g‘irchoql
+95	Mattel	F	Mart oyining boshida Amerikaning [Mattel] qo‘g‘irchoqlar kompaniyasi “ilhoml
+96	jizasi	E	sabab bo‘lgandi. Kimdir uni me’morchilik mo‘’[jizasi] deb atasa, yana kimdir boshqacha m
+97	Kaxetiya	F	 podsholigining poytaxti sanalgan. Hozir ham [Kaxetiya] muzofotining markazi hisoblanadi. 
+98	Telavi	F	hada 20 mingga yaqin aholi istiqomat qiladi. [Telavi] markazida o‘rta asrlarga mansub Ir
+99	holos	E	unga kelib, bu inshootning minoralari qolgan [holos]. Ayni paytda qasrni qayta tiklash 
+100	Innovasion	N	“[Innovasion] g‘oyalar etakchisi” ko‘krak nishon
+101	kelmiz	E	 olish kunlaridan keyin ishga horib-charchab [kelmiz]. Charchaganingiz yuz-qo‘zingizdan 
+102	bilnmasligi	E	hab kelmiz. Charchaganingiz yuz-qo‘zingizdan [bilnmasligi] uchun quyidagi tavsiyalarimizdan f
+103	Shumkov	F	lar uchun kechgan bahsda rossiyalik Vsevolod [Shumkov] bilan kuch sinashdi.
+104	Pro	X	Farg‘onaliklar [Pro] Ligada mavsumni ko‘tarinki kayfiya
+105	Qatarning	F	ad Isaev harakat qilayotgan "Istiqlol" klubi [Qatarning] "Al-Rayyan"i bilan o‘zaro munosaba
+106	Eden	F	Aksel Vitcel [Eden] Azarning faoliyatini yakunlash qar
+107	Faraoni	F	 Silvestri, Alan Emperor, Rraxmani, Gyunter, [Faraoni], Lazovich, Amrabat, Verre, Pessina
+108	Vekich	F	Xorvatiyalik Donna [Vekich] va italiyalik Elizabet Kochiaretto
+109	Ladies	X	Shu tariqa, "Palermo [Ladies] Open" turnirining chorak finalida 
+110	Kochiaretto	F	rmo Ladies Open" turnirining chorak finalida [Kochiaretto] estoniyalik Anett Kontavet yoki ge
+111	Bordo	F	Ma’lumot uchun, Shamax faoliyati davomida "[Bordo]", "Arsenal", "Vest Xem", "Kristal 
+112	Xem	F	faoliyati davomida "Bordo", "Arsenal", "Vest [Xem]", "Kristal Pelas" va "Kardiff" kab
+113	afrika	E	Bu galgi [afrika] chempionatida qatnashadigan terma 
+114	Song	F	Kamerunliklar ustozi Rigober [Song] “Bavariya” hujumchisi Erik Maksim 
+115	Nitstsa	F	 Peseyro ayrim voz kechishga majbur bo‘ldi. “[Nitstsa]” hujumchisi Teremi Moffi terma jam
+116	xissa	E	eksiyasi tarqalishining oldini olishda ulkan [xissa] qo‘shish talab etilmoqda.
+117	Premyer	F	Angliya [Premyer] Ligasini muntazam kuzatib boradiga
+118	Poseidon’ning	F	avfsiz emas deb hisoblaydi, chunki Su-30 P-8 [Poseidon’ning] naq qarshisidan uchib o‘tgan, nati
+119	Vaydenholzer	F	Delegatsiya tarkibidan deputatlar Yozef [Vaydenholzer] (Avstriya), Klaus Buxner va Yoaxim
+120	Buxner	F	utatlar Yozef Vaydenholzer (Avstriya), Klaus [Buxner] va Yoaxim Zeller (Germaniya) o‘rin
+121	bozori’ligicha	E	hunki nom o‘zgargani bilan xalq tilida ‘Oloy [bozori’ligicha] qolaveradi. Xalq ongiga singib ket
+122	Xonadongizga	E	pmiz. Umid qilamanki, xotirjam va sabrlisiz. [Xonadongizga] tinchlik tilayman”, — deb yozadi L
+123	rekords	X	Eslatib o‘tamiz, Lolaning otasi, “Tarona [rekords]” kompaniyasi rahbari Ravshan Yo‘ld
+124	oktyabr	N	Toshkentda 2023-yil 18—19-[oktyabr] kunlari Where in the World is Tash
+125	Qurbanmedov	F	ayli tumanida yashovchi urush faxriylari — R.[Qurbanmedov], J.Utambetov va N.Isakovga GM Uzbe
+126	aviashouda	F	Dastlabki ma’lumotlarga ko‘ra, havo kemasi [aviashouda] ishtirok etish uchun tayyorgarlik 
+127	salash	E	lari uzoq vaqtdan beri kartoshkalarni qanday [salash] kerak degan muammoni unutgan. Kart
+128	kartoshakalarni	E	in. Ustiga quritilgan yalpiz kukunini sepish [kartoshakalarni] zararkunandalardan himoya qiladi.
+129	Karan	F	qli aktrisalaridan biri Fahriye Evjen o‘g‘li [Karan] bilan tushgan suratini sahifasiga 
+130	folloverlariga	F	Husnora Shodiyevada koronavirus aniqlandi. U [folloverlariga] ayni paytda o‘zini qanday his qila
+131	la	X	adim. Televizorni yoqsam Coldplay’ning “Viva [la] Vida”si yangrayotgan ekan. Shundan
+132	Vida	X	m. Televizorni yoqsam Coldplay’ning “Viva la [Vida]”si yangrayotgan ekan. Shundan buyo
+133	Jak	F	hibi u yerda idish yuvuvchi bo‘lib ishlardi. [Jak] bir kuni yoshlar jamoasining o‘yin
+134	Van	F	‘lib, boshqa narsalarga e’tibor qaratmasdi”. [Van] Deykning qizlarga qaramasligini ya
+135	van	F	z bo‘lsa ham “Seltik”ka 6 ta gol urdi. Lekin [van] Deyk asosiy tarkibda doimiy tushar
+136	Van	F	[Van] Deyk “Seltik”da o‘ynab yurgan vaqt
+137	van	F	2017-yil yozida “Liverpul” [van] Deykni sotib olish uchun jiddiy ha
+138	Normatov	F	Behzod [Normatov] bu borada hali bir to‘xtamga kelin
+139	Uklon	F	“[Uklon]” ayni paytda Toshkentda quyidagi m
+140	Smus	F	rel oyi boshida kompaniyasi asoschisi Sergey [Smus] “Uklon” taksi xizmati tez orada ik
+141	kard	X	Sayfullo Soipov AQShga “Grin [kard]” orqali kelgan. Tramp bu lotereyan
+142	megapikselli	F	rtfonning orqa panelida asosiy kameraning 16 [megapikselli] bittalik sensori, old panelda esa 
+143	megapikselli	F	pikselli bittalik sensori, old panelda esa 8 [megapikselli] sensor joylashgan. Old kamera, shu
+144	Full	X	Video Galaxy A8 romsiz [Full] HD Super AMOLED displey bilan jiho
+145	Kiber-boshlovchining	F	[Kiber-boshlovchining] yaratuvchilarining so‘zlariga ko‘r
+146	i-Sanj’ning	F	ning yaratuvchilarining so‘zlariga ko‘ra, bu [i-Sanj’ning] tezkor va xatosiz yangiliklardan x
+147	xavbeki	F	Braziliyaning “Santos” klubi [xavbeki] Rodrigo Goes “Real”ga o‘tishga yaq
+148	Braziyaliya	E	Eslatib o‘tamiz, 17 yoshli futbolchi [Braziyaliya] chempionatining so‘nggi turida “Vi
+149	Alimov	F	Rashid [Alimov] O‘zbekiston Prezidenti saylovi mam
+150	Dragan	F	oliddin Masharipov (Dostonbek Hamdamov, 66), [Dragan] Cheran, Igor Sergeyev (Eren Derdiy
+151	Sobirjonovna	F	Dilorom [Sobirjonovna] Abdurahmonova Yashnobod tumani IIO
+152	Uljan	F	podpolkovnik [Uljan] Askarovna Jumadullayeva Yashnobod 
+153	Xurramovna	F	Podpolkovnik Qunduz [Xurramovna] Jo‘rayeva Olmazor tumani IIO FMB 1
+154	Bazartayevna	F	Podpolkovnik Rano [Bazartayevna] Niyazxanova Bektemir tumani IIO FM
+155	Salohiddinovna	F	Podpolkovnik Shoira [Salohiddinovna] Sobirova Chilonzor tumani IIO FMB 
+156	Jengisbayevna	F	Podpolkovnik Gulnora [Jengisbayevna] Umarova Yakkasaroy tumani IIO FMB 
+157	Yo‘ldashevna	F	Mayor Kamola [Yo‘ldashevna] Hikmatova Mirobod tumani IIO FMB 1
+158	gacha	F	yog‘ingarchiliklar, kuchli shamol (23-28 m/s [gacha]) va haroratning sovib ketishini pr
+159	butalashda	F	ashkilotlar tomonidan daraxtlar va butalarni [butalashda] ularning o‘sish darajasiga shikast
+160	Valsh	F	an tashqari sovrin uchun irlandiyalik Kallum [Valsh], meksikalik Xose Salas, amerikalik
+161	Oltmen	F	ng ko‘zga ko‘ringan vakillari Ilon Mask, Sem [Oltmen], Mark Sukerberg, Sundar Pichai va 
+162	The	X	‘yicha muzokaralar uchun yig‘ildi. Bu haqda “[The] New York Times” nashri xabar berdi
+163	Meta	F	 qilishdagi imkoniyatlarini haqida eslatgan. [Meta] kompaniyasi egasi Mark Sukerberg h
+164	Nvidia	F	kompaniyaning yana bir vakili Satya Nadella, [Nvidia] kompaniyasidan Jensen Xuang ham is
+165	intelekt	N	ridan birida texnologiya rahbarlarini sun’iy [intelekt] "sivilizatsiya halokatiga" olib ke
+166	gacha	F	umkin. Momaqaldiroq paytida shamol 18-23 m/s [gacha] kuchayishi mumkin, ba’zida esa 25-
+167	gacha	F	cha kuchayishi mumkin, ba’zida esa 25-28 m/s [gacha] kuchayishi, ayrim joylarda chang-t
+168	Repp	F	Seconds To Mars, BTS a’zosi Jung Kuk va Rene [Repp] ham bor edi.
+169	Qorayev	F	Samandar [Qorayev], “O‘zbekenergo” mutaxassisi:
+170	Toshelektroapparat	F	ofiq Fransiyaning “Sagemcom” kompaniyasi va “[Toshelektroapparat]” MChJ tomonidan ishlab chiqarilgan
+171	Abduqahhorovich	F	on Respublikasi Bosh vaziri o‘rinbosari Aziz [Abduqahhorovich] Abduhakimov rais etib saylandi.
+172	Tetauon	F	ofestivali hamda Marokashda o‘tkazilgan VII “[Tetauon]” xalqaro film maktablari kinofesti
+173	The	X	llarni suv bilan to‘ldira boshlagani haqida "[The] Wall Street Journal" (WSJ) nashri 
+174	coat	E	2020-yil 24-noyabr [coat] 13:00 ga qadar O‘zbekistonda koron
+175	ni	F	an solishtirilganda ushbu ko‘rsatkich 15,6 % [ni] tashkil etdi.
+176	Singapul	E	JIBC’da [Singapul], Birlashgan Arab Amirliklari, Indo
+177	Federation	X	oshlar o‘rtasidagi World Professional Boxing [Federation] va 66,7 kg gacha yarim o‘rta vaznd
+178	Bajavaga	F	i jangda u indoneziyalik 34 yoshli Aleksandr [Bajavaga] (41−2−4, 14 KO) qarshi ringga ko‘t
+179	Navbog‘	F	7 iyun kuni soat 19:30 larda Urgut tumani «[Navbog‘]» ko‘chasida yashovchi fuqaro J.M. 
+180	byudjet	N	jamg‘armalarining byudjetlari hamda soliq va [byudjet] siyosatining asosiy yo‘nalishlari 
+181	byudjeti	N	shadi. 2017-yilgi ijtimoiy xarajatlar davlat [byudjeti] barcha xarajatlarining 59,7 foizin
+182	byudjetning	N	batan 19,5 foizga oshadi, bu esa keyinchalik [byudjetning] daromad bazasi oshishini ta’minlay
+183	Gulyamovga	F	ntexnazorat” davlat inspeksiyasi boshlig‘i B.[Gulyamovga] yuborilgan parlament so‘roviga ber
+184	istemol	E	Yodlangan tuzni doimiy [istemol] qilish, suv ichish rejimiga amal q
+185	Enerji	F	r stanitsiyasi qurilishi boshlangandi. “ODAS [Enerji] CA” MCHJga shaklidagi xorijiy korx
+186	stantsiyasining	N	 dollarini tashkil qiladigan bu yangi elektr [stantsiyasining] quvvati 174 megavatt bo‘lib, viloy
+187	tvga	N	yoki noutbuklar orqali istalgan joyda onlayn [tvga] ulanish imkoni mavjud. Shunga qara
+188	tushintiramiz	E	rtishuvlarga sabab bo‘lgan. Keling, soddaroq [tushintiramiz]. Agar sizning kvartirangizda suv h
+189	byudjeti	N	larning fikricha, hisoblagich o‘rnatish oila [byudjeti] uchun ancha foydali.
+190	demakdir	F	aki ko‘p pul to‘lamaslik orqali pulni tejash [demakdir].
+191	Shadmanov	F	hdi. Ularni Sog‘liqni saqlash vaziri Alisher [Shadmanov] kuzatib qo‘ydi.
+192	Tulegenova	F	dan boshim ko‘kka yetgudek, – deydi Akshagul [Tulegenova]. – Xonadonimizda qo‘shaloq bayram 
+193	Akshagul	F	i, Konimex, Qiziltepa tumanlaridan saylangan [Akshagul] opa deputat bo‘lguniga qadar ta’li
+194	Akshagul	F	alaveradi, – deya suhbatimizga xulosa yasadi [Akshagul] Tulegenova.
+195	gi	E	h va qabul qilish, “Chiqindilar to‘g‘risida” [gi] qonunni yangi tahrirda qabul qilis
+196	ketganmidi	F	izga kelganmidi, kitobiga so‘zboshi yozdirib [ketganmidi]? Birinchi kitobi chiqqanmidi o‘sha
+197	chiqqanmidi	F	‘zboshi yozdirib ketganmidi? Birinchi kitobi [chiqqanmidi] o‘sha yerda? Mana, endi sizni chan
+198	uxlolmadi	F	Adib o‘sha oqshom [uxlolmadi]. Yozolmadi ham. U xabar kutardi. S
+199	ga	F	ildi. Uning ilk sahifasida “Qadrli do‘stim O.[ga] bag‘ishlayman” degan satrni o‘qiga
+200	kazolarni	E	etrik funksiyalar, logarifmlar, radian va ho [kazolarni] ham hisoblash imkonini beradi. Sta

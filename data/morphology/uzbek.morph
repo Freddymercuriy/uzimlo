@@ -15,6 +15,7 @@
 #             vowel drop: burun → burni; stem flags kq / drop; suffixes marked ~kq)
 #     ^text   the preceding segment changes its final a→o, i→u (ishla → ishlovchi, oʻqi → oʻquvchi)
 #     text~kq the suffix itself alternates k→g / q→gʻ before !-suffixes (lik → ligi, moq → mogʻim)
+#   TAG@cyr (or @lat95, @lat26): the edge exists in that script only
 # The graph must be acyclic: derivation leads to classes that do not derive again.
 # Every edge has tests: tests/UzImlo.Core.Tests/MorphologyTests.cs (positive and negative forms).
 
@@ -122,6 +123,9 @@ class N.Prt final
   Q mi > N.End
   Q mikan > N.End
   CONJ ki > N.End
+  # Not modelled: the connective -у/-ю, attached in Cyrillic (кечаю кундуз, меҳру шафқат; Latin
+  # writes kecha-yu, rule 55, handled by closed.tsv -u/-yu). Accepting it on every noun made
+  # i/u typos valid (китоби → китобу): injected detection cyr 90.9 → 89.8 % (M5, 2026-12-02).
   LIMP K:kina|Q:qina|*:gina > N.AfterGina
   EMPH V:yoq|C:oq > N.End
 
@@ -179,6 +183,7 @@ class ADV final
 
 class W final
   > N.Prt
+  PR3 dir > N.Prt                # shudir, uchundir, bilandir
 
 # ─────────────────────────── Numerals ───────────────────────────
 

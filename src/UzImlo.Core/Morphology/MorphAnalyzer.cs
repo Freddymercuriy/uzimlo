@@ -54,9 +54,10 @@ public sealed class MorphAnalyzer
 
     /// <summary>
     /// All analyses of <paramref name="word"/> (`lat95`, any case and apostrophe variant), simplest
-    /// first (fewest suffixes); empty if the word is not in the lexicon.
+    /// first (fewest suffixes); empty if the word is not in the lexicon. <paramref name="script"/> is
+    /// the script the word was written in (edges marked for one script, such as Cyrillic -у/-ю).
     /// </summary>
-    public IReadOnlyList<WordAnalysis> Analyze(string word)
+    public IReadOnlyList<WordAnalysis> Analyze(string word, Script script = Script.Latin95)
     {
         string canonical = WordNormalizer.Normalize(word);
         if (canonical.Length == 0)
@@ -79,7 +80,7 @@ public sealed class MorphAnalyzer
                 foreach (var r in refs)
                 {
                     var ctx = Phonology.ContextOf(r.Surface.ToLowerInvariant());
-                    Parse(form, i, r.Class, ctx, r.Rule, r, [], results);
+                    Parse(form, i, r.Class, ctx, r.Rule, r, [], results, script);
                 }
             }
         }
@@ -107,7 +108,7 @@ public sealed class MorphAnalyzer
         }
     }
 
-    private void Parse(string word, int pos, int cls, PhonContext ctx, FirstRule rule, StemRef stem, List<Morph> chain, List<WordAnalysis> results)
+    private void Parse(string word, int pos, int cls, PhonContext ctx, FirstRule rule, StemRef stem, List<Morph> chain, List<WordAnalysis> results, Script script)
     {
         if (results.Count >= MaxAnalyses * 4)
         {
@@ -128,7 +129,7 @@ public sealed class MorphAnalyzer
         {
             foreach (var edge in _grammar.Classes[c].Edges)
             {
-                if (edge.IsEmpty)
+                if (edge.IsEmpty || !edge.AppliesTo(script))
                 {
                     continue;
                 }
@@ -154,7 +155,7 @@ public sealed class MorphAnalyzer
                     if (pos + text.Length <= word.Length && string.CompareOrdinal(word, pos, text, 0, text.Length) == 0)
                     {
                         chain.Add(new Morph(edge.Tag, text));
-                        Parse(word, pos + text.Length, edge.Target, Phonology.ContextOf(text), next, stem, chain, results);
+                        Parse(word, pos + text.Length, edge.Target, Phonology.ContextOf(text), next, stem, chain, results, script);
                         chain.RemoveAt(chain.Count - 1);
                     }
                 }

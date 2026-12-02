@@ -270,7 +270,7 @@ public sealed class MorphCompiler
             {
                 foreach (var edge in _c._grammar.Classes[c].Edges)
                 {
-                    if (edge.IsEmpty)
+                    if (edge.IsEmpty || !edge.AppliesTo(_script))
                     {
                         continue;
                     }

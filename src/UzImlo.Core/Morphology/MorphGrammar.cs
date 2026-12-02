@@ -55,10 +55,14 @@ public sealed record Allomorph(PhonContext Context, string Text, bool TriggersAl
 /// <param name="Allomorphs">Alternatives in priority order; empty for an empty edge.</param>
 /// <param name="Target">Index of the target class.</param>
 /// <param name="AlternatesKq">'~kq' — the suffix itself alternates k→g / q→gʻ before '!' suffixes.</param>
-public sealed record MorphEdge(string Tag, IReadOnlyList<Allomorph> Allomorphs, int Target, bool AlternatesKq)
+/// <param name="Only">'TAG@cyr' — the edge exists only in this script (<see cref="Script.Unknown"/> = all).</param>
+public sealed record MorphEdge(string Tag, IReadOnlyList<Allomorph> Allomorphs, int Target, bool AlternatesKq, Script Only = Script.Unknown)
 {
     /// <summary>True for an empty (ε) edge.</summary>
     public bool IsEmpty => Allomorphs.Count == 0;
+
+    /// <summary>True if the edge exists in <paramref name="script"/>.</summary>
+    public bool AppliesTo(Script script) => Only == Script.Unknown || Only == script;
 
     /// <summary>The first allomorph whose context matches <paramref name="ctx"/>, or null.</summary>
     public Allomorph? Select(PhonContext ctx)
@@ -187,6 +191,19 @@ public sealed class MorphGrammar
                 throw Error(name, line, $"unknown target class '{target}'");
             }
 
+            string edgeTag = tag;
+            var only = Script.Unknown;
+            int at = tag.IndexOf('@', StringComparison.Ordinal);
+            if (at >= 0)
+            {
+                if (!ScriptExtensions.TryParse(tag[(at + 1)..], out only))
+                {
+                    throw Error(name, line, $"unknown script in '{tag}'");
+                }
+
+                edgeTag = tag[..at];
+            }
+
             bool kq = allos.EndsWith("~kq", StringComparison.Ordinal);
             string body = kq ? allos[..^3] : allos;
             var alternatives = new List<Allomorph>();
@@ -198,7 +215,7 @@ public sealed class MorphGrammar
                 }
             }
 
-            classes[cls].Edges.Add(new MorphEdge(tag, alternatives, t, kq));
+            classes[cls].Edges.Add(new MorphEdge(edgeTag, alternatives, t, kq, only));
         }
 
         var grammar = new MorphGrammar(classes, index);

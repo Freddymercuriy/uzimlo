@@ -62,6 +62,8 @@ M4 Lexicon & morphology · M5 Suggestions & performance · M6 Full application �
 - [x] Required examples pass in every script (`SuggesterTests`, 28 cases)
 - [x] Likely real-word typo check (rare valid word one confusion from a very frequent word)
 - [x] Benchmarks (`uzimlo-cli bench`): 1.06 M words/s, 8.9 ms per suggestion, 243 MB peak
+- [x] Lexicon-based Latin → Cyrillic (`LexiconCyrillicSpeller`): golden 99.98 % of tokens
+- [x] News false-alarm estimate by manual review of 200 flags per script (lat95 1.5 %, cyr 2.1 %)
 - [ ] Cold start of the desktop app (measured in M6/M7)
 
 ## M6 Full application

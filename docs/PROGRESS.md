@@ -15,7 +15,8 @@ Environment setup on a fresh shell: `. scripts/env.sh` (puts the per-user .NET S
 | Metric | Target | Measured | When |
 |---|---|---|---|
 | False alarms, clean legal text (lex.uz) cyr / lat95 / lat26 | ≤ 2 % | 0.15 % / 0.16 % / 0.16 % (raw flags; include source typos) | M4 |
-| Raw flags, held-out news cyr / lat95 / lat26 | ≤ 2 % | 4.15 % / 2.43 % / 2.42 % (include non-standard spellings such as sentyabr/byudjet, names, Arabic religious phrases) | M4 |
+| Raw flags, held-out news cyr / lat95 / lat26 | — | 4.14 % / 2.43 % / 2.42 % | M5 |
+| **Estimated false alarms, held-out news** (200 flags per script classified by hand: `tools/eval/review/news-flags-*.tsv`) | ≤ 2 % | **lat95 1.5 %** (95 % CI 1.4–1.7; 1.8 % if foreign-language text counts) · **cyr 2.1 %** (1.9–2.4; 3.3 % counting Arabic/Russian passages) · lat26 ≈ lat95 (derived text). Of the flags: lat95 E 31 / N 20 / X 24 / F 125, cyr E 31 / N 10 / X 56 / F 103 (E error in source, N non-standard spelling, X foreign text, F correct word) | M5 |
 | Injected errors detected cyr / lat95 / lat26 | ≥ 90 % | 90.9 % / 89.9 % / 89.0 % (misses are real-word errors) | M5 |
 | Correct fix top-5 / top-1 (injected) | ≥ 85 % / ≥ 60 % | cyr 99.4 / 93.8, lat95 99.5 / 96.2, lat26 98.8 / 94.6 % | M5 |
 | Real misspellings (421 cyr, 368 lat): top-5 / top-1 | ≥ 85 % / ≥ 60 % | cyr 100 / 96.7 %, lat95 100 / 96.2 %, lat26 100 / 96.2 % (detection 100 % by construction) | M5 |
@@ -212,3 +213,21 @@ Hermes channel: `hermes send --list telegram` shows the home channel; test messa
 
 > [UzImlo] Javob (2,7 mlrd shakl haqida): UzImlo hozir har bir alifboda taxminan 67 mlrd soʻz shaklini taniydi (kirill 67,0 mlrd, lotin 66,95 mlrd), yaʼni 2,7 mlrd dan ancha koʻp. Ular roʻyxat emas: 125 ming tekshirilgan oʻzak va qoʻshimcha qoidalaridan hosil boʻladi, shuning uchun bitta alifbo 2 MB joy oladi.
 > Manba: internetdagi 490 mln soʻzli matnlar (yangiliklar, Telegram, kitoblar), faqat ruxsat etilgan litsenziyalilari. Sunʼiy intellektdan soʻz olmayman: u koʻpincha notoʻgʻri shakl toʻqiydi. Toʻgʻrilik raqam bilan oʻlchanadi: qonun matnlarida toʻgʻri soʻzni xato deb belgilash atigi 0,15 %.
+
+### 2026-12-02 — M5 close-out: news false alarms, lexicon-based Cyrillic, Izoh analyser
+
+- False alarms on held-out news, estimated by classifying 200 random flags per script by hand:
+  lat95 ≈ 1.5 %, cyr ≈ 2.1 % (the target is ≤ 2 %; legal text 0.15 %). Most false alarms are names
+  of people, places and brands (no name list can be complete), then words missing from the lexicon
+  (*markirovkalash*, *пульмонология*, *цивилизация*), suffixes after units/initials (*m/s gacha*,
+  *O.ga*) and, in Cyrillic, religious texts: Arabic formulas (counted separately as X) and the
+  connective -у/-ю (*меҳру шафқат*).
+- Tried and reverted: accepting attached -у/-ю in Cyrillic (rule 55 hyphenates it in Latin, so it is
+  Cyrillic-only — new grammar syntax `TAG@cyr`). It removed 0.3 pp of news flags but made i/u typos
+  valid (*китоби → китобу*): injected detection fell 90.9 → 89.8 %. Kept: -dir on function words.
+  These grammar experiments were prompted by the held-out review; the estimate above was measured
+  before them and the retained change moved the raw cyr rate by 0.01 pp only.
+- Lexicon-based Latin → Cyrillic (ц, ь, э): golden 99.93 → 99.98 % of tokens.
+- Izoh: analyser over the compiler's grammar; English glosses (CC BY-SA, separate file).
+- Owner: answered "2.7 billion forms" (we accept ~67 billion per script; correctness is measured,
+  not the count). uzmorph licensing question still open (default: keep, flagged).
