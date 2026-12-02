@@ -115,7 +115,7 @@ Text pairs meet WCAG AA (≥ 4.5:1), marks and icons ≥ 3:1 (`DesignSystemTests
 - **Suggestions menu**: suggestions first (semibold), then replace all, ignore, add to dictionary,
   Izoh, clipboard; icons; opened by keyboard (Shift+F10, Menu key or Ctrl+.) it appears under the
   word with the first suggestion selected.
-- **Dialogs**: one frame for all (`DialogFrame`): title 20 px inside the window, body on
+- **Dialogs**: one frame for all (`Dialogs.Frame`): title 20 px inside the window, body on
   `Uz.Surface`, footer on `Uz.Panel` with the primary button (accent) on the right; Enter = primary,
   Esc = cancel; list actions sit under the list they act on, so no button is ever clipped.
 
@@ -137,5 +137,5 @@ Text pairs meet WCAG AA (≥ 4.5:1), marks and icons ≥ 3:1 (`DesignSystemTests
   navigation, suggestions menu, dialogs, automation names, contrast, minimum window size).
 - Gallery screenshots before/after in `docs/screenshots/`.
 - Windows: CI smoke test (install, self-test, cold start) plus a real screenshot of the running
-  program from the Windows runner; start-up, memory and typing figures compared with v1.0.0 in
-  `docs/PROGRESS.md`.
+  program from the Windows runner (`screenshots/v1.1-windows-light.png`, `-dark.png`); start-up,
+  memory and typing figures compared with v1.0.0 in `docs/PROGRESS.md` (M8 entry).

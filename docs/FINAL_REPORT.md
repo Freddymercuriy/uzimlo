@@ -3,6 +3,11 @@
 Date: 2026-12-02 · Repository: <https://github.com/Freddymercuriy/uzimlo> (private) ·
 Release: <https://github.com/Freddymercuriy/uzimlo/releases/tag/v1.0.0>
 
+> **Update, 1.1.0 (2026-12-02):** the interface was redesigned (themes, command bar, status bar,
+> panels, dialogs, icon, keyboard access); the checker and its data are unchanged, so the quality
+> figures below still hold. See [UI_DESIGN.md](UI_DESIGN.md), the `[1.1.0]` entry in
+> [CHANGELOG.md](../CHANGELOG.md) and the M8 entry in [PROGRESS.md](PROGRESS.md).
+
 UzImlo is an original, fully offline Windows spell checker for Uzbek in Cyrillic (`cyr`), Latin 1995
 (`lat95`) and the reformed Latin of Law OʻRQ-1184 (`lat26`). It was built clean-room from the
 public description of the reference product only (no binaries, word lists, texts, assets or names
@@ -132,7 +137,7 @@ automata (metadata: 124 782 stems, data hash `7f86c3b0…`), `portable.txt`, `QO
   (ADR 0003); no code change is expected.
 - Installer wizard in English or Russian (Inno Setup has no official Uzbek translation); the
   application itself is fully Uzbek.
-- The find/replace panel comes from AvaloniaEdit and shows English tooltips.
+- ~~The find/replace panel comes from AvaloniaEdit and shows English tooltips.~~ Translated in 1.1.0.
 - Binaries are not code-signed (SmartScreen warning on first start); signing costs money and was not
   bought.
 - A few lexicon defects are known (e.g. *toshkent* is a common noun in uzmorph, so lower-case

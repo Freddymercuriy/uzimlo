@@ -23,7 +23,7 @@ qoʻshimcha komponentlar talab qilinmaydi, hech qanday maʼlumot yuborilmaydi.
 - Qulay koʻrinish: tugmalar paneli, alifbo almashtirgich, yorugʻ va qorongʻi mavzu (Windows
   mavzusiga ergashadi), matn kattaligi, klaviatura bilan toʻliq boshqarish.
 
-![Qorongʻi mavzu](docs/screenshots/v1.1-main-dark.png)
+![Windows 11 da qorongʻi mavzu](docs/screenshots/v1.1-windows-dark.png)
 
 ## Oʻrnatish
 

@@ -1,7 +1,7 @@
 # Builds the per-user installer from the publish stage and smoke-tests it on Windows (F-13, F-21, F-22):
 # silent install without admin rights, files and Start-menu shortcut present, installed UzImlo.exe
 # --selftest, cold-start measurement, portable zip self-test, silent uninstall leaves nothing behind.
-# Usage (after scripts/publish.sh): pwsh scripts/windows-smoke-test.ps1 -Version 1.0.0
+# Usage (after scripts/publish.sh): pwsh scripts/windows-smoke-test.ps1 -Version 1.1.0
 param(
     [Parameter(Mandatory = $true)][string]$Version,
     [string]$Rid = "win-x64"
