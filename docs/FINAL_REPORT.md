@@ -56,7 +56,7 @@ news documents held out of the corpus before frequencies were counted). Full met
 | lat95 ↔ lat26 | 100 % | 131 / 131 (only documented difference: *sʼh*) | met |
 | Batch checking | ≥ 50 000 words/s | 0.9–1.06 million words/s | met |
 | Typing in a 100-page document | no lag | re-check after a keystroke in 219 pages: median 20.6 ms, off the UI thread | met |
-| Cold start / memory | ≤ 3 s / ≤ 400 MB | Windows release build 1.2 s, 170–174 MB (§3.1); Linux JIT build 1.8–2.0 s, 270 MB | met |
+| Cold start / memory | ≤ 3 s / ≤ 400 MB | Windows release build 1.2–1.6 s, 170–176 MB (§3.1); Linux JIT build 1.8–2.0 s, 270 MB | met |
 | Core line coverage | ≥ 80 % | 92.9 % | met |
 | CI | green on Linux and Windows | green | met |
 
@@ -72,14 +72,14 @@ was rejected because it made three real misspellings worse); its effect is +0.15
 
 ### 3.1 Windows release build
 
-Measured by the CI smoke test on a GitHub `windows-latest` runner (run 46804528754), installed
+Measured by the CI smoke test on GitHub `windows-latest` runners (runs 46804528754 and 46805185256), installed
 program, self-contained ReadyToRun build with the shipped precompiled automata:
 
 | Measure | Result |
 |---|---|
-| Cold start (process start → window shown and first check done) | 1.19 s and 1.21 s (two runs) — target ≤ 3 s: **met** |
-| Working set after start | 170–174 MB — target ≤ 400 MB: **met** |
-| Language data load | 0.49–0.54 s (precompiled automata matched by data hash; nothing compiled on first start) |
+| Cold start (process start → window shown and first check done) | 1.19–1.57 s (four runs) — target ≤ 3 s: **met** |
+| Working set after start | 170–176 MB — target ≤ 400 MB: **met** |
+| Language data load | 0.49–0.56 s (precompiled automata matched by data hash; nothing compiled on first start) |
 | Installer size / portable zip | 44.5 MB / ~59 MB |
 | `--selftest` of the installed and of the portable program | OK (all scripts, suggestions, lexicon transliteration, Izoh, .docx) |
 | Silent per-user install and uninstall | no administrator rights requested; uninstall leaves no files |
