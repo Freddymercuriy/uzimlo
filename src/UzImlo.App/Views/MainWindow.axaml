@@ -6,6 +6,7 @@
         x:Class="UzImlo.App.Views.MainWindow"
         x:DataType="vm:MainViewModel"
         Title="{Binding Title}"
+        Icon="/Assets/uzimlo.png"
         Width="1100" Height="720" MinWidth="560" MinHeight="360"
         WindowStartupLocation="CenterScreen">
   <Window.Styles>

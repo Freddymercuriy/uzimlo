@@ -114,7 +114,7 @@ set.checking	Tekshirish	Checking
 set.strict	Apostroflarni qatʼiy tekshirish	Strict apostrophe typography
 set.skipForeign	Ruscha va inglizcha soʻzlarni tekshirmaslik	Skip Russian and English words
 set.ignoreAbbr	Qisqartmalarni tekshirmaslik	Skip abbreviations
-set.likelyTypos	Ehtimoliy xatolarni belgilash (hol → xol)	Mark probable typos (hol → xol)
+set.likelyTypos	Ehtimoliy xatolarni belgilash (xol → hol)	Mark probable typos (xol → hol)
 set.latin	Lotin imlosi	Latin orthography
 set.latin.auto	Matndan aniqlash	Detect from the text
 set.latin.lat95	1995-yilgi alifbo	1995 alphabet

@@ -1,36 +1,60 @@
 # UzImlo
 
 **Oʻzbek tilidagi matnlar uchun imlo tekshiruvi** — kirill, lotin (1995) va yangi lotin (2026)
-alifbolarida. Windows uchun mustaqil dastur: internet kerak emas, qoʻshimcha komponent oʻrnatish
-shart emas.
+alifbolarida. Windows 10/11 uchun mustaqil dastur: internet kerak emas, administrator huquqi va
+qoʻshimcha komponentlar talab qilinmaydi, hech qanday maʼlumot yuborilmaydi.
 
-> **Holat:** ishlab chiqilmoqda (bosqich M2 — ishlaydigan skelet). Hozirgi versiyada lugʻat juda
-> kichik (sinov uchun). Rejalar va natijalar: [docs/PLAN.md](docs/PLAN.md), [docs/PROGRESS.md](docs/PROGRESS.md).
+![UzImlo oynasi](docs/screenshots/m6-main-window.png)
 
-## Imkoniyatlar (reja)
+## Imkoniyatlar
 
-- Notoʻgʻri soʻzlar yozish paytida va matn qoʻyilganda qizil toʻlqinli chiziq bilan belgilanadi.
-- Sichqonchaning oʻng tugmasi: tuzatish takliflari, matndagi barchasini almashtirish, eʼtiborsiz
-  qoldirish, shaxsiy lugʻatga qoʻshish.
-- Xatolar roʻyxati, soʻz izohi ("Izoh"), ortiqcha boʻshliqlarni olib tashlash, apostroflarni tartiblash.
-- Bir tugma bilan kirill ↔ lotin ↔ yangi lotin transliteratsiyasi; istisnolar roʻyxati.
-- 2026-yil 21-oktabrdagi OʻRQ-1184-son Qonun bilan tasdiqlangan yangi alifbo (Ö, Ğ, Ş, Ç) qoʻllab-quvvatlanadi.
+- Notoʻgʻri soʻzlar yozish paytida va matn qoʻyilganda qizil toʻlqinli chiziq bilan belgilanadi
+  (aralash kirill-lotin harfli soʻzlar — binafsha, apostrof va eski alifbo — koʻk).
+- Sichqonchaning oʻng tugmasi: tuzatish takliflari, matndagi barchasini almashtirish, oʻtkazib
+  yuborish, shaxsiy lugʻatga qoʻshish, soʻz izohi.
+- Xatolar roʻyxati (har bir xato soʻz va soni; bosilganda keyingi uchrashgan joyiga oʻtadi).
+- **Izoh:** soʻzning asosiy shakli, turkumi va qoʻshimchalari (*kitob + lar + imiz + da*).
+- Bir buyruq bilan kirill ↔ lotin ↔ yangi lotin transliteratsiyasi; istisnolar roʻyxati.
+- 2026-yil 21-oktabrdagi OʻRQ-1184-son Qonun bilan tasdiqlangan yangi alifbo (Ö, Ğ, Ş, Ç).
+- Ortiqcha boʻshliqlarni olib tashlash, apostroflarni tartiblash, aralash harflarni tuzatish.
 - Veb-sahifadan koʻchirilgan matn avtomatik tozalanadi (Bloknot orqali oʻtkazish shart emas).
+- Fayllar: .txt (UTF-8, UTF-16, Windows-1251), .docx, .rtf ochiladi; .txt va .docx saqlanadi; chop etish.
+- Interfeys tili: lotin, yangi lotin, kirill yoki ingliz.
 
 ## Oʻrnatish
 
-Reliz sahifasidan `UzImlo-…-portable-win-x64.zip` faylini yuklab oling, oching va
-`UzImlo\UzImlo.exe` ni ishga tushiring. (Oʻrnatuvchi `UzImlo-Setup-….exe` 1.0 versiyada boʻladi.)
+[Reliz sahifasidan](../../releases) birini yuklab oling:
 
-Dastur raqamli imzosiz boʻlgani uchun Windows SmartScreen *"Windows kompyuteringizni himoya qildi"*
-degan ogohlantirish chiqarishi mumkin: **"Batafsil"** → **"Baribir ishga tushirish"** ni bosing.
+- `UzImlo-Setup-1.0.0.exe` — oʻrnatuvchi (faqat joriy foydalanuvchi uchun, administrator huquqi
+  soʻralmaydi; Boshlash menyusida yorliq; “Dasturlar” orqali oʻchiriladi);
+- `UzImlo-1.0.0-portable-win-x64.zip` — oʻrnatishsiz versiya: oching va `UzImlo\UzImlo.exe` ni
+  ishga tushiring (sozlamalar shu papkadagi `UserData` ichida saqlanadi).
+
+Dastur raqamli imzosiz boʻlgani uchun Windows SmartScreen *“Windows kompyuteringizni himoya qildi”*
+degan ogohlantirish chiqarishi mumkin: **“Batafsil”** → **“Baribir ishga tushirish”**. Fayllarning
+butunligini `SHA256SUMS.txt` bilan tekshirish mumkin. Batafsil qoʻllanma:
+[docs/QOLLANMA.md](docs/QOLLANMA.md).
+
+## Sifat (oʻlchangan natijalar)
+
+| Koʻrsatkich | Natija |
+|---|---|
+| Toʻgʻri soʻzni xato deb belgilash, qonun matnlari | 0,15 % |
+| Xuddi shu, yangiliklar (qoʻlda tekshirilgan tanlov) | lotin ≈ 1,5 %, kirill ≈ 2,1 % |
+| Sunʼiy xatolarni topish | kirill 90,9 %, lotin 89,9 %, yangi lotin 89,0 % |
+| Toʻgʻri tuzatish 1-oʻrinda / beshtalikda | 94–96 % / 99 % |
+| Transliteratsiya (rasmiy matnlar) | kirill → lotin 100 %, lotin → kirill 99,98 % |
+| Tezlik | ~1 mln soʻz/soniya; 200 betlik matnda qayta tekshirish ~20 ms |
+
+Barcha raqamlar va ularni oʻlchash usuli: [docs/PROGRESS.md](docs/PROGRESS.md).
 
 ## Buyruq satri
 
 ```
 uzimlo-cli check matn.txt          # xato soʻzlar roʻyxati (satr:ustun)
-uzimlo-cli translit --to lat26     # 1995 lotin → 2026 lotin
-uzimlo-cli stats                   # lugʻat hajmi
+uzimlo-cli suggest tugri           # tuzatish takliflari
+uzimlo-cli translit --to lat26     # 1995 lotin → 2026 lotin (stdin → stdout)
+uzimlo-cli analyze kitoblarimizda  # soʻz tarkibi (Izoh)
 ```
 
 ---
@@ -38,10 +62,14 @@ uzimlo-cli stats                   # lugʻat hajmi
 # UzImlo (English)
 
 **Spelling checker for Uzbek** in Cyrillic, Latin (1995) and the reformed Latin alphabet (2026).
-A standalone, fully offline Windows application with no prerequisites.
+A standalone, fully offline Windows 10/11 application: no internet, no administrator rights, no
+prerequisites, no telemetry.
 
-> **Status:** in development (milestone M2, walking skeleton). The current build uses a tiny test
-> word list. See [docs/PLAN.md](docs/PLAN.md) and [docs/PROGRESS.md](docs/PROGRESS.md).
+Features: underlines while typing, suggestions with replace / replace all / ignore / add to
+dictionary, error list, *Izoh* word analysis (lemma, part of speech, suffixes), one-click
+transliteration between the three scripts with a user exception list, clean-up commands, sanitised
+paste, .txt/.docx/.rtf files, printing, interface in Uzbek (three scripts) or English. Measured
+quality: see the table above and [docs/PROGRESS.md](docs/PROGRESS.md).
 
 ## Build from source
 
@@ -51,19 +79,22 @@ Requirements: .NET SDK 10.0.404 or later 10.0.x (`global.json`). Linux or Window
 dotnet test UzImlo.slnx                      # all tests (UI tests run headless)
 dotnet run --project src/UzImlo.App          # desktop app
 dotnet run --project src/UzImlo.Cli -- check file.txt
-scripts/publish.sh win-x64                   # self-contained portable zip in artifacts/dist/
+scripts/publish.sh win-x64 1.0.0             # self-contained package + portable zip in artifacts/
+pwsh scripts/windows-smoke-test.ps1 -Version 1.0.0   # Windows: installer + install/uninstall test
 ```
 
 ## Repository
 
 | Path | Content |
 |---|---|
-| `src/UzImlo.Core` | normalisation, tokeniser, script detection, transliteration, automaton, checker |
-| `src/UzImlo.Cli` | `uzimlo` command-line tool |
+| `src/UzImlo.Core` | normalisation, tokeniser, script detection, transliteration, automaton compiler, morphology analyser, checker, suggester, documents |
+| `src/UzImlo.Cli` | `uzimlo-cli` command-line tool (check, suggest, translit, analyze, eval, bench) |
 | `src/UzImlo.App` | Avalonia desktop application |
-| `data/` | alphabets, rules, lexicon sources (text, reviewed) |
+| `data/` | alphabets, rules, lexicon and grammar sources (text, reviewed), frequencies, Izoh glossary |
+| `eval/` | evaluation sets (held-out clean text, injected errors, real misspellings) |
 | `tools/` | build-time data pipeline (Python) |
-| `docs/` | [SPEC](docs/SPEC.md), [ARCHITECTURE](docs/ARCHITECTURE.md), [ORTHOGRAPHY](docs/ORTHOGRAPHY.md), [DATA_SOURCES](docs/DATA_SOURCES.md), [ADRs](docs/adr/) |
+| `installer/` | Inno Setup script |
+| `docs/` | [SPEC](docs/SPEC.md), [ARCHITECTURE](docs/ARCHITECTURE.md), [ORTHOGRAPHY](docs/ORTHOGRAPHY.md), [DATA_SOURCES](docs/DATA_SOURCES.md), [ADRs](docs/adr/), [FINAL_REPORT](docs/FINAL_REPORT.md) |
 
 Windows binaries are not code-signed, so SmartScreen may warn on first start ("More info" →
 "Run anyway").
@@ -71,5 +102,6 @@ Windows binaries are not code-signed, so SmartScreen may warn on first start ("M
 ## Licence
 
 All rights reserved (placeholder, see [LICENSE](LICENSE)). Third-party components:
-[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Data sources and their licences:
-[docs/DATA_SOURCES.md](docs/DATA_SOURCES.md).
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Data sources and their licences, including the
+separately licensed Izoh glossary (CC BY-SA 4.0) and an open provenance question about the stem
+list: [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md).

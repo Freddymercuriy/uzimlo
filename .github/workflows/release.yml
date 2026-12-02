@@ -20,8 +20,11 @@ env:
 jobs:
   package:
     name: Package and publish the release
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v7
         with:
@@ -44,11 +47,14 @@ jobs:
         run: dotnet test UzImlo.slnx -c Release
       - name: Portable zip (self-contained win-x64)
         run: scripts/publish.sh win-x64 "${{ steps.v.outputs.version }}"
+      - name: Installer and Windows smoke test
+        shell: pwsh
+        run: ./scripts/windows-smoke-test.ps1 -Version "${{ steps.v.outputs.version }}"
       - name: Checksums
         working-directory: artifacts/dist
         run: |
           shopt -s nullglob
-          sha256sum *.zip *.exe > SHA256SUMS.txt
+          sha256sum UzImlo-*.exe UzImlo-*.zip > SHA256SUMS.txt
           cat SHA256SUMS.txt
       - name: Release notes
         run: |
@@ -64,10 +70,10 @@ jobs:
           prerelease=""
           case "$tag" in v0.*|*-*) prerelease="--prerelease";; esac
           if gh release view "$tag" >/dev/null 2>&1; then
-            gh release upload "$tag" artifacts/dist/*.zip artifacts/dist/SHA256SUMS.txt --clobber
+            gh release upload "$tag" artifacts/dist/UzImlo-*.exe artifacts/dist/UzImlo-*.zip artifacts/dist/SHA256SUMS.txt --clobber
             gh release edit "$tag" --notes-file artifacts/dist/RELEASE_NOTES.md $prerelease
           else
-            gh release create "$tag" artifacts/dist/*.zip artifacts/dist/SHA256SUMS.txt \
+            gh release create "$tag" artifacts/dist/UzImlo-*.exe artifacts/dist/UzImlo-*.zip artifacts/dist/SHA256SUMS.txt \
               --title "UzImlo ${{ steps.v.outputs.version }}" --notes-file artifacts/dist/RELEASE_NOTES.md $prerelease
           fi
       - uses: actions/upload-artifact@v7

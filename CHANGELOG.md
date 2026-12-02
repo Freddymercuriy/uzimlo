@@ -5,6 +5,14 @@ versions: [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.0.0] — 2026-12-02
+
+### Added (M7 — packaging)
+- Per-user Inno Setup installer (no administrator rights) with uninstaller; portable zip with
+  `UserData` next to the program; SHA-256 checksums; ReadyToRun build with precompiled automata.
+- Windows CI: silent install, self-test of the installed program, cold-start measurement, portable
+  zip self-test, silent uninstall. User guide in Uzbek (`docs/QOLLANMA.md`), application icon.
+
 ### Added (M6 — desktop application)
 - Editor with incremental background checking, underlines, context menu with suggestions, error list,
   Izoh panel (analyser + English glosses), transliteration and clean-up commands, sanitised paste.
