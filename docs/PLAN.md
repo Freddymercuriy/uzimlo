@@ -85,4 +85,4 @@ M4 Lexicon & morphology · M5 Suggestions & performance · M6 Full application �
 - [x] `release.yml`: publish, installer, SHA256SUMS, GitHub Release
 - [x] Windows smoke test in CI (silent install, `UzImlo.exe --selftest`)
 - [x] README (uz + en), user guide (uz, screenshots), CHANGELOG
-- [ ] `docs/FINAL_REPORT.md`; tag `v1.0.0`; final Telegram message
+- [x] `docs/FINAL_REPORT.md`; tag `v1.0.0`; final Telegram message
