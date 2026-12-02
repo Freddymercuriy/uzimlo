@@ -415,8 +415,26 @@ public static class Program
         }
 
         ss.Stop();
+        // Typing (Q-08): one character changed in a ~100-page document (500 words per page), then the
+        // incremental re-check the editor runs after each pause.
+        var incremental = new IncrementalChecker(checker);
+        string doc = text;
+        incremental.Check(doc);
+        var rnd = new Random(8);
+        var edits = new List<double>();
+        for (int k = 0; k < 40; k++)
+        {
+            int at = rnd.Next(doc.Length);
+            doc = doc.Insert(at, "a");
+            var es = Stopwatch.StartNew();
+            incremental.Check(doc);
+            edits.Add(es.Elapsed.TotalMilliseconds);
+        }
+
+        edits.Sort();
         using var proc = Process.GetCurrentProcess();
         stdout.WriteLine(string.Create(inv, $"load (data + frequencies): {load.Elapsed.TotalMilliseconds:F0} ms"));
+        stdout.WriteLine(string.Create(inv, $"typing: {words} words ≈ {words / 500.0:F0} pages, re-check after a one-character edit: median {edits[edits.Count / 2]:F1} ms, max {edits[^1]:F1} ms"));
         stdout.WriteLine(string.Create(inv, $"check: {words} words × {rounds} rounds in {sw.Elapsed.TotalSeconds:F2} s = {wps:F0} words/s ({issues} issues per round)"));
         stdout.WriteLine(string.Create(inv, $"suggest: {flagged.Count} flagged words in {ss.Elapsed.TotalMilliseconds:F0} ms = {ss.Elapsed.TotalMilliseconds / Math.Max(1, flagged.Count):F1} ms each"));
         stdout.WriteLine(string.Create(inv, $"memory: working set {proc.WorkingSet64 / 1048576} MB, peak {proc.PeakWorkingSet64 / 1048576} MB, managed {GC.GetTotalMemory(false) / 1048576} MB"));

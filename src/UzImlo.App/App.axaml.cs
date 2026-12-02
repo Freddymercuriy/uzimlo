@@ -21,15 +21,31 @@ public sealed class App : Application
             var services = AppServices.Create();
             var window = new MainWindow { DataContext = new MainViewModel(services) };
             desktop.MainWindow = window;
-            string? file = desktop.Args?.FirstOrDefault(a => !a.StartsWith('-') && File.Exists(a));
-            if (file is not null)
+            string[] args = desktop.Args ?? [];
+            int measure = Array.IndexOf(args, "--measure-startup");
+            string? report = measure >= 0 && measure + 1 < args.Length ? args[measure + 1] : null;
+            string? file = args.Where((a, i) => i != measure + 1 || measure < 0).FirstOrDefault(a => !a.StartsWith('-') && File.Exists(a));
+            window.Opened += async (_, _) =>
             {
-                window.Opened += async (_, _) => await window.OpenAsync(file).ConfigureAwait(true);
-            }
-            else
-            {
-                window.Opened += async (_, _) => await window.CheckNowAsync().ConfigureAwait(true);
-            }
+                if (file is not null)
+                {
+                    await window.OpenAsync(file).ConfigureAwait(true);
+                }
+                else
+                {
+                    await window.CheckNowAsync().ConfigureAwait(true);
+                }
+
+                if (report is not null)
+                {
+                    // Cold start (Q-09): process start → window shown and first check done.
+                    using var p = System.Diagnostics.Process.GetCurrentProcess();
+                    double ms = (DateTime.Now - p.StartTime).TotalMilliseconds;
+                    File.WriteAllText(report, string.Create(System.Globalization.CultureInfo.InvariantCulture,
+                        $"startup_ms={ms:F0}\nworking_set_mb={p.WorkingSet64 / 1048576}\ndata_load_ms={services.LoadTime.TotalMilliseconds:F0}\n"));
+                    desktop.Shutdown();
+                }
+            };
         }
 
         base.OnFrameworkInitializationCompleted();

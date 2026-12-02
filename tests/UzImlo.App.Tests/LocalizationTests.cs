@@ -69,7 +69,8 @@ public partial class LocalizationTests
         Assert.True(problems.Count == 0, string.Join("\n", problems));
     }
 
-    [Fact]
+    // UI thread: open windows from other tests are bound to the shared localizer.
+    [Avalonia.Headless.XUnit.AvaloniaFact]
     public void Switching_language_updates_strings_and_unknown_ids_fall_back()
     {
         var l = Localizer.Instance;

@@ -64,20 +64,20 @@ M4 Lexicon & morphology · M5 Suggestions & performance · M6 Full application �
 - [x] Benchmarks (`uzimlo-cli bench`): 1.06 M words/s, 8.9 ms per suggestion, 243 MB peak
 - [x] Lexicon-based Latin → Cyrillic (`LexiconCyrillicSpeller`): golden 99.98 % of tokens
 - [x] News false-alarm estimate by manual review of 200 flags per script (lat95 1.5 %, cyr 2.1 %)
-- [ ] Cold start of the desktop app (measured in M6/M7)
+- [x] Cold start of the desktop app: 1.8–2.0 s Linux JIT build (M6); Windows release build measured in M7
 
 ## M6 Full application
-- [ ] Editor basics (new/open/save/print/clipboard/undo/redo/find-replace/font)
-- [ ] Underlines while typing & after paste (incremental, debounced, off UI thread)
-- [ ] Context menu (suggestions, replace, replace all, ignore, add to dictionary)
-- [ ] Error list panel (counts, click-to-jump, closable)
-- [ ] Script indicator; separate cyr / lat checking; transliterate command
-- [ ] Exceptions editor; personal dictionary manager (import/export)
-- [ ] Izoh panel (definitions + analyser breakdown)
-- [ ] Clean-up commands (extra spaces, normalise apostrophes), paste sanitising
-- [ ] Settings; UI language lat95 / lat26 / cyr (+ English fallback)
-- [ ] File formats: .txt (UTF-8/UTF-16/1251), .docx, .rtf open; .txt/.docx save; printing
-- [ ] UI tests + screenshots
+- [x] Editor basics (new/open/save/print/clipboard/undo/redo/find-replace/font)
+- [x] Underlines while typing & after paste (incremental, debounced, off UI thread)
+- [x] Context menu (suggestions, replace, replace all, ignore, add to dictionary)
+- [x] Error list panel (counts, click-to-jump, closable)
+- [x] Script indicator; separate cyr / lat checking; transliterate command
+- [x] Exceptions editor; personal dictionary manager (import/export)
+- [x] Izoh panel (definitions + analyser breakdown)
+- [x] Clean-up commands (extra spaces, normalise apostrophes), paste sanitising
+- [x] Settings; UI language lat95 / lat26 / cyr (+ English fallback)
+- [x] File formats: .txt (UTF-8/UTF-16/1251), .docx, .rtf open; .txt/.docx save; printing
+- [x] UI tests + screenshots
 
 ## M7 Package and release
 - [ ] Self-contained win-x64 publish; portable zip

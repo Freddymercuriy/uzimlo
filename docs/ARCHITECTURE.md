@@ -107,3 +107,25 @@ the token or joining it with its neighbour.
 Inno Setup 6 per-user installer (`PrivilegesRequired=lowest`, install under
 `{localappdata}\Programs\UzImlo`) with uninstaller. Built in CI on `windows-latest`; locally via a
 Wine container. Unsigned binaries trigger SmartScreen; documented in the README.
+
+## 7. As built (M6) — differences from the plan above
+
+- Alternations are lexicon flags (`kq`, `drop`, `-TAG`) and grammar markers (`!`, `^`, `~kq`) in
+  `data/morphology/uzbek.morph`; there is no `alternations.tsv`. Compiler and analyser live in
+  `UzImlo.Core.Morphology` and share `StemVariants`; grammar edges can be limited to one script
+  (`TAG@cyr`).
+- Izoh: `MorphAnalyzer` backtracks over the same grammar the compiler uses (every accepted word has
+  an analysis — tested); `WordExplainer` shows the result in the word's script with descriptions from
+  `data/morphology/tags.tsv`; English glosses come from a separate CC BY-SA file
+  (`data/izoh/glosses-en.tsv`). The analyser is built in the background on first use.
+- Incremental checking: `IncrementalChecker` re-checks only paragraphs whose text changed (results
+  identical to a full check — tested); the editor's `SpellingRenderer` moves underlines with each
+  edit until the next check arrives.
+- Latin → Cyrillic uses the Cyrillic automaton (`LexiconCyrillicSpeller`) on top of the rules.
+- Documents: `UzImlo.Core.Documents` (.txt encodings, .docx reader/writer on System.IO.Compression,
+  RTF reader); no Open XML SDK dependency.
+- Interface strings: `src/UzImlo.App/Resources/strings.tsv` (lat95 + English); `Localizer` generates
+  lat26 and Cyrillic at start-up with the transliterator (not at build time) and switches live.
+- User files: `UserDataStore` (`settings.json`, `dictionary.txt`, `exceptions.tsv`); portable edition
+  when `portable.txt` sits next to the executable.
+- Printing: Windows only, `System.Drawing.Common` (GDI+), own dialog (printer, copies).

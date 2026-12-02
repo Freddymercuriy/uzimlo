@@ -5,6 +5,15 @@ versions: [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added (M6 — desktop application)
+- Editor with incremental background checking, underlines, context menu with suggestions, error list,
+  Izoh panel (analyser + English glosses), transliteration and clean-up commands, sanitised paste.
+- Files: .txt (UTF-8, UTF-16, Windows-1251), .docx and .rtf open; .txt and .docx save; printing
+  (Windows).
+- Personal dictionary manager, transliteration exceptions editor, settings, portable edition.
+- Interface in Uzbek Latin (1995), new Latin (2026) and Cyrillic, English fallback.
+- Lexicon-based Latin → Cyrillic spelling (ц, ь, э); `uzimlo-cli analyze`, `bench` typing figures.
+
 ### Added (M4/M5 — lexicon, morphology, suggestions)
 - Stem lexicon (125 k entries with provenance), hand-written closed-class words, discovered names.
 - Morphotactics grammar compiled to one minimal automaton per script; Cyrillic й/ь boundary handling.
