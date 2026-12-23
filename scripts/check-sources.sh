@@ -2,7 +2,7 @@
 # Fails if source files contain invisible, bidirectional-control or line-separator characters
 # ("trojan source"; also catches \u escapes that were accidentally written as raw characters).
 set -euo pipefail
-cd "$(git rev-parse --show-toplevel 2>/dev/null || dirname "$0")/.."
+cd "$(dirname "$0")/.."
 python3 - <<'PY'
 import pathlib, sys, unicodedata
 roots = ["src", "tests", "tools", "scripts", ".github"]
